@@ -19,8 +19,6 @@ const sql = postgres(e2eTestDatabaseUrl(process.env.TEST_DATABASE_URL!), {
 });
 test.afterAll(() => sql.end());
 
-const cold = { timeout: 15_000 };
-
 test("a void returns the stock and its refund is marked processed in O-12", async ({
   page,
   baseURL,
@@ -31,7 +29,7 @@ test("a void returns the stock and its refund is marked processed in O-12", asyn
   await page.getByRole("button", { name: "Masuk" }).click();
   await expect(
     page.getByRole("heading", { name: "Menu", level: 1 }),
-  ).toBeVisible(cold);
+  ).toBeVisible();
 
   // A paid walk-in order (the owner is a Counter role).
   const [item] = await sql<{ id: string }[]>`
@@ -71,7 +69,7 @@ test("a void returns the stock and its refund is marked processed in O-12", asyn
   await page
     .getByRole("article", { name: `Pesanan ${number}` })
     .getByRole("button", { name: `Detail pesanan ${number}` })
-    .click(cold);
+    .click();
   await page.getByRole("button", { name: "Batalkan pesanan" }).click();
   const reason = page.getByRole("dialog", {
     name: `Batalkan pesanan ${number}`,
@@ -106,7 +104,7 @@ test("a void returns the stock and its refund is marked processed in O-12", asyn
   await page.goto("/owner/orders");
   await expect(
     page.getByRole("heading", { name: "Pesanan & refund", level: 1 }),
-  ).toBeVisible(cold);
+  ).toBeVisible();
   await page.getByLabel("Cari", { exact: true }).fill(number);
   const orders = page.getByRole("tabpanel");
   await expect(orders.getByRole("row")).toHaveCount(2); // header + order

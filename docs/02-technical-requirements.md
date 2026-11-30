@@ -406,7 +406,7 @@ The score is stored rounded to 4 decimals; a `promoted` fallback has no rule and
 | Unit | Vitest | `money.ts` (rounding, tax inclusive formula), pricing, modifier validation, order state machine, availability, weighted-average cost, scoring |
 | Integration | Vitest + real PostgreSQL (separate test database, migrated fresh) | Create order → webhook → paid → queue number; duplicate webhook; late payment; expiry sweep; stock deduction; void return/waste; elevation single use; append-only triggers; constraint tests; concurrent queue numbers |
 | Job | pytest (`npm run test:reco`, part of `verify`) | Apriori on a tiny fixture with known rules; the planted rules recovered from the seed baskets; skip when under `min_orders`; atomic swap of active rules; a failed run keeps the old rules |
-| End to end | Playwright | Customer orders on a phone viewport with mock pay → Counter marks Ready → status page and board update; sold-out blocking; PIN login and lock; owner void flow |
+| End to end | Playwright | Customer orders on a phone viewport with mock pay → Counter marks Ready → status page and board update; sold-out blocking; PIN login and lock; owner void flow. Runs against `next dev`; a `warmup` setup project (`tests/e2e/warmup.setup.ts`) first requests every route and page found under `src/app`, signed in where needed, so no test waits on a first compile; checks wait up to 10 s |
 | Accessibility/perf | axe, Lighthouse | Customer pages |
 
 Definition of done for any task: typecheck, lint, tests pass locally; new behaviour has a test; docs updated if a rule or schema changed.
