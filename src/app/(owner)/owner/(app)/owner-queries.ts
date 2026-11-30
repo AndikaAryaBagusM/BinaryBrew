@@ -28,6 +28,9 @@ export const MENU_QUERY = ["owner", "menu"] as const;
 export const MODIFIER_GROUPS_QUERY = ["owner", "modifier-groups"] as const;
 // O-02 "Stok menipis" and the nav badge (P2-07); the owner stream refreshes it.
 export const LOW_STOCK_QUERY = ["owner", "low-stock"] as const;
+// O-08 sheet and O-10 report (P3-02): a saved count refreshes both.
+export const STOCK_COUNT_QUERY = ["owner", "stock-count"] as const;
+export const VARIANCE_QUERY = ["owner", "stock-variance"] as const;
 export type LowStockData = { items: Json<LowStockItem>[] };
 export const itemDetailsQuery = (id: string) =>
   ["owner", "menu-item", id] as const;

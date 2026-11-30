@@ -272,8 +272,11 @@ flowchart LR
     S4 -- "yes" --> S5["Low-stock alert"]
   end
   subgraph Count["Weekly stock count (Phase 3)"]
-    C1["O-08: enter counted quantities"] --> C2{"Differs from system?"}
-    C2 -- "yes" --> C3["Reason required; count_adjustment movement"]
+    C1["O-08: enter counted quantities (blank = not counted)"] --> C0{"System stock moved since loaded?"}
+    C0 -- "yes" --> C6["Refused: numbers reload, typed counts kept"]
+    C6 --> C1
+    C0 -- "no" --> C2{"Differs from system?"}
+    C2 -- "yes" --> C3["Reason and owner PIN required; count_adjustment movement; stock = counted"]
     C2 -- "no" --> C4["No change"]
     C3 --> C5["Variance report O-10"]
   end

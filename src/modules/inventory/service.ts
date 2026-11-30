@@ -5,8 +5,18 @@ import { unitCostFromTotal, weightedAverageCost } from "@/lib/money";
 import { fromMilli, toMilli } from "@/lib/quantity";
 import { businessDate } from "@/lib/time";
 import { audit } from "@/modules/audit/service";
-import { requireRole, type SessionUser } from "@/modules/auth/service";
+import {
+  consumeElevation,
+  requireRole,
+  type SessionUser,
+} from "@/modules/auth/service";
 import { logger } from "@/lib/logger";
+import {
+  type CountReason,
+  VARIANCE_COUNTS,
+  type VarianceRow,
+  varianceReport,
+} from "./count";
 import * as repo from "./repo";
 import { compareLow, crossedToLow, type LowStatus, lowStatus } from "./status";
 import { voidMovements } from "./void";
@@ -645,4 +655,215 @@ export async function getLowStock(
         : [];
     })
     .sort(compareLow);
+}
+
+// --- Stock count (P3-02, FR-IV-07, FR-IV-08, Schema §5.6; O-08, O-10) ---
+
+export type StockCountSheet = {
+  lastCountedAt: Date | null;
+  ingredients: {
+    id: string;
+    name: string;
+    unit: IngredientUnit;
+    stockQty: string;
+  }[];
+};
+
+// O-08: every active ingredient with its system stock, and when the last
+// count was saved. Plain reads, never cached: the save compares against them.
+export async function getStockCountSheet(
+  actor: SessionUser | null,
+): Promise<StockCountSheet> {
+  requireRole(actor, ["owner"]);
+  const [ingredients, [last]] = await Promise.all([
+    repo.selectActiveIngredients(),
+    repo.selectRecentCounts(1),
+  ]);
+  return {
+    lastCountedAt: last?.countedAt ?? null,
+    ingredients: ingredients.map((row) => ({
+      id: row.id,
+      name: row.name,
+      unit: row.unit as IngredientUnit,
+      stockQty: row.stockQty,
+    })),
+  };
+}
+
+export type StockCountRow = {
+  ingredientId: string;
+  // The system stock the owner saw next to the count.
+  systemQty: string;
+  countedQty: string;
+  reason: CountReason | null;
+};
+
+// Saves a count (Schema §5.6) in one transaction: the counted ingredients
+// are locked in id order; if any system stock moved since the owner saw it
+// (a sale or restock during the count), nothing is saved (STOCK_CHANGED) and
+// O-08 reloads the numbers. Otherwise the owner's PIN elevation
+// (stock_adjustment) is used up, the count and its items are stored, each
+// difference becomes a count_adjustment movement and stock_qty becomes the
+// counted value, so it stays equal to the ledger (I7). Rows the owner left
+// blank are not sent and keep their stock.
+export async function recordStockCount(
+  actor: SessionUser | null,
+  input: { rows: readonly StockCountRow[]; elevationId: string },
+  { now = new Date() }: { now?: Date } = {},
+): Promise<{ id: string; counted: number; adjusted: number }> {
+  const owner = requireRole(actor, ["owner"]);
+  const rows = input.rows.map((row) => ({
+    ...row,
+    systemMilli: toMilli(row.systemQty),
+    countedMilli: toMilli(row.countedQty),
+  }));
+  const ids = rows.map((row) => row.ingredientId);
+  if (rows.length === 0 || new Set(ids).size !== ids.length) {
+    throw new AppError("VALIDATION_FAILED");
+  }
+  const unexplained = rows
+    .map((row, index) => ({ row, index }))
+    .filter(
+      ({ row }) => row.countedMilli !== row.systemMilli && row.reason === null,
+    )
+    .map(({ index }) => `rows.${index}.reason`);
+  if (unexplained.length > 0) {
+    throw new AppError("VALIDATION_FAILED", {
+      details: { reason: "reason_required", fields: unexplained },
+    });
+  }
+
+  return getDb().transaction(async (tx) => {
+    const locked = new Map(
+      (await repo.lockIngredientsForCount(ids, tx)).map((row) => [row.id, row]),
+    );
+    const inactive = ids.filter((id) => !locked.get(id)?.isActive);
+    if (inactive.length > 0) {
+      throw new AppError("VALIDATION_FAILED", {
+        details: { reason: "inactive_ingredient", ingredientIds: inactive },
+      });
+    }
+    const changed = rows
+      .filter(
+        (row) =>
+          toMilli(locked.get(row.ingredientId)!.stockQty) !== row.systemMilli,
+      )
+      .map((row) => row.ingredientId);
+    if (changed.length > 0) {
+      throw new AppError("STOCK_CHANGED", {
+        details: { ingredientIds: changed },
+      });
+    }
+    const elevation = await consumeElevation(
+      owner,
+      { elevationId: input.elevationId, scope: "stock_adjustment" },
+      { now, db: tx },
+    );
+
+    const { id } = await repo.insertStockCount(
+      {
+        countedBy: owner.userId,
+        now,
+        items: rows.map((row) => ({
+          ingredientId: row.ingredientId,
+          systemQty: fromMilli(row.systemMilli),
+          countedQty: fromMilli(row.countedMilli),
+          // A matching row needs no reason and keeps none.
+          reason: row.countedMilli === row.systemMilli ? null : row.reason,
+        })),
+      },
+      tx,
+    );
+    const adjusted = rows.filter((row) => row.countedMilli !== row.systemMilli);
+    for (const row of adjusted) {
+      await repo.insertStockMovement(
+        {
+          ingredientId: row.ingredientId,
+          type: "count_adjustment",
+          qtyDelta: fromMilli(row.countedMilli - row.systemMilli),
+          note: row.reason,
+          refType: "stock_count",
+          refId: id,
+          createdBy: owner.userId,
+          now,
+        },
+        tx,
+      );
+      await repo.setStockQty(
+        row.ingredientId,
+        fromMilli(row.countedMilli),
+        now,
+        tx,
+      );
+    }
+    // FR-IV-06: a count that finds an active ingredient low says so, as a
+    // sale would.
+    const crossed = adjusted
+      .filter((row) =>
+        crossedToLow({
+          beforeMilli: row.systemMilli,
+          afterMilli: row.countedMilli,
+          minMilli: toMilli(locked.get(row.ingredientId)!.minStockQty),
+        }),
+      )
+      .map((row) => row.ingredientId);
+    if (crossed.length > 0) await repo.notifyStockLow(crossed, tx);
+
+    await audit(
+      {
+        action: "stock.count",
+        actor: owner,
+        entity: { type: "stock_count", id },
+        metadata: {
+          counted: rows.length,
+          adjusted: adjusted.length,
+          adjustments: adjusted.map((row) => ({
+            ingredientId: row.ingredientId,
+            name: locked.get(row.ingredientId)!.name,
+            unit: locked.get(row.ingredientId)!.unit,
+            from: fromMilli(row.systemMilli),
+            to: fromMilli(row.countedMilli),
+            reason: row.reason,
+          })),
+          elevationId: elevation.elevationId,
+        },
+      },
+      { db: tx, now },
+    );
+    return { id, counted: rows.length, adjusted: adjusted.length };
+  });
+}
+
+export type StockVariance = {
+  // The compared counts, oldest first.
+  counts: { id: string; countedAt: Date }[];
+  rows: (Omit<VarianceRow, "unit"> & { unit: IngredientUnit })[];
+  highlight: string | null; // ingredient id
+};
+
+// O-10 (FR-IV-08): the latest counts side by side (count/varianceReport).
+// Plain reads.
+export async function getStockVariance(
+  actor: SessionUser | null,
+): Promise<StockVariance> {
+  requireRole(actor, ["owner"]);
+  const counts = (await repo.selectRecentCounts(VARIANCE_COUNTS)).reverse();
+  const items = await repo.selectCountItems(counts.map((count) => count.id));
+  const report = varianceReport(
+    counts.map((count) => count.id),
+    items.map((item) => ({
+      ...item,
+      systemMilli: toMilli(item.systemQty),
+      countedMilli: toMilli(item.countedQty),
+      reason: item.reason as CountReason | null,
+    })),
+  );
+  return {
+    counts,
+    rows: report.rows.map((row) => ({
+      ...row,
+      unit: row.unit as IngredientUnit,
+    })),
+    highlight: report.highlight?.ingredientId ?? null,
+  };
 }

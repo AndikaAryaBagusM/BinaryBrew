@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Boxes,
+  ClipboardList,
   Coffee,
   LayoutDashboard,
   LogOut,
@@ -11,6 +12,7 @@ import {
   PackagePlus,
   Percent,
   Receipt,
+  Scale,
   Settings,
   SlidersHorizontal,
   Users,
@@ -27,8 +29,8 @@ import { initials } from "@/lib/initials";
 import { useEventStream } from "@/lib/use-event-stream";
 import { LOW_STOCK_QUERY, useLowStock } from "./owner-queries";
 
-// Only the pages that exist are listed; the rest of the Figma nav (Stock
-// opname, other reports, …) arrives with their tasks. On a phone the bottom
+// Only the pages that exist are listed; the rest of the Figma nav (other
+// reports, audit log, QR codes, …) arrives with their tasks. On a phone the bottom
 // tabs are the sections (Figma 18:502: Dasbor, Menu, Stok, Laporan, Lainnya);
 // a section with one page opens it, one with more lists its pages. Dasbor
 // carries the low-stock count (P2-07), kept live by the owner stream.
@@ -81,6 +83,11 @@ const sections: {
         icon: Boxes,
       },
       { href: "/owner/restock", label: "owner.navRestock", icon: PackagePlus },
+      {
+        href: "/owner/stock-count",
+        label: "owner.navStockCount",
+        icon: ClipboardList,
+      },
     ],
   },
   {
@@ -89,6 +96,11 @@ const sections: {
     icon: Percent,
     links: [
       { href: "/owner/reports/hpp", label: "owner.navHpp", icon: Percent },
+      {
+        href: "/owner/reports/variance",
+        label: "owner.navVariance",
+        icon: Scale,
+      },
     ],
   },
   {

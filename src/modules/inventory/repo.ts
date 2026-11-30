@@ -1,6 +1,13 @@
-import { and, asc, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import { type DbExecutor, getDb } from "@/db/client";
-import { ingredients, restocks, stockMovements, suppliers } from "@/db/schema";
+import {
+  ingredients,
+  restocks,
+  stockCountItems,
+  stockCounts,
+  stockMovements,
+  suppliers,
+} from "@/db/schema";
 import { fromMilli, toMilli } from "@/lib/quantity";
 
 // SQL only; shaping and rules live in service.ts.
@@ -94,7 +101,7 @@ export async function insertIngredient(
 export async function insertStockMovement(
   values: {
     ingredientId: string;
-    type: "opening" | "restock";
+    type: "opening" | "restock" | "count_adjustment";
     qtyDelta: string;
     note: string | null;
     refType?: string;
@@ -445,4 +452,91 @@ export async function updateSupplier(
   db: DbExecutor,
 ) {
   await db.update(suppliers).set(values).where(eq(suppliers.id, id));
+}
+
+// --- Stock count (P3-02, Schema §5.6) ---
+
+// The counted ingredients, locked for update in id order (Schema §5 lock
+// order), so a sale or restock waits for the count or the count sees it.
+export function lockIngredientsForCount(ids: string[], db: DbExecutor) {
+  if (ids.length === 0) return Promise.resolve([]);
+  return db
+    .select({
+      id: ingredients.id,
+      name: ingredients.name,
+      unit: ingredients.unit,
+      isActive: ingredients.isActive,
+      stockQty: ingredients.stockQty,
+      minStockQty: ingredients.minStockQty,
+    })
+    .from(ingredients)
+    .where(inArray(ingredients.id, ids))
+    .orderBy(asc(ingredients.id))
+    .for("update");
+}
+
+// Stock only; the caller holds the row lock and has written the matching
+// ledger row.
+export async function setStockQty(
+  id: string,
+  stockQty: string,
+  now: Date,
+  db: DbExecutor,
+) {
+  await db
+    .update(ingredients)
+    .set({ stockQty, updatedAt: now })
+    .where(eq(ingredients.id, id));
+}
+
+export async function insertStockCount(
+  values: {
+    countedBy: string;
+    now: Date;
+    items: {
+      ingredientId: string;
+      systemQty: string;
+      countedQty: string;
+      reason: string | null;
+    }[];
+  },
+  db: DbExecutor,
+) {
+  const [created] = await db
+    .insert(stockCounts)
+    .values({ countedBy: values.countedBy, countedAt: values.now })
+    .returning({ id: stockCounts.id });
+  await db
+    .insert(stockCountItems)
+    .values(
+      values.items.map((item) => ({ ...item, stockCountId: created!.id })),
+    );
+  return created!;
+}
+
+// The latest counts, newest first.
+export function selectRecentCounts(limit: number, db: DbExecutor = getDb()) {
+  return db
+    .select({ id: stockCounts.id, countedAt: stockCounts.countedAt })
+    .from(stockCounts)
+    .orderBy(desc(stockCounts.countedAt), desc(stockCounts.id))
+    .limit(limit);
+}
+
+// What those counts found, with the current name and unit of each ingredient.
+export function selectCountItems(countIds: string[], db: DbExecutor = getDb()) {
+  if (countIds.length === 0) return Promise.resolve([]);
+  return db
+    .select({
+      countId: stockCountItems.stockCountId,
+      ingredientId: stockCountItems.ingredientId,
+      name: ingredients.name,
+      unit: ingredients.unit,
+      systemQty: stockCountItems.systemQty,
+      countedQty: stockCountItems.countedQty,
+      reason: stockCountItems.reason,
+    })
+    .from(stockCountItems)
+    .innerJoin(ingredients, eq(ingredients.id, stockCountItems.ingredientId))
+    .where(inArray(stockCountItems.stockCountId, countIds));
 }

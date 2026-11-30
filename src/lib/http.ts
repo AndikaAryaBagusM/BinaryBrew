@@ -33,6 +33,9 @@ function messageFor(error: AppError): string {
         return t("error.inactiveChoice");
       }
       if (details.reason === "future_date") return t("error.futureDate");
+      if (details.reason === "reason_required") {
+        return t("error.countReasonRequired");
+      }
       return t("error.validation");
     case "UNAUTHENTICATED":
       return t("auth.signInRequired");
@@ -62,6 +65,8 @@ function messageFor(error: AppError): string {
       return t("error.orderStatusChanged");
     case "REFUND_STATUS_CHANGED":
       return t("error.refundStatusChanged");
+    case "STOCK_CHANGED":
+      return t("error.stockChanged");
     case "NAME_TAKEN":
       return t("error.nameTaken");
     case "UNIT_LOCKED":
