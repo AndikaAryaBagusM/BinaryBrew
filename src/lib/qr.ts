@@ -18,3 +18,14 @@ export function qrMatrixPath(value: string): { size: number; path: string } {
   }
   return { size: modules.size + QUIET_ZONE * 2, path };
 }
+
+// O-16 "Unduh PNG": black on white with the quiet zone, 1024 px square, so a
+// print of 5 × 5 cm or more stays sharp. Server only.
+export function qrPng(value: string): Promise<Buffer> {
+  return QRCode.toBuffer(value, {
+    type: "png",
+    errorCorrectionLevel: "M",
+    margin: QUIET_ZONE,
+    width: 1024,
+  });
+}

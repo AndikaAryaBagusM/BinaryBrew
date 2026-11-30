@@ -137,3 +137,17 @@ export const modifierOptionPatch = z
   })
   .partial()
   .refine((patch) => Object.keys(patch).length > 0, "empty patch");
+
+// ---- O-16 QR codes (P3-05, FR-OW-09) ----------------------------------------
+
+const qrLabel = z.string().trim().min(1).max(40);
+
+export const qrCodeBody = z.strictObject({
+  label: qrLabel,
+  isActive: z.boolean().optional(),
+});
+
+export const qrCodePatch = z
+  .strictObject({ label: qrLabel, isActive: z.boolean() })
+  .partial()
+  .refine((patch) => Object.keys(patch).length > 0, "empty patch");

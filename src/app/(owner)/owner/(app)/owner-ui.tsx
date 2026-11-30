@@ -1,8 +1,12 @@
 "use client";
 
+import { TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type KeyboardEvent, type ReactNode, useCallback, useId } from "react";
+import { Button } from "@/components/button";
+import { Modal } from "@/components/modal";
 import { Switch } from "@/components/switch";
+import { t } from "@/i18n";
 import type { ApiResult } from "@/lib/api-client";
 import { cn } from "@/lib/cn";
 
@@ -134,6 +138,58 @@ export function useSignedOutGuard() {
       return false;
     },
     [router],
+  );
+}
+
+// A destructive action asked once more (Figma O-16 "Ganti token", O-13
+// "Cabut" and "Nonaktifkan"): what will happen, Batal, and the action.
+export function ConfirmDialog({
+  title,
+  body,
+  confirmLabel,
+  confirmIcon,
+  busy,
+  failure,
+  onConfirm,
+  onClose,
+}: {
+  title: string;
+  body: ReactNode;
+  confirmLabel: string;
+  confirmIcon?: ReactNode;
+  busy: boolean;
+  failure?: string | null;
+  onConfirm: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <Modal title={title} hideTitle width="w-120" onClose={onClose}>
+      <div className="flex flex-col gap-4 p-6">
+        <span className="flex size-12 items-center justify-center rounded-full bg-danger-soft text-danger">
+          <TriangleAlert aria-hidden="true" size={24} />
+        </span>
+        <div className="flex flex-col gap-2">
+          <p aria-hidden="true" className="text-h2 text-ink">
+            {title}
+          </p>
+          <div className="text-owner-body text-ink-muted">{body}</div>
+        </div>
+        {failure && <Notice tone="danger">{failure}</Notice>}
+        <div className="grid grid-cols-2 gap-3">
+          <Button variant="secondary" onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
+          <Button
+            variant="destructive"
+            icon={confirmIcon}
+            loading={busy}
+            onClick={onConfirm}
+          >
+            {confirmLabel}
+          </Button>
+        </div>
+      </div>
+    </Modal>
   );
 }
 

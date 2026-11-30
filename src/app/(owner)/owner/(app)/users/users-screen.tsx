@@ -1,9 +1,18 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Info, KeyRound, Plus, Tablet } from "lucide-react";
+import {
+  Ban,
+  Check,
+  Info,
+  KeyRound,
+  Plus,
+  Tablet,
+  UserCheck,
+  UserX,
+} from "lucide-react";
 import Link from "next/link";
-import { type FormEvent, type ReactNode, useState } from "react";
+import { type FormEvent, type ReactNode, useCallback, useState } from "react";
 import { Button } from "@/components/button";
 import { TextField } from "@/components/field";
 import { Modal } from "@/components/modal";
@@ -14,6 +23,7 @@ import { roleLabel } from "@/lib/role-label";
 import { formatDate, formatLastActive } from "@/lib/time";
 import type { DeviceSummary, UserSummary } from "@/modules/auth/service";
 import {
+  ConfirmDialog,
   Notice,
   PageBody,
   PageHead,
@@ -37,7 +47,12 @@ const deviceKindLabel: Record<DeviceData["kind"], MessageKey> = {
 };
 
 type Dialog =
-  { kind: "add" } | { kind: "pin"; user: UserData } | { kind: "device" } | null;
+  | { kind: "add" }
+  | { kind: "pin"; user: UserData }
+  | { kind: "deactivate"; user: UserData }
+  | { kind: "device" }
+  | { kind: "revoke"; device: DeviceData }
+  | null;
 
 export function UsersScreen({
   initialUsers,
@@ -50,6 +65,7 @@ export function UsersScreen({
   const signedOut = useSignedOutGuard();
   const [dialog, setDialog] = useState<Dialog>(null);
   const [done, setDone] = useState<ReactNode>(null);
+  const action = useSubmit();
 
   const { data: users } = useQuery({
     queryKey: USERS_QUERY,
@@ -72,6 +88,39 @@ export function UsersScreen({
     initialData: initialDevices,
   });
 
+  async function setActive(user: UserData, isActive: boolean) {
+    const result = await action.submit(() =>
+      api(`/api/owner/users/${user.id}`, {
+        method: "PATCH",
+        body: { isActive },
+      }),
+    );
+    if (!result) return;
+    await queryClient.invalidateQueries({ queryKey: USERS_QUERY });
+    setDialog(null);
+    setDone(
+      t(isActive ? "owner.userActivated" : "owner.userDeactivated", {
+        name: user.name,
+      }),
+    );
+  }
+
+  async function revoke(device: DeviceData) {
+    const result = await action.submit(() =>
+      api(`/api/owner/devices/${device.id}/revoke`, { method: "POST" }),
+    );
+    if (!result) return;
+    await queryClient.invalidateQueries({ queryKey: DEVICES_QUERY });
+    setDialog(null);
+    setDone(t("owner.deviceRevokedDone", { name: device.name }));
+  }
+
+  function open(next: Dialog) {
+    setDone(null);
+    action.reset();
+    setDialog(next);
+  }
+
   const now = new Date();
   const lastActive = (at: string | null) =>
     at ? formatLastActive(new Date(at), now, t("owner.yesterday")) : "—";
@@ -84,16 +133,16 @@ export function UsersScreen({
       >
         <Button
           icon={<Plus aria-hidden="true" />}
-          onClick={() => {
-            setDone(null);
-            setDialog({ kind: "add" });
-          }}
+          onClick={() => open({ kind: "add" })}
         >
           {t("owner.addUser")}
         </Button>
       </PageHead>
 
       {done && <Notice tone="success">{done}</Notice>}
+      {!dialog && action.failure && (
+        <Notice tone="danger">{action.failure}</Notice>
+      )}
 
       <TableCard label={t("owner.usersTitle")} minWidth="min-w-220">
         <thead>
@@ -113,7 +162,7 @@ export function UsersScreen({
             <th scope="col" className={`${thClass} w-36`}>
               {t("owner.colLastActive")}
             </th>
-            <th scope="col" className={`${thClass} w-40`}>
+            <th scope="col" className={`${thClass} w-80`}>
               <span className="sr-only">{t("owner.colActions")}</span>
             </th>
           </tr>
@@ -140,18 +189,47 @@ export function UsersScreen({
               <td className={tdClass} suppressHydrationWarning>
                 {lastActive(user.lastActiveAt)}
               </td>
-              <td className={`${tdClass} text-right`}>
-                <Button
-                  variant="ghost"
-                  icon={<KeyRound aria-hidden="true" />}
-                  aria-label={t("owner.resetPinFor", { name: user.name })}
-                  onClick={() => {
-                    setDone(null);
-                    setDialog({ kind: "pin", user });
-                  }}
-                >
-                  {t("owner.resetPin")}
-                </Button>
+              <td className={tdClass}>
+                <div className="flex justify-end gap-1">
+                  {user.role !== "owner" &&
+                    (user.isActive ? (
+                      <Button
+                        variant="ghost"
+                        icon={<UserX aria-hidden="true" />}
+                        aria-label={t("owner.deactivateFor", {
+                          name: user.name,
+                        })}
+                        onClick={() => open({ kind: "deactivate", user })}
+                      >
+                        {t("owner.deactivate")}
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="ghost"
+                        icon={<UserCheck aria-hidden="true" />}
+                        aria-label={t("owner.activateFor", {
+                          name: user.name,
+                        })}
+                        disabled={action.busy}
+                        onClick={() => {
+                          open(null);
+                          void setActive(user, true);
+                        }}
+                      >
+                        {t("owner.activate")}
+                      </Button>
+                    ))}
+                  {user.isActive && (
+                    <Button
+                      variant="ghost"
+                      icon={<KeyRound aria-hidden="true" />}
+                      aria-label={t("owner.resetPinFor", { name: user.name })}
+                      onClick={() => open({ kind: "pin", user })}
+                    >
+                      {t("owner.resetPin")}
+                    </Button>
+                  )}
+                </div>
               </td>
             </tr>
           ))}
@@ -163,10 +241,7 @@ export function UsersScreen({
         <Button
           variant="secondary"
           icon={<Tablet aria-hidden="true" />}
-          onClick={() => {
-            setDone(null);
-            setDialog({ kind: "device" });
-          }}
+          onClick={() => open({ kind: "device" })}
         >
           {t("owner.registerThisDevice")}
         </Button>
@@ -187,12 +262,15 @@ export function UsersScreen({
             <th scope="col" className={`${thClass} w-36`}>
               {t("owner.colLastActive")}
             </th>
+            <th scope="col" className={`${thClass} w-36`}>
+              <span className="sr-only">{t("owner.colActions")}</span>
+            </th>
           </tr>
         </thead>
         <tbody>
           {devices.length === 0 && (
             <tr>
-              <td colSpan={4} className={`${tdClass} text-ink-muted`}>
+              <td colSpan={5} className={`${tdClass} text-ink-muted`}>
                 {t("owner.devicesEmpty")}
               </td>
             </tr>
@@ -218,6 +296,18 @@ export function UsersScreen({
               </td>
               <td className={tdClass} suppressHydrationWarning>
                 {lastActive(device.lastSeenAt)}
+              </td>
+              <td className={`${tdClass} text-right`}>
+                {!device.revokedAt && (
+                  <Button
+                    variant="ghost"
+                    icon={<Ban aria-hidden="true" />}
+                    aria-label={t("owner.revokeFor", { name: device.name })}
+                    onClick={() => open({ kind: "revoke", device })}
+                  >
+                    {t("owner.revoke")}
+                  </Button>
+                )}
               </td>
             </tr>
           ))}
@@ -258,6 +348,30 @@ export function UsersScreen({
             setDialog(null);
             setDone(t("owner.pinReset", { name: dialog.user.name }));
           }}
+        />
+      )}
+      {dialog?.kind === "deactivate" && (
+        <ConfirmDialog
+          title={t("owner.deactivateTitle", { name: dialog.user.name })}
+          body={t("owner.deactivateBody", { name: dialog.user.name })}
+          confirmLabel={t("owner.deactivate")}
+          confirmIcon={<UserX aria-hidden="true" />}
+          busy={action.busy}
+          failure={action.failure}
+          onConfirm={() => void setActive(dialog.user, false)}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {dialog?.kind === "revoke" && (
+        <ConfirmDialog
+          title={t("owner.revokeTitle", { name: dialog.device.name })}
+          body={t("owner.revokeBody", { name: dialog.device.name })}
+          confirmLabel={t("owner.revoke")}
+          confirmIcon={<Ban aria-hidden="true" />}
+          busy={action.busy}
+          failure={action.failure}
+          onConfirm={() => void revoke(dialog.device)}
+          onClose={() => setDialog(null)}
         />
       )}
       {dialog?.kind === "device" && (
@@ -395,7 +509,8 @@ function useSubmit() {
     }
     return result.data;
   }
-  return { busy, failure, submit };
+  const reset = useCallback(() => setFailure(null), []);
+  return { busy, failure, submit, reset };
 }
 
 function AddUserDialog({

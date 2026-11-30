@@ -69,6 +69,8 @@ function messageFor(error: AppError): string {
       return t("error.stockChanged");
     case "NAME_TAKEN":
       return t("error.nameTaken");
+    case "OWNER_ACCOUNT":
+      return t("error.ownerAccount");
     case "UNIT_LOCKED":
       return t("error.unitLocked");
     case "PRICE_NEGATIVE":

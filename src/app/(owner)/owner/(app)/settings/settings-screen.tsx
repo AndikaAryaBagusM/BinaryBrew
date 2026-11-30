@@ -2,6 +2,7 @@
 
 import {
   Check,
+  ChevronRight,
   type LucideIcon,
   Percent,
   ReceiptText,
@@ -9,6 +10,7 @@ import {
   Store,
   WalletCards,
 } from "lucide-react";
+import Link from "next/link";
 import { type FormEvent, type ReactNode, useId, useState } from "react";
 import { Button } from "@/components/button";
 import { SelectField, TextField } from "@/components/field";
@@ -275,6 +277,14 @@ export function SettingsScreen({
               helper={t("owner.lowMarginHelp")}
               onChange={(event) => set("lowMargin", event.target.value)}
             />
+            {/* Weights and thresholds live on O-11 (P3-04). */}
+            <Link
+              href="/owner/recommendations"
+              className="focus-ring inline-flex min-h-11 items-center gap-2 self-start rounded-control text-label text-brand"
+            >
+              <ChevronRight aria-hidden="true" size={20} />
+              {t("owner.recoSettingsLink")}
+            </Link>
           </Card>
         </div>
 

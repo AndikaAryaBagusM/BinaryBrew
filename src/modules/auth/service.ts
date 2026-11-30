@@ -437,6 +437,77 @@ export async function resetPin(
   logger.info({ event: "auth.pin_reset", userId: input.userId });
 }
 
+// O-13 "Nonaktifkan" / "Aktifkan" (P3-05, FR-OW-05): staff and barista
+// only. A deactivated user disappears from the S-01 name grid, cannot sign
+// in, and their open sessions end. Reactivating keeps names unique among
+// active users.
+export async function setUserActive(
+  actor: SessionUser | null,
+  input: { userId: string; isActive: boolean },
+  { now = new Date() }: Clock = {},
+): Promise<{ id: string; changed: boolean }> {
+  const owner = requireRole(actor, ["owner"]);
+  if (!UUID.test(input.userId)) throw new AppError("NOT_FOUND");
+  return getDb().transaction(async (tx) => {
+    await repo.lockUserNames(tx);
+    const user = await repo.lockUser(input.userId, tx);
+    if (!user) throw new AppError("NOT_FOUND");
+    if (user.role === "owner") throw new AppError("OWNER_ACCOUNT");
+    if (user.isActive === input.isActive)
+      return { id: user.id, changed: false };
+    if (input.isActive && (await repo.findActiveUserByName(user.name, tx))) {
+      throw new AppError("NAME_TAKEN", { details: { fields: ["name"] } });
+    }
+    await repo.setUserActive(user.id, input.isActive, now, tx);
+    const ended = input.isActive
+      ? 0
+      : await repo.revokeSessionsOfUser(user.id, now, tx);
+    await audit(
+      {
+        action: input.isActive ? "user.activate" : "user.deactivate",
+        actor: owner,
+        entity: { type: "user", id: user.id },
+        metadata: { name: user.name, role: user.role, sessionsEnded: ended },
+      },
+      { db: tx, now },
+    );
+    return { id: user.id, changed: true };
+  });
+}
+
+// O-13 "Cabut" (P3-05, FR-OW-05): the device can no longer be used for PIN
+// sign-in, and everyone signed in on it is signed out (sessions on a revoked
+// device are refused too). Revoking twice changes nothing.
+export async function revokeDevice(
+  actor: SessionUser | null,
+  deviceId: string,
+  { now = new Date() }: Clock = {},
+): Promise<{ id: string; changed: boolean }> {
+  const owner = requireRole(actor, ["owner"]);
+  if (!UUID.test(deviceId)) throw new AppError("NOT_FOUND");
+  return getDb().transaction(async (tx) => {
+    const device = await repo.lockDevice(deviceId, tx);
+    if (!device) throw new AppError("NOT_FOUND");
+    if (device.revokedAt) return { id: device.id, changed: false };
+    await repo.setDeviceRevoked(device.id, now, tx);
+    const ended = await repo.revokeSessionsOfDevice(device.id, now, tx);
+    await audit(
+      {
+        action: "device.revoke",
+        actor: owner,
+        entity: { type: "device", id: device.id },
+        metadata: {
+          name: device.name,
+          kind: device.kind,
+          sessionsEnded: ended,
+        },
+      },
+      { db: tx, now },
+    );
+    return { id: device.id, changed: true };
+  });
+}
+
 export type DeviceSummary = {
   id: string;
   name: string;

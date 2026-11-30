@@ -185,7 +185,13 @@ export function DashboardScreen({
               })}
             </p>
             <p className="text-caption text-ink-muted">
-              {t("owner.manualBody")}
+              {t("owner.manualBody")}{" "}
+              <Link
+                href="/owner/audit?action=payment.manual_confirm"
+                className="focus-ring font-medium text-brand underline"
+              >
+                {t("owner.manualAuditLink")}
+              </Link>
             </p>
           </div>
         </div>
