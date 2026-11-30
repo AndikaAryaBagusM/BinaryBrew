@@ -278,9 +278,9 @@ Left navigation, starting with RINGKASAN › Dasbor (on phones, a bottom tab bar
 | O-05 | Table: ingredient, kind (Bahan baku, Jual jadi), unit, stock, minimum, average cost ("—" when none), one status chip. The chip shows the first that applies: Minus (stock < 0, row tinted `danger-soft`), Habis (= 0), Menipis (≤ minimum), Biaya belum ada (average cost 0), Aman. Summary chips above the table count active ingredients by stock state only (n aman, menipis, habis, minus). "Tambah bahan" opens a side panel that also edits; opening stock (quantity and total price, both or neither) is asked only on create and previews the average cost; the unit locks once the ingredient has stock history or a recipe. Ingredients are switched off (greyed, "Nonaktif"), never deleted. A "Pemasok" panel adds, renames, notes and switches off suppliers (like the O-03 "Kategori" panel). P2-01 hides "Catat restock" until O-07 exists (P2-05). |
 | O-06 | The O-03 edit panel, titled with the item name, gets tabs Detail / Resep / Pilihan (P2-02). Resep: cards Harga jual / HPP / Margin (green, red when negative), a table Bahan / Jumlah / Biaya/unit / Biaya with a delete button per line, "Tambah bahan", a blue row and notice for an ingredient with no cost yet (counted as 0), and "Simpan resep". HPP and margin are computed live from the current average costs (`src/lib/money.ts`). Pilihan: tick and order the groups the item offers; "Simpan pilihan". A new item gets these tabs after it is saved. |
 | O-07 | Multi-row entry (up to 20): ingredient, quantity, total price, supplier, date (default today, never later); shows the new average cost per row before saving with "naik dari …", "turun dari …", "tetap" (equal as shown) or "biaya pertama"; a later row of the same ingredient starts from the earlier one. "Total pembelian" and "Simpan n restock" below. Errors list "Baris n: …" above the table. |
-| O-08 | One row per ingredient with system quantity, counted quantity input, difference, reason selector (required when different). Owner PIN on save. |
+| O-08 | One row per ingredient with system quantity, counted quantity input, difference, reason selector (required when different). Owner PIN on save. P3-02 (Figma 20:1304) at `/owner/stock-count`, nav STOK › Stock opname: "terakhir <date>" under the title, a blue "Masukkan jumlah fisik di rak" notice, then Bahan / Stok sistem / Stok fisik / Selisih / Alasan for every active ingredient. Inputs start blank; a blank row is not counted and keeps its stock. A difference is red for a loss, blue for a gain; its row needs a reason (Terbuang, Tumpah, Salah hitung, Dipakai staf, Lainnya) and is tinted `danger-soft` with "Wajib diisi karena ada selisih" until it has one. Below: "n dari m selisih sudah diberi alasan" (red while incomplete) and "Simpan & masukkan PIN", disabled until at least one row is counted and every difference explained. If stock moved while counting, the save is refused ("Stok sistem berubah …"), the system numbers reload and the typed counts stay. Below 768 px each ingredient is a card: name and system stock, the count, then the difference and reason. |
 | O-09 | Figma 20:1649 (P2-06). Header: "Periode" month select (current business month back to the first sale, at most 24) and "Unduh CSV". Three cards: Rata-rata margin ("n menu dengan resep"), Margin rendah ("di bawah batas n%", the O-14 threshold), Resep belum lengkap ("HPP belum akurat"). Table of active items: Menu / Harga / HPP / Margin / Margin % / Catatan, lowest margin first and items without a recipe last. A row below the threshold is tinted `danger-soft` with its margin % in red and a solid red "Margin rendah" chip; a blue "Resep belum lengkap" chip while an ingredient has no cost; a grey "Resep belum ada" chip and "—" without a recipe. Below it, "Penjualan per periode · <bulan>": Menu / Terjual / Pendapatan / HPP / Margin / Margin % from the HPP stored at payment, most sold first, with a Total row; portions without a stored HPP are noted under the name and leave that margin "—". |
-| O-10 | Table and a simple trend per ingredient; highlights the largest variances. |
+| O-10 | Table and a simple trend per ingredient; highlights the largest variances. P3-02 (Figma 20:2085) at `/owner/reports/variance`, nav LAPORAN › Selisih stok, over the 4 latest counts: Bahan / Opname terakhir / % / Rata-rata n opname / Tren selisih (one bar per count, as tall as its share of the row's largest percentage; a flat line for none or not counted) / Alasan terbanyak. Largest loss first. The ingredient with the largest average loss gets an amber notice ("<bahan> paling banyak selisih", its average and most common reason) and an amber row. Figma's "Minggu ini" and "4 minggu" read "Opname terakhir" and "n opname", since counts need not be weekly; Figma's advice line is left out. No counts yet: "Belum ada stock opname" and "Mulai stock opname". |
 | O-11 | Controls for weights and thresholds; promoted items list; performance table (shown, accepted, acceptance %); "Hitung ulang sekarang". |
 | O-12 | Searchable order list; detail with receipt; refund requests with "Tandai sudah dikembalikan". P3-01 (Figma 22:1930) at `/owner/orders`, nav OPERASIONAL › Pesanan & refund: "Hari bisnis" (today by default) and "Cari" ("Nomor atau ref transaksi"), tabs "Pesanan n" and "Refund" with a red count of open requests. Pesanan: No., Waktu, Saluran, Total, Status (with the refund state); a row opens the order card (S-06 contents, void details, refunds, "Lihat struk"). Refund: open requests from any day, then the latest processed; a row opens the refund card: Jumlah, Alasan, Dibatalkan oleh ("Dimas · disetujui Bagas (PIN)", or the system for a late payment), Waktu, Ref gateway, Stok, the three steps, "Ref refund gateway (wajib)" and "Tandai sudah dikembalikan", which asks for the owner's PIN. The card sits beside the table from 1280 px, below it on narrower screens. |
 | O-13 | User table (name, role, active); reset PIN; devices list with revoke and "Daftarkan perangkat ini". Phase 1 (P1-13): new users are staff or barista (the one owner comes from the seed); PINs are typed twice; the device list is read-only apart from "Daftarkan perangkat ini" (revoke and deactivate come with P3-05). |
@@ -395,6 +395,8 @@ Tone: friendly, short, polite but not stiff. Use "kamu" for customers, "Anda" in
 | `error.openOrderLimit` | Kamu masih punya {n} pesanan yang belum dibayar. Bayar atau tunggu sampai kedaluwarsa dulu. |
 | `error.orderStatusChanged` | Status pesanan sudah berubah. Daftar diperbarui. |
 | `error.refundStatusChanged` | Refund ini sudah ditandai selesai. Daftar diperbarui. |
+| `error.stockChanged` | Stok sistem berubah selama Anda menghitung (ada penjualan atau restock). Angka sistem sudah diperbarui; periksa selisihnya lalu simpan lagi. |
+| `error.countReasonRequired` | Setiap selisih wajib diberi alasan. |
 | `error.nameTaken` | Nama ini sudah dipakai. Pilih nama lain. |
 | `error.unitLocked` | Satuan tidak bisa diubah: bahan ini sudah punya riwayat stok atau dipakai di resep. |
 | `error.priceNegative` | Harga jadi minus untuk: {items}. Naikkan harga menu atau kurangi potongan opsi. |
@@ -760,6 +762,48 @@ Tone: friendly, short, polite but not stiff. Use "kamu" for customers, "Anda" in
 | `owner.hppUncostedNote` | {n} porsi tanpa HPP tercatat |
 | `owner.hppSalesCsvTitle` | Penjualan {month} |
 | `owner.navOrders` | Pesanan & refund |
+| `owner.navStockCount` | Stock opname |
+| `owner.navVariance` | Selisih stok |
+| `owner.countTitle` | Stock opname |
+| `owner.countSubtitle` | Hitung stok fisik mingguan |
+| `owner.countSubtitleLast` | Hitung stok fisik mingguan · terakhir {date} |
+| `owner.countInfoTitle` | Masukkan jumlah fisik di rak |
+| `owner.countInfoBody` | Selisih dengan stok sistem wajib diberi alasan. Kosongkan bahan yang tidak dihitung; stoknya tidak berubah. Disimpan dengan PIN pemilik dan tercatat di log audit. |
+| `owner.colSystemStock` | Stok sistem |
+| `owner.colCountedStock` | Stok fisik |
+| `owner.colDifference` | Selisih |
+| `owner.colReason` | Alasan |
+| `owner.countField` | {field} {name} |
+| `owner.countPickReason` | Pilih alasan |
+| `owner.countReasonMissing` | Wajib diisi karena ada selisih |
+| `owner.countReasonWaste` | Terbuang |
+| `owner.countReasonSpillage` | Tumpah |
+| `owner.countReasonCountingError` | Salah hitung |
+| `owner.countReasonStaffUse` | Dipakai staf |
+| `owner.countReasonOther` | Lainnya |
+| `owner.countNothing` | Isi stok fisik untuk bahan yang dihitung. |
+| `owner.countNoDifference` | {n} bahan dihitung · tidak ada selisih |
+| `owner.countProgress` | {done} dari {total} selisih sudah diberi alasan |
+| `owner.countSave` | Simpan & masukkan PIN |
+| `owner.countPinTitle` | Masukkan PIN pemilik |
+| `owner.countPinSummary` | {n} bahan dihitung · {m} selisih disesuaikan |
+| `owner.countSaved` | Stock opname tersimpan: {n} bahan dihitung, {m} disesuaikan. |
+| `owner.countSeeReport` | Lihat selisih stok |
+| `owner.countEmpty` | Belum ada bahan aktif. Tambahkan bahan di Bahan & stok. |
+| `owner.varianceTitle` | Selisih stok |
+| `owner.varianceSubtitle` | Stok teoretis (dari resep) dibanding stok fisik, {n} stock opname terakhir |
+| `owner.colLatestCount` | Opname terakhir |
+| `owner.colPercent` | % |
+| `owner.colAverageCounts` | Rata-rata {n} opname |
+| `owner.colTrend` | Tren selisih ({n} opname) |
+| `owner.colTopReason` | Alasan terbanyak |
+| `owner.varianceHighlightTitle` | {name} paling banyak selisih |
+| `owner.varianceHighlightBody` | Rata-rata {percent} per stock opname, terbanyak karena {reason}. |
+| `owner.varianceHighlightBodyNoReason` | Rata-rata {percent} per stock opname. |
+| `owner.varianceTrend` | Tren selisih {name}: {values} |
+| `owner.varianceNotCounted` | tidak dihitung |
+| `owner.varianceEmpty` | Belum ada stock opname. Selisih muncul di sini setelah stock opname pertama. |
+| `owner.varianceStart` | Mulai stock opname |
 | `owner.ordersTitle` | Pesanan & refund |
 | `owner.ordersSubtitleToday` | Semua pesanan hari bisnis ini |
 | `owner.ordersSubtitleDay` | Semua pesanan hari bisnis {date} |

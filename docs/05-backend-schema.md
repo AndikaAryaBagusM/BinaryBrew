@@ -676,6 +676,8 @@ P2-05 (`inventory.recordRestocks`, S-09 and O-07): one save of 1–20 lines is o
 
 Owner enters counted quantities. For each ingredient with a difference, require a reason, insert a `count_adjustment` movement of `counted_qty − system_qty`, and set `stock_qty` to the counted value. Elevation scope `stock_adjustment`.
 
+As built (P3-02, `inventory.recordStockCount`), in one transaction: only the counted ingredients are sent (a blank row on O-08 is not counted and keeps its stock), each with the system stock the owner saw. Lock them `for update` in id order. If any `stock_qty` differs from what was shown (a sale or restock during the count), refuse with `STOCK_CHANGED` and save nothing; O-08 reloads the numbers and keeps the typed counts, so a sale is never recorded as a loss. Then consume the owner's elevation, insert `stock_counts` (`counted_by` the owner) and one `stock_count_items` row per counted ingredient (`reason` null where it matches), and per difference a `count_adjustment` movement (`ref_type` `stock_count`, `note` the reason code, `created_by` the owner) and `stock_qty` = counted. An active ingredient the count takes from above its minimum to at or below it is announced with `stock.low`, as after a sale (FR-IV-06). Audited as `stock.count` with each adjustment (from, to, reason) and the elevation id.
+
 ### 5.7 Recommendation job (Phase 1)
 
 1. Insert `association_rule_runs` (`running`) with the thresholds from settings.

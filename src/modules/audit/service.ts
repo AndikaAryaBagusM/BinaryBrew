@@ -30,6 +30,7 @@ export const auditActions = [
   "refund.request",
   "restock.create",
   "setting.update",
+  "stock.count",
   "supplier.create",
   "supplier.update",
   "user.create",

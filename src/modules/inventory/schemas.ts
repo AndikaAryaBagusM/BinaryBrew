@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { QUANTITY_PATTERN } from "@/lib/quantity";
+import { countReasons } from "./count";
 
 // O-05 (FR-IV-01). Quantities are decimal strings in the ingredient's base
 // unit with up to 3 decimals (Schema §1); money is whole rupiah.
@@ -76,4 +77,34 @@ export const restockBody = z.strictObject({
     )
     .min(1)
     .max(MAX_RESTOCK_LINES),
+});
+
+// O-08 stock count (P3-02, Schema §5.6): the counted rows only (a blank row
+// is not sent), each with the system stock the owner saw (it may be below
+// zero) so the save can tell when it moved. Reasons are checked against the
+// differences in the service.
+export const MAX_COUNT_ROWS = 500;
+const signedQuantity = z
+  .string()
+  .trim()
+  .regex(/^-?\d{1,11}(?:\.\d{1,3})?$/);
+
+export const stockCountBody = z.strictObject({
+  rows: z
+    .array(
+      z.strictObject({
+        ingredientId: z.uuid(),
+        systemQty: signedQuantity,
+        countedQty: quantity,
+        reason: z.enum(countReasons).nullable().default(null),
+      }),
+    )
+    .min(1)
+    .max(MAX_COUNT_ROWS)
+    .refine(
+      (rows) =>
+        new Set(rows.map((row) => row.ingredientId)).size === rows.length,
+      "duplicate ingredient",
+    ),
+  elevationId: z.uuid(),
 });

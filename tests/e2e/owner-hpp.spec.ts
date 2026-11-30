@@ -152,10 +152,11 @@ test("on a phone, the tabs are the nav sections", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await login(page);
   const tabs = page.getByRole("navigation", { name: "Menu pemilik" });
-  await expect(tabs.getByRole("link")).toHaveText([/Dasbor/, "Laporan"]);
+  await expect(tabs.getByRole("link")).toHaveText([/Dasbor/]);
   await expect(tabs.getByRole("button")).toHaveText([
     "Menu",
     "Stok",
+    "Laporan",
     "Lainnya",
   ]);
 
@@ -171,7 +172,12 @@ test("on a phone, the tabs are the nav sections", async ({ page }) => {
     "page",
   );
 
-  await tabs.getByRole("link", { name: "Laporan" }).click();
+  // Laporan has HPP and, since P3-02, Selisih stok: it lists them too.
+  await tabs.getByRole("button", { name: "Laporan" }).click();
+  await page
+    .getByRole("dialog", { name: "Laporan" })
+    .getByRole("link", { name: "HPP & margin" })
+    .click();
   await expect(
     page.getByRole("heading", { name: "HPP & margin", level: 1 }),
   ).toBeVisible();
