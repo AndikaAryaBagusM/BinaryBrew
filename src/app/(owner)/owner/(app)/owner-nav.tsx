@@ -11,8 +11,10 @@ import {
   Menu,
   PackagePlus,
   Percent,
+  QrCode,
   Receipt,
   Scale,
+  ScrollText,
   Sparkles,
   Settings,
   SlidersHorizontal,
@@ -30,11 +32,9 @@ import { initials } from "@/lib/initials";
 import { useEventStream } from "@/lib/use-event-stream";
 import { LOW_STOCK_QUERY, useLowStock } from "./owner-queries";
 
-// Only the pages that exist are listed; the rest of the Figma nav (other
-// reports, audit log, QR codes, …) arrives with their tasks. On a phone the bottom
-// tabs are the sections (Figma 18:502: Dasbor, Menu, Stok, Laporan, Lainnya);
-// a section with one page opens it, one with more lists its pages. Dasbor
-// carries the low-stock count (P2-07), kept live by the owner stream.
+// The Figma nav (O-02 18:125). On a phone the bottom tabs are the sections
+// (Figma 18:502: Dasbor, Menu, Stok, Laporan, Lainnya); a section with one
+// page opens it, one with more lists its pages. Dasbor carries the low-stock count (P2-07), kept live by the owner stream.
 type NavLink = {
   href: string;
   label: MessageKey;
@@ -117,6 +117,8 @@ const sections: {
       { href: "/owner/orders", label: "owner.navOrders", icon: Receipt },
       { href: "/owner/users", label: "owner.navUsers", icon: Users },
       { href: "/owner/settings", label: "owner.navSettings", icon: Settings },
+      { href: "/owner/audit", label: "owner.navAudit", icon: ScrollText },
+      { href: "/owner/qr", label: "owner.navQr", icon: QrCode },
     ],
   },
 ];

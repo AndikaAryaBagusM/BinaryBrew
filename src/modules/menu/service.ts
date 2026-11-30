@@ -1,6 +1,9 @@
 import { type DbExecutor, getDb } from "@/db/client";
 import { changedFields } from "@/lib/changes";
+import { getEnv } from "@/lib/env";
 import { AppError } from "@/lib/errors";
+import { newQrToken } from "@/lib/ids";
+import { qrMatrixPath, qrPng } from "@/lib/qr";
 import { fromMilli, toMilli } from "@/lib/quantity";
 import { audit, latestAuditByEntity } from "@/modules/audit/service";
 import {
@@ -22,6 +25,7 @@ import {
 } from "@/modules/orders/pricing";
 import { getSettings } from "@/modules/settings/service";
 import * as admin from "./admin-repo";
+import * as qrRepo from "./qr-repo";
 import { type ItemCost, itemCost } from "./cost";
 import * as repo from "./repo";
 
@@ -1188,4 +1192,162 @@ export async function getSuggestionItems(
     isAvailable: row.isAvailable,
     isPromoted: row.isPromoted,
   }));
+}
+
+// ---- O-16 QR codes (P3-05, FR-OW-09) ----------------------------------------
+//
+// A code's printed URL is APP_BASE_URL/o/{token}. Rotating replaces the
+// token, so every printed copy stops working at once (C-08); switching a code
+// off does the same until it is switched on again.
+
+export type QrCode = {
+  id: string;
+  label: string;
+  isActive: boolean;
+  createdAt: Date;
+  rotatedAt: Date | null;
+  url: string;
+  // The code as an SVG path for the O-16 preview (lib/qr.ts).
+  preview: { size: number; path: string };
+};
+
+const labelOrder = new Intl.Collator("id", { numeric: true });
+
+export function qrCodeUrl(token: string): string {
+  return new URL(`/o/${token}`, getEnv().APP_BASE_URL).toString();
+}
+
+// Active first, then by label with numbers in order (Meja 2 before Meja 10).
+export async function listQrCodes(
+  actor: SessionUser | null,
+): Promise<QrCode[]> {
+  requireRole(actor, ["owner"]);
+  const rows = await qrRepo.selectQrCodes();
+  return rows
+    .sort(
+      (a, b) =>
+        Number(b.isActive) - Number(a.isActive) ||
+        labelOrder.compare(a.label, b.label),
+    )
+    .map(({ token, ...row }) => {
+      const url = qrCodeUrl(token);
+      return { ...row, url, preview: qrMatrixPath(url) };
+    });
+}
+
+// O-16 "Unduh PNG": the image and an ASCII file name from the label
+// ("Meja 1" → kode-qr-meja-1.png).
+export async function getQrPng(
+  actor: SessionUser | null,
+  id: string,
+): Promise<{ filename: string; png: Buffer }> {
+  requireRole(actor, ["owner"]);
+  if (!UUID.test(id)) throw new AppError("NOT_FOUND");
+  const code = await qrRepo.selectQrCode(id);
+  if (!code) throw new AppError("NOT_FOUND");
+  const slug = code.label
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return {
+    filename: `kode-qr${slug ? `-${slug}` : ""}.png`,
+    png: await qrPng(qrCodeUrl(code.token)),
+  };
+}
+
+export async function createQrCode(
+  actor: SessionUser | null,
+  input: { label: string; isActive?: boolean },
+  { now = new Date() }: { now?: Date } = {},
+): Promise<{ id: string }> {
+  const owner = requireRole(actor, ["owner"]);
+  return getDb().transaction(async (tx) => {
+    await qrRepo.lockQrLabels(tx);
+    if (await qrRepo.findQrByLabel(input.label, null, tx)) {
+      throw new AppError("NAME_TAKEN", { details: { fields: ["label"] } });
+    }
+    const isActive = input.isActive ?? true;
+    const { id } = await qrRepo.insertQrCode(
+      { label: input.label, token: newQrToken(), isActive, now },
+      tx,
+    );
+    await audit(
+      {
+        action: "qr_token.create",
+        actor: owner,
+        entity: { type: "qr_token", id },
+        metadata: { label: input.label, isActive },
+      },
+      { db: tx, now },
+    );
+    return { id };
+  });
+}
+
+// Rename or switch a code on or off; the token stays.
+export async function updateQrCode(
+  actor: SessionUser | null,
+  id: string,
+  patch: { label?: string; isActive?: boolean },
+  { now = new Date() }: { now?: Date } = {},
+): Promise<{ id: string; changed: string[] }> {
+  const owner = requireRole(actor, ["owner"]);
+  if (!UUID.test(id)) throw new AppError("NOT_FOUND");
+  return getDb().transaction(async (tx) => {
+    await qrRepo.lockQrLabels(tx);
+    const code = await qrRepo.lockQrCode(id, tx);
+    if (!code) throw new AppError("NOT_FOUND");
+    if (
+      patch.label !== undefined &&
+      (await qrRepo.findQrByLabel(patch.label, id, tx))
+    ) {
+      throw new AppError("NAME_TAKEN", { details: { fields: ["label"] } });
+    }
+    const changes = changedFields(code, patch);
+    const changed = Object.keys(changes);
+    if (changed.length === 0) return { id, changed };
+    await qrRepo.updateQrCode(
+      id,
+      Object.fromEntries(changed.map((key) => [key, changes[key]!.to])),
+      tx,
+    );
+    await audit(
+      {
+        action: "qr_token.update",
+        actor: owner,
+        entity: { type: "qr_token", id },
+        metadata: { label: code.label, changes },
+      },
+      { db: tx, now },
+    );
+    return { id, changed };
+  });
+}
+
+// O-16 "Ganti token" (FR-OW-09): a new token in place; the old one is gone,
+// so its printed QR codes show C-08. Open orders keep their qr_token_id.
+export async function rotateQrToken(
+  actor: SessionUser | null,
+  id: string,
+  { now = new Date() }: { now?: Date } = {},
+): Promise<{ id: string; url: string }> {
+  const owner = requireRole(actor, ["owner"]);
+  if (!UUID.test(id)) throw new AppError("NOT_FOUND");
+  return getDb().transaction(async (tx) => {
+    const code = await qrRepo.lockQrCode(id, tx);
+    if (!code) throw new AppError("NOT_FOUND");
+    const token = newQrToken();
+    await qrRepo.setQrToken(id, token, now, tx);
+    await audit(
+      {
+        action: "qr_token.rotate",
+        actor: owner,
+        entity: { type: "qr_token", id },
+        metadata: { label: code.label },
+      },
+      { db: tx, now },
+    );
+    return { id, url: qrCodeUrl(token) };
+  });
 }

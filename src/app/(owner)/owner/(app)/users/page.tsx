@@ -3,8 +3,8 @@ import { listDevices, listUsers } from "@/modules/auth/service";
 import { asJson, ownerSessionOrLogin } from "../../session";
 import { type DeviceData, type UserData, UsersScreen } from "./users-screen";
 
-// O-13 basic (FR-OW-05, Figma 22:2347): users, PIN reset, register this
-// device. Revoking devices and switching users off come with P3-05.
+// O-13 (FR-OW-05, Figma 22:2347): users (add, PIN reset, deactivate) and
+// devices (register this one, revoke).
 export default function OwnerUsersPage() {
   return (
     <Suspense fallback={null}>

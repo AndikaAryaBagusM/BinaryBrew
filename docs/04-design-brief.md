@@ -272,7 +272,7 @@ Left navigation, starting with RINGKASAN › Dasbor (on phones, a bottom tab bar
 | ID | Layout highlights |
 |---|---|
 | O-01 | Centred card: email, password, "Masuk". Rate-limit message on repeated failures. |
-| O-02 | Row of 4 stat cards (penjualan hari ini, jumlah pesanan, jam tersibuk, menu terlaris), a sales-by-hour bar chart, a low-stock list, recommendation acceptance card. Charts use the colour tokens and have text alternatives. P2-07 builds the page at `/owner/dashboard` with the "Stok menipis" card only (Figma 18:502): each active ingredient at or below its minimum with "stock · min" ("stock · cek stok fisik" when Minus) and its O-05 chip, Minus first, then Habis, then Menipis; "Semua bahan masih di atas batas minimum." when there are none; "Catat restock" opens O-07. It updates without a reload when a sale makes an ingredient low. P3-03 adds the rest (Figma 18:124; phone 18:502) and makes O-02 the owner's landing page (login and `/owner`). "Periode" select: Hari ini (default), 7 hari terakhir, 30 hari terakhir. A "Data contoh dari seed" tag under the header when the period holds seeded or imported orders. Four stat cards, two by two on a phone: "Penjualan {periode}" (revenue; "n pesanan · rata-rata Rp X"; "Rp 1,85 jt" on a phone), "Pesan sendiri lewat QR" (percent; "a dari n pesanan · target 60%"), "Jam tersibuk" (the busiest 3 consecutive hours, "18.00–21.00"; "n pesanan (x%)") and "Menu terlaris" ("n terjual {periode}"); without orders each shows "—" and "Belum ada pesanan". "Pesanan per jam": `brand` bars 07–22 (wider when orders fall outside), gridlines in `line`, the busy hours in one `accent-soft` band labelled "Jam sibuk" with their values; the numbers are also in a visually hidden table. "Rekomendasi diterima": percent, "a dari n tawaran · +Rp X omzet". An `info-soft` notice "n konfirmasi pembayaran manual {periode}" / "Dicek terhadap mutasi QR kios." when there are any (the Log audit link waits for P3-05). Numbers refresh every minute and when the tab comes back. |
+| O-02 | Row of 4 stat cards (penjualan hari ini, jumlah pesanan, jam tersibuk, menu terlaris), a sales-by-hour bar chart, a low-stock list, recommendation acceptance card. Charts use the colour tokens and have text alternatives. P2-07 builds the page at `/owner/dashboard` with the "Stok menipis" card only (Figma 18:502): each active ingredient at or below its minimum with "stock · min" ("stock · cek stok fisik" when Minus) and its O-05 chip, Minus first, then Habis, then Menipis; "Semua bahan masih di atas batas minimum." when there are none; "Catat restock" opens O-07. It updates without a reload when a sale makes an ingredient low. P3-03 adds the rest (Figma 18:124; phone 18:502) and makes O-02 the owner's landing page (login and `/owner`). "Periode" select: Hari ini (default), 7 hari terakhir, 30 hari terakhir. A "Data contoh dari seed" tag under the header when the period holds seeded or imported orders. Four stat cards, two by two on a phone: "Penjualan {periode}" (revenue; "n pesanan · rata-rata Rp X"; "Rp 1,85 jt" on a phone), "Pesan sendiri lewat QR" (percent; "a dari n pesanan · target 60%"), "Jam tersibuk" (the busiest 3 consecutive hours, "18.00–21.00"; "n pesanan (x%)") and "Menu terlaris" ("n terjual {periode}"); without orders each shows "—" and "Belum ada pesanan". "Pesanan per jam": `brand` bars 07–22 (wider when orders fall outside), gridlines in `line`, the busy hours in one `accent-soft` band labelled "Jam sibuk" with their values; the numbers are also in a visually hidden table. "Rekomendasi diterima": percent, "a dari n tawaran · +Rp X omzet". An `info-soft` notice "n konfirmasi pembayaran manual {periode}" / "Dicek terhadap mutasi QR kios." when there are any, with "Lihat di Log audit" (O-15 filtered to `payment.manual_confirm`). Numbers refresh every minute and when the tab comes back. |
 | O-03 | Table: name, category, price, status, promoted switch, sold-out switch. "Tambah menu" opens a form; edit opens a side panel with the recipe tab (O-06) in Phase 2. Since P2-06 an HPP column sits between price and status: the current HPP (same rounding as O-06), with "belum lengkap" under it while a recipe ingredient has no cost, and "—" without a recipe; since P2-03 the status shows "Stok habis" with the short ingredients when stock cannot cover one serving; items and categories are switched off ("Nonaktif"), never deleted; a "Kategori" panel adds, renames and switches off categories; no item images. |
 | O-04 | `/owner/modifiers` "Pilihan menu" (P2-02): group cards on the left (rule "Wajib · pilih 1" / "Opsional · maks 2", "dipakai di N menu", a "Tidak mengubah stok" tag when no option has deltas); the chosen group on the right with name, "Aktif" switch, "Minimal pilih" / "Maksimal pilih", an options table (Opsi / Tambahan harga / Pengaruh ke stok (per porsi) / Aktif), "Tambah opsi" opening a side panel with ingredient delta rows (minus = uses less), and read-only "Dipakai di menu" chips. Groups and options are switched off, never deleted. |
 | O-05 | Table: ingredient, kind (Bahan baku, Jual jadi), unit, stock, minimum, average cost ("—" when none), one status chip. The chip shows the first that applies: Minus (stock < 0, row tinted `danger-soft`), Habis (= 0), Menipis (≤ minimum), Biaya belum ada (average cost 0), Aman. Summary chips above the table count active ingredients by stock state only (n aman, menipis, habis, minus). "Tambah bahan" opens a side panel that also edits; opening stock (quantity and total price, both or neither) is asked only on create and previews the average cost; the unit locks once the ingredient has stock history or a recipe. Ingredients are switched off (greyed, "Nonaktif"), never deleted. A "Pemasok" panel adds, renames, notes and switches off suppliers (like the O-03 "Kategori" panel). P2-01 hides "Catat restock" until O-07 exists (P2-05). |
@@ -283,10 +283,10 @@ Left navigation, starting with RINGKASAN › Dasbor (on phones, a bottom tab bar
 | O-10 | Table and a simple trend per ingredient; highlights the largest variances. P3-02 (Figma 20:2085) at `/owner/reports/variance`, nav LAPORAN › Selisih stok, over the 4 latest counts: Bahan / Opname terakhir / % / Rata-rata n opname / Tren selisih (one bar per count, as tall as its share of the row's largest percentage; a flat line for none or not counted) / Alasan terbanyak. Largest loss first. The ingredient with the largest average loss gets an amber notice ("<bahan> paling banyak selisih", its average and most common reason) and an amber row. Figma's "Minggu ini" and "4 minggu" read "Opname terakhir" and "n opname", since counts need not be weekly; Figma's advice line is left out. No counts yet: "Belum ada stock opname" and "Mulai stock opname". |
 | O-11 | Controls for weights and thresholds; promoted items list; performance table (shown, accepted, acceptance %); "Hitung ulang sekarang". As built (P3-04, Figma 22:1500), `/owner/recommendations` under LAPORAN › Rekomendasi: a banner on the latest run (green "Perhitungan terakhir … · n pesanan (seed) · n aturan aktif · batas min. n pesanan terpenuhi"; amber when skipped for too little data, red when failed, both saying the previous rules stay); "Pengaturan" with the six Figma fields plus "Min. pesanan", one "Simpan" (only changed values are sent; numbers with a comma, checked with the server's rules) and a note that weights apply at once and thresholds at the next run; "Menu yang dipromosikan": every active item with the O-03 promote switch, promoted first, "margin x%" when the recipe is complete; "Aturan teratas": the 10 strongest active rules (support 3 decimals, confidence and lift 2) with "Data contoh dari seed" when their run used seeded orders; "Performa 7 hari" / "30 hari" with a Periode select. "Hitung ulang sekarang" waits for the job and reports the outcome. On a phone the two tables come first and scroll sideways. |
 | O-12 | Searchable order list; detail with receipt; refund requests with "Tandai sudah dikembalikan". P3-01 (Figma 22:1930) at `/owner/orders`, nav OPERASIONAL › Pesanan & refund: "Hari bisnis" (today by default) and "Cari" ("Nomor atau ref transaksi"), tabs "Pesanan n" and "Refund" with a red count of open requests. Pesanan: No., Waktu, Saluran, Total, Status (with the refund state); a row opens the order card (S-06 contents, void details, refunds, "Lihat struk"). Refund: open requests from any day, then the latest processed; a row opens the refund card: Jumlah, Alasan, Dibatalkan oleh ("Dimas · disetujui Bagas (PIN)", or the system for a late payment), Waktu, Ref gateway, Stok, the three steps, "Ref refund gateway (wajib)" and "Tandai sudah dikembalikan", which asks for the owner's PIN. The card sits beside the table from 1280 px, below it on narrower screens. |
-| O-13 | User table (name, role, active); reset PIN; devices list with revoke and "Daftarkan perangkat ini". Phase 1 (P1-13): new users are staff or barista (the one owner comes from the seed); PINs are typed twice; the device list is read-only apart from "Daftarkan perangkat ini" (revoke and deactivate come with P3-05). |
-| O-14 | Grouped form: Toko, Pajak dan biaya, Pembayaran, Pesanan, Rekomendasi. One "Simpan perubahan" saves only what changed. Phase 1 (P1-13): the time zone is fixed and "Terima tunai" is shown off and disabled (D11); the recommendation weights and thresholds are edited on O-11 (P3-04). |
-| O-15 | Filterable table (date, actor, action); expandable metadata. |
-| O-16 | List of QR tokens with label, status, preview and download; rotate requires confirmation. |
+| O-13 | User table (name, role, active); reset PIN; devices list with revoke and "Daftarkan perangkat ini". Phase 1 (P1-13): new users are staff or barista (the one owner comes from the seed); PINs are typed twice; the device list is read-only apart from "Daftarkan perangkat ini". P3-05 (Figma 22:2347): "Nonaktifkan" per staff or barista, asked once more ("{name} tidak bisa masuk lagi…"), and "Aktifkan" for a switched-off one without asking; the owner row has neither. A switched-off user shows "Nonaktif" and no "Reset PIN". "Cabut" per device that is not revoked, asked once more; a revoked one shows "Dicabut". The confirmations use the O-16 dialog (danger-soft warning icon, "Batal" and a destructive button). |
+| O-14 | Grouped form: Toko, Pajak dan biaya, Pembayaran, Pesanan, Rekomendasi. One "Simpan perubahan" saves only what changed. Phase 1 (P1-13): the time zone is fixed and "Terima tunai" is shown off and disabled (D11); the recommendation weights and thresholds are edited on O-11 (P3-04), reached from "Atur bobot dan ambang rekomendasi" under "Batas margin rendah" (P3-05). |
+| O-15 | Filterable table (date, actor, action); expandable metadata. P3-05 (Figma 28:2367): "Tanggal" (a business day, default today, none later), "Pelaku" (Semua pengguna, each user, Sistem) and "Aksi" (Semua aksi, each action code). Columns Waktu, Pelaku ("Dimas · disetujui Bagas" when another person's owner PIN allowed it; "Sistem" without an actor), Perangkat ("—" without one), Aksi (the code, monospace), Objek ("Pesanan #012", a name or label, a setting key, else the entity type), Alasan / catatan. The chevron opens the row (`accent-soft`) with the metadata as indented JSON. "Menampilkan n dari m catatan" and "Muat lagi" (50 more). On a phone the table scrolls sideways inside its card. `/owner/audit?action=…` preselects an action. |
+| O-16 | List of QR tokens with label, status, preview and download; rotate requires confirmation. P3-05 (Figma 28:2758, confirm 28:3104): a grid of cards, active first then by label (Meja 2 before Meja 10). Each: the code drawn in `brand` (`ink-muted` when off), label, "Aktif"/"Nonaktif", a pencil button "Ubah" (label and an "Aktif" switch), the URL in monospace, "Dibuat {date}" or "Token diganti {date}", "Unduh PNG" (secondary) and "Ganti token" (ghost). "Ganti token {label}?" explains that printed copies stop working at once. "Tambah kode QR" asks for the label. An `info-soft` note "Cetak minimal 5 × 5 cm" under the grid. |
 
 ## 8. Interaction, motion and sound
 
@@ -398,6 +398,7 @@ Tone: friendly, short, polite but not stiff. Use "kamu" for customers, "Anda" in
 | `error.stockChanged` | Stok sistem berubah selama Anda menghitung (ada penjualan atau restock). Angka sistem sudah diperbarui; periksa selisihnya lalu simpan lagi. |
 | `error.countReasonRequired` | Setiap selisih wajib diberi alasan. |
 | `error.nameTaken` | Nama ini sudah dipakai. Pilih nama lain. |
+| `error.ownerAccount` | Akun pemilik tidak bisa dinonaktifkan. |
 | `error.unitLocked` | Satuan tidak bisa diubah: bahan ini sudah punya riwayat stok atau dipakai di resep. |
 | `error.priceNegative` | Harga jadi minus untuk: {items}. Naikkan harga menu atau kurangi potongan opsi. |
 | `error.inactiveChoice` | Ada bahan atau pemasok yang sudah nonaktif. Pilih lagi dari daftar. |
@@ -605,6 +606,8 @@ Tone: friendly, short, polite but not stiff. Use "kamu" for customers, "Anda" in
 | `owner.recoNone` | Belum ada rekomendasi yang ditampilkan pada periode ini. |
 | `owner.manualTitle` | {n} konfirmasi pembayaran manual {period} |
 | `owner.manualBody` | Dicek terhadap mutasi QR kios. |
+| `owner.manualAuditLink` | Lihat di Log audit |
+| `owner.recoSettingsLink` | Atur bobot dan ambang rekomendasi |
 | `owner.navReco` | Rekomendasi |
 | `owner.recoPageTitle` | Rekomendasi |
 | `owner.recoPageSubtitle` | Saran menu tambahan dari pola pesanan (Apriori) + menu yang Anda promosikan |
@@ -671,6 +674,52 @@ Tone: friendly, short, polite but not stiff. Use "kamu" for customers, "Anda" in
 | `owner.navMenu` | Menu |
 | `owner.navUsers` | Pengguna & perangkat |
 | `owner.navSettings` | Pengaturan |
+| `owner.navAudit` | Log audit |
+| `owner.navQr` | Kode QR |
+| `owner.auditTitle` | Log audit |
+| `owner.auditSubtitle` | Siapa melakukan apa, kapan, dan di perangkat mana. Catatan tidak bisa diubah atau dihapus. |
+| `owner.auditDate` | Tanggal |
+| `owner.auditActor` | Pelaku |
+| `owner.auditAllActors` | Semua pengguna |
+| `owner.auditSystem` | Sistem |
+| `owner.auditAction` | Aksi |
+| `owner.auditAllActions` | Semua aksi |
+| `owner.auditColTime` | Waktu |
+| `owner.auditColActor` | Pelaku |
+| `owner.auditColDevice` | Perangkat |
+| `owner.auditColAction` | Aksi |
+| `owner.auditColObject` | Objek |
+| `owner.auditColReason` | Alasan / catatan |
+| `owner.auditApprovedBy` | {name} · disetujui {owner} |
+| `owner.auditOrder` | Pesanan #{n} |
+| `owner.auditMetadata` | Metadata |
+| `owner.auditShowMetadata` | Metadata {action} pukul {time} |
+| `owner.auditEmpty` | Belum ada catatan untuk pilihan ini. |
+| `owner.auditCount` | Menampilkan {shown} dari {total} catatan |
+| `owner.auditLoadMore` | Muat lagi |
+| `owner.qrTitle` | Kode QR |
+| `owner.qrSubtitle` | Kode yang ditempel di meja dan pintu. Setiap kode membuka menu tanpa login. |
+| `owner.qrAdd` | Tambah kode QR |
+| `owner.qrEmpty` | Belum ada kode QR. |
+| `owner.qrPreview` | Kode QR {label} |
+| `owner.qrCreated` | Dibuat {date} |
+| `owner.qrRotatedAt` | Token diganti {date} |
+| `owner.qrDownload` | Unduh PNG |
+| `owner.qrDownloadFor` | Unduh PNG {label} |
+| `owner.qrEdit` | Ubah |
+| `owner.qrEditFor` | Ubah {label} |
+| `owner.qrRotate` | Ganti token |
+| `owner.qrRotateFor` | Ganti token {label} |
+| `owner.qrRotateTitle` | Ganti token {label}? |
+| `owner.qrRotateBody` | QR {label} yang sudah dicetak akan langsung berhenti berfungsi. Pelanggan yang memindainya melihat pesan "Kode QR sudah tidak berlaku". Unduh dan tempel QR baru setelah ini. |
+| `owner.qrRotated` | Token {label} sudah diganti. Unduh dan cetak QR yang baru. |
+| `owner.qrLabel` | Nama kode |
+| `owner.qrLabelPlaceholder` | Contoh: Meja 5 |
+| `owner.qrActiveHelp` | Kode yang dimatikan menampilkan "Kode QR sudah tidak berlaku" sampai diaktifkan lagi. |
+| `owner.qrAddedDone` | {label} sudah dibuat. Unduh dan cetak QR-nya. |
+| `owner.qrSaved` | {label} tersimpan. |
+| `owner.qrPrintTitle` | Cetak minimal 5 × 5 cm |
+| `owner.qrPrintBody` | Tempel di tempat yang terang dan rata. Jika kode bocor atau disalahgunakan, ganti token. Kode lama langsung berhenti berfungsi. |
 | `owner.logout` | Keluar |
 | `owner.search` | Cari |
 | `owner.save` | Simpan |
@@ -1029,6 +1078,19 @@ Tone: friendly, short, polite but not stiff. Use "kamu" for customers, "Anda" in
 | `owner.deviceKitchen` | Dapur |
 | `owner.deviceOther` | Lainnya |
 | `owner.deviceRevoked` | Dicabut |
+| `owner.deactivate` | Nonaktifkan |
+| `owner.deactivateFor` | Nonaktifkan {name} |
+| `owner.deactivateTitle` | Nonaktifkan {name}? |
+| `owner.deactivateBody` | {name} tidak bisa masuk lagi dan hilang dari daftar nama di tablet. Sesi yang masih terbuka langsung berakhir. Riwayat pesanan dan log audit tetap tersimpan. |
+| `owner.userDeactivated` | {name} sudah dinonaktifkan. |
+| `owner.activate` | Aktifkan |
+| `owner.activateFor` | Aktifkan {name} |
+| `owner.userActivated` | {name} aktif lagi dan bisa masuk dengan PIN. |
+| `owner.revoke` | Cabut |
+| `owner.revokeFor` | Cabut {name} |
+| `owner.revokeTitle` | Cabut {name}? |
+| `owner.revokeBody` | Staf tidak bisa masuk dengan PIN di {name} lagi, dan yang sedang masuk langsung keluar. Untuk memakainya lagi, daftarkan ulang dari perangkat itu. |
+| `owner.deviceRevokedDone` | {name} sudah dicabut. |
 | `owner.boardNoteTitle` | Layar antrean TV tidak perlu didaftarkan |
 | `owner.boardNoteBody` | Halaman /board hanya menampilkan nomor pesanan, tanpa data pribadi. |
 | `owner.settingsTitle` | Pengaturan |
@@ -1081,6 +1143,7 @@ Tone: friendly, short, polite but not stiff. Use "kamu" for customers, "Anda" in
 | `pin.progress` | {entered} digit dimasukkan |
 | `pin.submit` | Masuk |
 | `common.close` | Tutup |
+| `common.cancel` | Batal |
 | `common.loading` | Memuat… |
 | `common.retry` | Coba lagi |
 | `common.quantity` | Jumlah |

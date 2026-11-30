@@ -33,3 +33,6 @@ export const createUserBody = z.strictObject({
 });
 
 export const resetPinBody = z.strictObject({ pin });
+
+// O-13 "Nonaktifkan" / "Aktifkan" (P3-05).
+export const userActiveBody = z.strictObject({ isActive: z.boolean() });

@@ -11,6 +11,7 @@ export const auditActions = [
   "category.create",
   "category.update",
   "device.register",
+  "device.revoke",
   "elevation.grant",
   "ingredient.create",
   "ingredient.update",
@@ -34,7 +35,12 @@ export const auditActions = [
   "stock.count",
   "supplier.create",
   "supplier.update",
+  "qr_token.create",
+  "qr_token.rotate",
+  "qr_token.update",
+  "user.activate",
   "user.create",
+  "user.deactivate",
   "user.pin_reset",
 ] as const;
 export type AuditAction = (typeof auditActions)[number];
@@ -122,4 +128,58 @@ export async function latestAuditByEntity(
       },
     ]),
   );
+}
+
+// ---- O-15 Log audit (P3-05, FR-OW-07) ---------------------------------------
+//
+// Read only, for the owner report (reports/service.ts checks the role and
+// turns a business day into the time range).
+
+export type AuditLogEntry = {
+  id: number;
+  at: Date;
+  action: string;
+  actorUserId: string | null; // null = the system
+  actorName: string | null;
+  // Whose owner PIN allowed it, when that was someone else.
+  approvedByName: string | null;
+  deviceName: string | null;
+  entity: { type: string; id: string; name: string | null } | null;
+  reason: string | null;
+  metadata: Record<string, unknown>;
+};
+
+export const AUDIT_PAGE_SIZE = 50;
+
+export async function searchAuditLog(
+  filter: repo.AuditLogFilter,
+  { beforeId }: { beforeId?: number } = {},
+): Promise<{ entries: AuditLogEntry[]; total: number; more: boolean }> {
+  const [rows, total] = await Promise.all([
+    repo.selectAuditLogs(filter, { beforeId, limit: AUDIT_PAGE_SIZE + 1 }),
+    repo.countAuditLogs(filter),
+  ]);
+  const entries = rows.slice(0, AUDIT_PAGE_SIZE).map((row) => ({
+    id: row.id,
+    at: row.createdAt,
+    action: row.action,
+    actorUserId: row.actorUserId,
+    actorName: row.actorName,
+    approvedByName:
+      row.approverId && row.approverId !== row.actorUserId
+        ? row.approverName
+        : null,
+    deviceName: row.deviceName,
+    entity:
+      row.entityType && row.entityId
+        ? { type: row.entityType, id: row.entityId, name: row.entityName }
+        : null,
+    reason: row.reason,
+    metadata: row.metadata as Record<string, unknown>,
+  }));
+  return { entries, total, more: rows.length > AUDIT_PAGE_SIZE };
+}
+
+export function listAuditActors(): Promise<{ id: string; name: string }[]> {
+  return repo.selectAuditActors();
 }

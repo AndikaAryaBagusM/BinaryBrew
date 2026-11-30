@@ -5,6 +5,13 @@ import { divideRoundHalfUp, marginPermille } from "@/lib/money";
 import { addDays, businessDate, businessDayStart } from "@/lib/time";
 import { requireRole, type SessionUser } from "@/modules/auth/service";
 import {
+  type AuditAction,
+  type AuditLogEntry,
+  auditActions,
+  listAuditActors,
+  searchAuditLog,
+} from "@/modules/audit/service";
+import {
   getItemCatalog,
   getItemCosts,
   getOwnerMenu,
@@ -307,5 +314,59 @@ export async function getRecommendationReport(
       ...items.filter((item) => item.isPromoted),
       ...items.filter((item) => !item.isPromoted),
     ],
+  };
+}
+
+export type AuditLogReport = {
+  date: string;
+  today: string;
+  entries: AuditLogEntry[];
+  total: number;
+  // The `before` for "Muat lagi", or null on the last page.
+  nextBefore: number | null;
+  actors: { id: string; name: string }[];
+  actions: readonly AuditAction[];
+};
+
+// O-15 Log audit (P3-05, FR-OW-07): one business day, newest first, 50 at a
+// time, optionally one actor ("system" for the worker and webhooks) and one
+// action. A later day than today is refused.
+export async function getAuditLogReport(
+  actor: SessionUser | null,
+  input: {
+    date?: string;
+    actor?: string;
+    action?: AuditAction;
+    before?: number;
+  },
+  { now = new Date() }: { now?: Date } = {},
+): Promise<AuditLogReport> {
+  requireRole(actor, ["owner"]);
+  const { business_day_cutoff: cutoff } = await getSettings([
+    "business_day_cutoff",
+  ]);
+  const today = businessDate(now, cutoff);
+  const date = input.date ?? today;
+  if (date > today) {
+    throw new AppError("VALIDATION_FAILED", { details: { fields: ["date"] } });
+  }
+  const filter = {
+    from: businessDayStart(date, cutoff),
+    to: businessDayStart(addDays(date, 1), cutoff),
+    actorUserId: input.actor === "system" ? null : input.actor,
+    action: input.action,
+  };
+  const [{ entries, total, more }, actors] = await Promise.all([
+    searchAuditLog(filter, { beforeId: input.before }),
+    listAuditActors(),
+  ]);
+  return {
+    date,
+    today,
+    entries,
+    total,
+    nextBefore: more ? entries.at(-1)!.id : null,
+    actors,
+    actions: auditActions,
   };
 }

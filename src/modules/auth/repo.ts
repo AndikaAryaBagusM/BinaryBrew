@@ -294,6 +294,65 @@ export async function revokeSessionsOfUser(
   return rows.length;
 }
 
+// O-13 (P3-05): one user, locked for a change.
+export async function lockUser(id: string, db: DbExecutor) {
+  const [row] = await db
+    .select({
+      id: users.id,
+      name: users.name,
+      role: users.role,
+      isActive: users.isActive,
+    })
+    .from(users)
+    .where(eq(users.id, id))
+    .for("update");
+  return row;
+}
+
+export async function setUserActive(
+  id: string,
+  isActive: boolean,
+  now: Date,
+  db: DbExecutor,
+) {
+  await db
+    .update(users)
+    .set({ isActive, updatedAt: now })
+    .where(eq(users.id, id));
+}
+
+// O-13 "Cabut" (P3-05): the device, locked, then revoked with its sessions.
+export async function lockDevice(id: string, db: DbExecutor) {
+  const [row] = await db
+    .select({
+      id: devices.id,
+      name: devices.name,
+      kind: devices.kind,
+      revokedAt: devices.revokedAt,
+    })
+    .from(devices)
+    .where(eq(devices.id, id))
+    .for("update");
+  return row;
+}
+
+export async function setDeviceRevoked(id: string, now: Date, db: DbExecutor) {
+  await db.update(devices).set({ revokedAt: now }).where(eq(devices.id, id));
+}
+
+export async function revokeSessionsOfDevice(
+  deviceId: string,
+  now: Date,
+  db: DbExecutor,
+) {
+  const rows = await db
+    .update(sessions)
+    .set({ revokedAt: now })
+    .where(and(eq(sessions.deviceId, deviceId), isNull(sessions.revokedAt)))
+    .returning({ id: sessions.id });
+  return rows.length;
+}
+
 export async function insertElevation(
   values: {
     sessionId: string;
