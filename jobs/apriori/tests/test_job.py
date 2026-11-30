@@ -97,7 +97,8 @@ def active_rules(db: store.Db):
 
 def run_row(db: store.Db, run_id: str):
     [row] = db.run(
-        """select status, transactions_count, min_support::float8, min_confidence::float8,
+        """select status, transactions_count, seeded_count, min_support::float8,
+                  min_confidence::float8,
                   min_lift::float8, library, note, finished_at is not null
            from association_rule_runs where id = cast(:id as uuid)""",
         id=run_id,
@@ -137,6 +138,7 @@ def test_success_activates_only_the_new_rules(db):
     assert run_row(db, result.run_id) == [
         "succeeded",
         10,
+        4,
         0.02,
         0.15,
         1.05,
@@ -156,8 +158,8 @@ def test_too_few_orders_skips_and_keeps_the_old_rules(db):
     assert result.status == "skipped_insufficient_data"
     assert result.rules == []
     assert [row[0] for row in active_rules(db)] == [old_run]
-    status, count, *_, note, finished = run_row(db, result.run_id)
-    assert (status, count, finished) == ("skipped_insufficient_data", 10, True)
+    status, count, seeded, *_, note, finished = run_row(db, result.run_id)
+    assert (status, count, seeded, finished) == ("skipped_insufficient_data", 10, 4, True)
     assert "fewer than the minimum 300" in note
 
 
@@ -195,8 +197,8 @@ def test_a_failed_run_is_recorded_and_keeps_the_old_rules(db):
         id=result.run_id,
     )
     assert new_rules == 0
-    status, count, *_, note, finished = run_row(db, result.run_id)
-    assert (status, count, finished) == ("failed", 10, True)
+    status, count, seeded, *_, note, finished = run_row(db, result.run_id)
+    assert (status, count, seeded, finished) == ("failed", 10, 4, True)
     assert "foreign key" in note
 
 

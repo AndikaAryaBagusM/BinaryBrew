@@ -355,7 +355,7 @@ Clients fall back to polling every 10 seconds if the stream is down.
 | `/owner/stock-count` | O-08 | 3 |
 | `/owner/reports/hpp` | O-09 | 2 |
 | `/owner/reports/variance` | O-10 | 3 |
-| `/owner/recommendations` | O-11 | 3 |
+| `/owner/recommendations` | O-11 (P3-04) | 3 |
 | `/owner/orders` | O-12 | 3 |
 | `/owner/users` | O-13 | 1 (basic) / 3 |
 | `/owner/settings` | O-14 | 1 (basic) / 3 |

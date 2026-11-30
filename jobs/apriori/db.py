@@ -152,18 +152,24 @@ def insert_run(db: Db, thresholds: Thresholds, library: str) -> str:
 
 
 def finish_run(
-    db: Db, run_id: str, status: str, transactions: int | None, note: str
+    db: Db,
+    run_id: str,
+    status: str,
+    transactions: int | None,
+    note: str,
+    seeded: int | None = None,
 ) -> None:
     db.run(
         """
         update association_rule_runs
         set status = :status, finished_at = now(), transactions_count = :transactions,
-            note = :note
+            seeded_count = :seeded, note = :note
         where id = cast(:run_id as uuid)
         """,
         run_id=run_id,
         status=status,
         transactions=transactions,
+        seeded=seeded,
         note=note,
     )
 

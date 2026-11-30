@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { dashboardPeriods } from "./dashboard";
+import { dashboardPeriods, recoPeriods } from "./dashboard";
 
 // O-09 ?month=YYYY-MM; absent means the current month.
 export const hppQuery = z.object({
@@ -12,4 +12,9 @@ export const hppQuery = z.object({
 // O-02 "Periode" (P3-03).
 export const dashboardQuery = z.strictObject({
   period: z.enum(dashboardPeriods).default("today"),
+});
+
+// O-11 "Performa" (P3-04).
+export const recoReportQuery = z.strictObject({
+  period: z.enum(recoPeriods).default("7d"),
 });

@@ -64,7 +64,9 @@ def _run_locked(db: store.Db, mine: Miner) -> JobResult:
                 "previous rules stay active"
             )
             with db.transaction():
-                store.finish_run(db, run_id, "skipped_insufficient_data", count, note)
+                store.finish_run(
+                    db, run_id, "skipped_insufficient_data", count, note, baskets.seeded
+                )
             return JobResult(
                 **{**result.__dict__, "status": "skipped_insufficient_data", "note": note}
             )
@@ -78,12 +80,19 @@ def _run_locked(db: store.Db, mine: Miner) -> JobResult:
         note = f"{described}, {len(rules)} rules"
         with db.transaction():
             store.activate_rules(db, run_id)
-            store.finish_run(db, run_id, "succeeded", count, note)
+            store.finish_run(db, run_id, "succeeded", count, note, baskets.seeded)
         return JobResult(
             **{**result.__dict__, "status": "succeeded", "rules": rules, "note": note}
         )
     except Exception as error:  # recorded on the run, then reported
         note = f"{type(error).__name__}: {error}"[:NOTE_LIMIT]
         with db.transaction():
-            store.finish_run(db, run_id, "failed", result.baskets or None, note)
+            store.finish_run(
+                db,
+                run_id,
+                "failed",
+                result.baskets or None,
+                note,
+                result.seeded if result.baskets else None,
+            )
         return JobResult(**{**result.__dict__, "status": "failed", "note": note})
