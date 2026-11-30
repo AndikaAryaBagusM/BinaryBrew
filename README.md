@@ -104,7 +104,7 @@ changing one.
 | `npm test`                        | Vitest unit and integration tests (integration needs `db:up`)                                     |
 | `npm run test:reco`               | pytest for the Apriori job (needs `reco:setup` and `db:up`)                                       |
 | `npm run test:unit`               | Unit tests only, no database (used by the pre-commit hook)                                        |
-| `npm run test:e2e`                | Playwright, phone viewport; stop `npm run dev` first (needs `db:up`)                              |
+| `npm run test:e2e`                | Playwright, 4 viewports, warm-up first; stop `npm run dev` first (needs `db:up`)                  |
 | `npm run verify`                  | Typecheck, lint, format check and tests; run before every commit and merge                        |
 | `npm run perf:menu`               | Lighthouse on the menu page of a running production build (mobile, throttled; target ≥ 80)        |
 | `npm run load:test`               | 30 customers over 10 minutes against a running app (`--customers`, `--minutes`, `--url`)          |

@@ -23,13 +23,23 @@ export default defineConfig({
   fullyParallel: false,
   forbidOnly: true,
   reporter: "list",
+  // A backstop for slow moments; the warm-up project compiles every route
+  // before the tests, so first requests are not waiting on the dev server.
+  expect: { timeout: 10_000 },
   use: {
     baseURL,
     trace: "retain-on-failure",
   },
   projects: [
     {
+      // Requests every route and page once (tests/e2e/warmup.setup.ts).
+      name: "warmup",
+      testMatch: "warmup.setup.ts",
+      use: { channel: "chrome", viewport: { width: 1440, height: 900 } },
+    },
+    {
       name: "phone",
+      dependencies: ["warmup"],
       // The installed Chrome, so no browser download is needed.
       use: {
         ...devices["Pixel 7"],
@@ -40,6 +50,7 @@ export default defineConfig({
     },
     {
       name: "tablet",
+      dependencies: ["warmup"],
       testMatch: "counter*.spec.ts",
       use: {
         channel: "chrome",
@@ -49,11 +60,13 @@ export default defineConfig({
     },
     {
       name: "tv",
+      dependencies: ["warmup"],
       testMatch: "board*.spec.ts",
       use: { channel: "chrome", viewport: { width: 1920, height: 1080 } },
     },
     {
       name: "owner",
+      dependencies: ["warmup"],
       testMatch: "owner*.spec.ts",
       use: { channel: "chrome", viewport: { width: 1440, height: 900 } },
     },

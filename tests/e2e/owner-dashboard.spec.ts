@@ -43,17 +43,14 @@ test("a sale that reaches the minimum appears on Dasbor at once", async ({
   await page.getByLabel("Email").fill(OWNER_EMAIL);
   await page.getByLabel("Kata sandi").fill(process.env.E2E_OWNER_PASSWORD!);
   await page.getByRole("button", { name: "Masuk" }).click();
-  // The first owner spec meets a cold dev server: login and the first
-  // pages compile on demand, which can take longer than the 5 s default.
-  const cold = { timeout: 15_000 };
   await expect(
     page.getByRole("heading", { name: "Menu", level: 1 }),
-  ).toBeVisible(cold);
+  ).toBeVisible();
   const nav = page.getByRole("navigation", { name: "Menu pemilik" }).first();
   await nav.getByRole("link", { name: /^Dasbor/ }).click();
   await expect(
     page.getByRole("heading", { name: "Dasbor", level: 1 }),
-  ).toBeVisible(cold);
+  ).toBeVisible();
 
   const card = page.getByRole("region", { name: "Stok menipis" });
   await expect(card.getByText(INGREDIENT)).toHaveCount(0);
