@@ -265,3 +265,23 @@ export async function deletePaymentsOfOrders(
     await db.delete(payments).where(inArray(payments.orderId, orderIds));
   }
 }
+
+// O-02 (P3-03): static-QR payments the staff confirmed by hand, for orders
+// with a business date in the range, whatever became of the order since.
+export async function countManualConfirmations(
+  range: { from: string; to: string },
+  db: DbExecutor = getDb(),
+) {
+  const [row] = await db
+    .select({ n: sql<string>`count(*)` })
+    .from(payments)
+    .innerJoin(orders, eq(orders.id, payments.orderId))
+    .where(
+      and(
+        eq(payments.method, "qris_static_manual"),
+        sql`${payments.status} in ('paid', 'refunded')`,
+        sql`${orders.businessDate} between ${range.from} and ${range.to}`,
+      ),
+    );
+  return Number(row!.n);
+}

@@ -272,7 +272,7 @@ Left navigation, starting with RINGKASAN › Dasbor (on phones, a bottom tab bar
 | ID | Layout highlights |
 |---|---|
 | O-01 | Centred card: email, password, "Masuk". Rate-limit message on repeated failures. |
-| O-02 | Row of 4 stat cards (penjualan hari ini, jumlah pesanan, jam tersibuk, menu terlaris), a sales-by-hour bar chart, a low-stock list, recommendation acceptance card. Charts use the colour tokens and have text alternatives. P2-07 builds the page at `/owner/dashboard` with the "Stok menipis" card only (Figma 18:502): each active ingredient at or below its minimum with "stock · min" ("stock · cek stok fisik" when Minus) and its O-05 chip, Minus first, then Habis, then Menipis; "Semua bahan masih di atas batas minimum." when there are none; "Catat restock" opens O-07. It updates without a reload when a sale makes an ingredient low. Login still lands on O-03 until P3-03 adds the rest. |
+| O-02 | Row of 4 stat cards (penjualan hari ini, jumlah pesanan, jam tersibuk, menu terlaris), a sales-by-hour bar chart, a low-stock list, recommendation acceptance card. Charts use the colour tokens and have text alternatives. P2-07 builds the page at `/owner/dashboard` with the "Stok menipis" card only (Figma 18:502): each active ingredient at or below its minimum with "stock · min" ("stock · cek stok fisik" when Minus) and its O-05 chip, Minus first, then Habis, then Menipis; "Semua bahan masih di atas batas minimum." when there are none; "Catat restock" opens O-07. It updates without a reload when a sale makes an ingredient low. P3-03 adds the rest (Figma 18:124; phone 18:502) and makes O-02 the owner's landing page (login and `/owner`). "Periode" select: Hari ini (default), 7 hari terakhir, 30 hari terakhir. A "Data contoh dari seed" tag under the header when the period holds seeded or imported orders. Four stat cards, two by two on a phone: "Penjualan {periode}" (revenue; "n pesanan · rata-rata Rp X"; "Rp 1,85 jt" on a phone), "Pesan sendiri lewat QR" (percent; "a dari n pesanan · target 60%"), "Jam tersibuk" (the busiest 3 consecutive hours, "18.00–21.00"; "n pesanan (x%)") and "Menu terlaris" ("n terjual {periode}"); without orders each shows "—" and "Belum ada pesanan". "Pesanan per jam": `brand` bars 07–22 (wider when orders fall outside), gridlines in `line`, the busy hours in one `accent-soft` band labelled "Jam sibuk" with their values; the numbers are also in a visually hidden table. "Rekomendasi diterima": percent, "a dari n tawaran · +Rp X omzet". An `info-soft` notice "n konfirmasi pembayaran manual {periode}" / "Dicek terhadap mutasi QR kios." when there are any (the Log audit link waits for P3-05). Numbers refresh every minute and when the tab comes back. |
 | O-03 | Table: name, category, price, status, promoted switch, sold-out switch. "Tambah menu" opens a form; edit opens a side panel with the recipe tab (O-06) in Phase 2. Since P2-06 an HPP column sits between price and status: the current HPP (same rounding as O-06), with "belum lengkap" under it while a recipe ingredient has no cost, and "—" without a recipe; since P2-03 the status shows "Stok habis" with the short ingredients when stock cannot cover one serving; items and categories are switched off ("Nonaktif"), never deleted; a "Kategori" panel adds, renames and switches off categories; no item images. |
 | O-04 | `/owner/modifiers` "Pilihan menu" (P2-02): group cards on the left (rule "Wajib · pilih 1" / "Opsional · maks 2", "dipakai di N menu", a "Tidak mengubah stok" tag when no option has deltas); the chosen group on the right with name, "Aktif" switch, "Minimal pilih" / "Maksimal pilih", an options table (Opsi / Tambahan harga / Pengaruh ke stok (per porsi) / Aktif), "Tambah opsi" opening a side panel with ingredient delta rows (minus = uses less), and read-only "Dipakai di menu" chips. Groups and options are switched off, never deleted. |
 | O-05 | Table: ingredient, kind (Bahan baku, Jual jadi), unit, stock, minimum, average cost ("—" when none), one status chip. The chip shows the first that applies: Minus (stock < 0, row tinted `danger-soft`), Habis (= 0), Menipis (≤ minimum), Biaya belum ada (average cost 0), Aman. Summary chips above the table count active ingredients by stock state only (n aman, menipis, habis, minus). "Tambah bahan" opens a side panel that also edits; opening stock (quantity and total price, both or neither) is asked only on create and previews the average cost; the unit locks once the ingredient has stock history or a recipe. Ingredients are switched off (greyed, "Nonaktif"), never deleted. A "Pemasok" panel adds, renames, notes and switches off suppliers (like the O-03 "Kategori" panel). P2-01 hides "Catat restock" until O-07 exists (P2-05). |
@@ -575,6 +575,36 @@ Tone: friendly, short, polite but not stiff. Use "kamu" for customers, "Anda" in
 | `owner.lowStockCheck` | {stock} · cek stok fisik |
 | `owner.lowStockNone` | Semua bahan masih di atas batas minimum. |
 | `owner.lowStockRestock` | Catat restock |
+| `owner.dashboardSubtitle` | {date} · data hari bisnis berjalan |
+| `owner.dashboardPeriod` | Periode |
+| `owner.periodToday` | Hari ini |
+| `owner.period7d` | 7 hari terakhir |
+| `owner.period30d` | 30 hari terakhir |
+| `owner.periodInToday` | hari ini |
+| `owner.periodIn7d` | 7 hari terakhir |
+| `owner.periodIn30d` | 30 hari terakhir |
+| `owner.seedData` | Data contoh dari seed |
+| `owner.seedDataHelp` | Periode ini memuat pesanan contoh atau impor dari kasir lama. |
+| `owner.statSales` | Penjualan {period} |
+| `owner.statSalesLine` | {n} pesanan · rata-rata {average} |
+| `owner.statSelfOrder` | Pesan sendiri lewat QR |
+| `owner.statSelfOrderLine` | {a} dari {n} pesanan · target {target}% |
+| `owner.statPeak` | Jam tersibuk |
+| `owner.statPeakLine` | {n} pesanan ({percent}%) |
+| `owner.statBestSeller` | Menu terlaris |
+| `owner.statBestSellerLine` | {n} terjual {period} |
+| `owner.statNoOrders` | Belum ada pesanan |
+| `owner.chartTitle` | Pesanan per jam |
+| `owner.chartSubtitle` | {period}, {from}–{to} |
+| `owner.chartPeak` | Jam sibuk |
+| `owner.chartHour` | Jam |
+| `owner.chartOrders` | Pesanan |
+| `owner.chartEmpty` | Belum ada pesanan dibayar pada periode ini. |
+| `owner.recoTitle` | Rekomendasi diterima |
+| `owner.recoLine` | {a} dari {n} tawaran · +{revenue} omzet |
+| `owner.recoNone` | Belum ada rekomendasi yang ditampilkan pada periode ini. |
+| `owner.manualTitle` | {n} konfirmasi pembayaran manual {period} |
+| `owner.manualBody` | Dicek terhadap mutasi QR kios. |
 | `owner.noRecipe` | Resep belum ada |
 | `owner.loginTitle` | Masuk sebagai pemilik |
 | `owner.email` | Email |

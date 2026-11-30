@@ -72,6 +72,16 @@ export function formatRupiah(amount: number): string {
   return `${sign}Rp ${rupiahDigits.format(Math.abs(amount))}`;
 }
 
+const millions = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 });
+
+// O-02 on a phone (Figma 18:502): "Rp 1,85 jt" from a million up, rounded
+// for display only; smaller amounts as formatRupiah.
+export function formatRupiahShort(amount: number): string {
+  if (Math.abs(amount) < 1_000_000) return formatRupiah(amount);
+  const sign = amount < 0 ? "-" : "";
+  return `${sign}Rp ${millions.format(Math.abs(amount) / 1_000_000)} jt`;
+}
+
 // Option price change in C-02: "+Rp 5.000", "−Rp 2.000" (a true minus sign),
 // and nothing for a free option.
 export function formatPriceDelta(delta: number): string {

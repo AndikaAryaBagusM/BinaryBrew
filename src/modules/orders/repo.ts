@@ -593,3 +593,76 @@ export async function insertOrderBatch(
       .values(itemValues.slice(start, start + INSERT_CHUNK));
   }
 }
+
+// --- Owner dashboard (P3-03, docs/05 §6 reference queries) ---
+
+// Paid, not voided, with a business date in the range (both ends included).
+const soldIn = (range: { from: string; to: string }) =>
+  and(
+    sql`${orders.paidAt} is not null`,
+    sql`${orders.status} <> 'voided'`,
+    sql`${orders.businessDate} between ${range.from} and ${range.to}`,
+  );
+
+export async function selectPeriodSummary(
+  range: { from: string; to: string },
+  db: DbExecutor = getDb(),
+) {
+  const [row] = await db
+    .select({
+      orders: sql<string>`count(*)`,
+      revenue: sql<string>`coalesce(sum(${orders.total}), 0)::bigint`,
+      selfOrder: sql<string>`count(*) filter (where ${orders.channel} = 'self_order')`,
+      seeded: sql<boolean>`coalesce(bool_or(${orders.isSeed}), false)`,
+    })
+    .from(orders)
+    .where(soldIn(range));
+  return {
+    orders: Number(row!.orders),
+    revenue: Number(row!.revenue),
+    selfOrder: Number(row!.selfOrder),
+    seeded: row!.seeded,
+  };
+}
+
+// Orders per hour of the day they were paid, shop time.
+export async function selectOrdersPerHour(
+  range: { from: string; to: string },
+  db: DbExecutor = getDb(),
+) {
+  const hour = sql<number>`extract(hour from ${orders.paidAt} at time zone 'Asia/Jakarta')::int`;
+  const rows = await db
+    .select({ hour, orders: sql<string>`count(*)` })
+    .from(orders)
+    .where(soldIn(range))
+    .groupBy(hour)
+    .orderBy(hour);
+  return rows.map((row) => ({
+    hour: Number(row.hour),
+    orders: Number(row.orders),
+  }));
+}
+
+// By the name on the order line, most sold first; then more revenue, then
+// by name, so a tie always reads the same.
+export async function selectBestSellers(
+  range: { from: string; to: string },
+  limit: number,
+  db: DbExecutor = getDb(),
+) {
+  const quantity = sql<string>`sum(${orderItems.quantity})`;
+  const revenue = sql<string>`sum(${orderItems.lineTotal})::bigint`;
+  const rows = await db
+    .select({ name: orderItems.nameSnapshot, quantity, revenue })
+    .from(orderItems)
+    .innerJoin(orders, eq(orders.id, orderItems.orderId))
+    .where(soldIn(range))
+    .groupBy(orderItems.nameSnapshot)
+    .orderBy(desc(quantity), desc(revenue), asc(orderItems.nameSnapshot))
+    .limit(limit);
+  return rows.map((row) => ({
+    name: row.name,
+    quantity: Number(row.quantity),
+    revenue: Number(row.revenue),
+  }));
+}

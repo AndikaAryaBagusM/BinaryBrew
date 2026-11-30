@@ -555,3 +555,11 @@ export async function recordSeedPayments(
 export function deleteSeedPayments(orderIds: string[], db: DbExecutor) {
   return repo.deletePaymentsOfOrders(orderIds, db);
 }
+
+// O-02 "n konfirmasi pembayaran manual" (P3-03).
+export function getManualConfirmationCount(range: {
+  from: string;
+  to: string;
+}): Promise<number> {
+  return repo.countManualConfirmations(range);
+}

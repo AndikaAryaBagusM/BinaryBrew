@@ -31,7 +31,7 @@ test("a count with a difference needs a reason and the PIN, then shows on O-10",
   await page.getByLabel("Kata sandi").fill(process.env.E2E_OWNER_PASSWORD!);
   await page.getByRole("button", { name: "Masuk" }).click();
   await expect(
-    page.getByRole("heading", { name: "Menu", level: 1 }),
+    page.getByRole("heading", { name: "Dasbor", level: 1 }),
   ).toBeVisible();
 
   await page

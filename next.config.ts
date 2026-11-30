@@ -15,6 +15,13 @@ export default function nextConfig(phase: string): NextConfig {
 
   return {
     cacheComponents: true,
+    // The owner area starts on O-02 (P3-03). A config redirect answers
+    // before rendering, so /owner needs no page of its own.
+    async redirects() {
+      return [
+        { source: "/owner", destination: "/owner/dashboard", permanent: false },
+      ];
+    },
     partialPrefetching: true,
     // Phones on the LAN open the dev server by the PC's address (Tech §3),
     // which Next.js blocks for dev assets unless it is listed here.

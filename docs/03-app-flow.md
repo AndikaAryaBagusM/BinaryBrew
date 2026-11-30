@@ -346,7 +346,8 @@ Clients fall back to polling every 10 seconds if the stream is down.
 | `/counter` | S-02 Counter, S-03 to S-08 dialogs, S-09 quick restock | 1 (S-09 in 2) |
 | `/counter/kitchen` | S-10 Kitchen display | 3 |
 | `/owner/login` | O-01 | 1 |
-| `/owner` | O-02 Dashboard | 1 (basic) / 3 |
+| `/owner` | Redirects to `/owner/dashboard` (a `next.config.ts` redirect, P3-03) | 1 |
+| `/owner/dashboard` | O-02 Dashboard; where the owner lands after login (P3-03) | 2 (low stock) / 3 |
 | `/owner/menu` | O-03 Menu, O-06 Recipe editor | 1 / 2 |
 | `/owner/modifiers` | O-04 | 2 |
 | `/owner/ingredients` | O-05 | 2 |
