@@ -281,10 +281,10 @@ Left navigation, starting with RINGKASAN › Dasbor (on phones, a bottom tab bar
 | O-08 | One row per ingredient with system quantity, counted quantity input, difference, reason selector (required when different). Owner PIN on save. P3-02 (Figma 20:1304) at `/owner/stock-count`, nav STOK › Stock opname: "terakhir <date>" under the title, a blue "Masukkan jumlah fisik di rak" notice, then Bahan / Stok sistem / Stok fisik / Selisih / Alasan for every active ingredient. Inputs start blank; a blank row is not counted and keeps its stock. A difference is red for a loss, blue for a gain; its row needs a reason (Terbuang, Tumpah, Salah hitung, Dipakai staf, Lainnya) and is tinted `danger-soft` with "Wajib diisi karena ada selisih" until it has one. Below: "n dari m selisih sudah diberi alasan" (red while incomplete) and "Simpan & masukkan PIN", disabled until at least one row is counted and every difference explained. If stock moved while counting, the save is refused ("Stok sistem berubah …"), the system numbers reload and the typed counts stay. Below 768 px each ingredient is a card: name and system stock, the count, then the difference and reason. |
 | O-09 | Figma 20:1649 (P2-06). Header: "Periode" month select (current business month back to the first sale, at most 24) and "Unduh CSV". Three cards: Rata-rata margin ("n menu dengan resep"), Margin rendah ("di bawah batas n%", the O-14 threshold), Resep belum lengkap ("HPP belum akurat"). Table of active items: Menu / Harga / HPP / Margin / Margin % / Catatan, lowest margin first and items without a recipe last. A row below the threshold is tinted `danger-soft` with its margin % in red and a solid red "Margin rendah" chip; a blue "Resep belum lengkap" chip while an ingredient has no cost; a grey "Resep belum ada" chip and "—" without a recipe. Below it, "Penjualan per periode · <bulan>": Menu / Terjual / Pendapatan / HPP / Margin / Margin % from the HPP stored at payment, most sold first, with a Total row; portions without a stored HPP are noted under the name and leave that margin "—". |
 | O-10 | Table and a simple trend per ingredient; highlights the largest variances. P3-02 (Figma 20:2085) at `/owner/reports/variance`, nav LAPORAN › Selisih stok, over the 4 latest counts: Bahan / Opname terakhir / % / Rata-rata n opname / Tren selisih (one bar per count, as tall as its share of the row's largest percentage; a flat line for none or not counted) / Alasan terbanyak. Largest loss first. The ingredient with the largest average loss gets an amber notice ("<bahan> paling banyak selisih", its average and most common reason) and an amber row. Figma's "Minggu ini" and "4 minggu" read "Opname terakhir" and "n opname", since counts need not be weekly; Figma's advice line is left out. No counts yet: "Belum ada stock opname" and "Mulai stock opname". |
-| O-11 | Controls for weights and thresholds; promoted items list; performance table (shown, accepted, acceptance %); "Hitung ulang sekarang". |
+| O-11 | Controls for weights and thresholds; promoted items list; performance table (shown, accepted, acceptance %); "Hitung ulang sekarang". As built (P3-04, Figma 22:1500), `/owner/recommendations` under LAPORAN › Rekomendasi: a banner on the latest run (green "Perhitungan terakhir … · n pesanan (seed) · n aturan aktif · batas min. n pesanan terpenuhi"; amber when skipped for too little data, red when failed, both saying the previous rules stay); "Pengaturan" with the six Figma fields plus "Min. pesanan", one "Simpan" (only changed values are sent; numbers with a comma, checked with the server's rules) and a note that weights apply at once and thresholds at the next run; "Menu yang dipromosikan": every active item with the O-03 promote switch, promoted first, "margin x%" when the recipe is complete; "Aturan teratas": the 10 strongest active rules (support 3 decimals, confidence and lift 2) with "Data contoh dari seed" when their run used seeded orders; "Performa 7 hari" / "30 hari" with a Periode select. "Hitung ulang sekarang" waits for the job and reports the outcome. On a phone the two tables come first and scroll sideways. |
 | O-12 | Searchable order list; detail with receipt; refund requests with "Tandai sudah dikembalikan". P3-01 (Figma 22:1930) at `/owner/orders`, nav OPERASIONAL › Pesanan & refund: "Hari bisnis" (today by default) and "Cari" ("Nomor atau ref transaksi"), tabs "Pesanan n" and "Refund" with a red count of open requests. Pesanan: No., Waktu, Saluran, Total, Status (with the refund state); a row opens the order card (S-06 contents, void details, refunds, "Lihat struk"). Refund: open requests from any day, then the latest processed; a row opens the refund card: Jumlah, Alasan, Dibatalkan oleh ("Dimas · disetujui Bagas (PIN)", or the system for a late payment), Waktu, Ref gateway, Stok, the three steps, "Ref refund gateway (wajib)" and "Tandai sudah dikembalikan", which asks for the owner's PIN. The card sits beside the table from 1280 px, below it on narrower screens. |
 | O-13 | User table (name, role, active); reset PIN; devices list with revoke and "Daftarkan perangkat ini". Phase 1 (P1-13): new users are staff or barista (the one owner comes from the seed); PINs are typed twice; the device list is read-only apart from "Daftarkan perangkat ini" (revoke and deactivate come with P3-05). |
-| O-14 | Grouped form: Toko, Pajak dan biaya, Pembayaran, Pesanan, Rekomendasi. One "Simpan perubahan" saves only what changed. Phase 1 (P1-13): the time zone is fixed and "Terima tunai" is shown off and disabled (D11); the recommendation weights and thresholds come with P3-05. |
+| O-14 | Grouped form: Toko, Pajak dan biaya, Pembayaran, Pesanan, Rekomendasi. One "Simpan perubahan" saves only what changed. Phase 1 (P1-13): the time zone is fixed and "Terima tunai" is shown off and disabled (D11); the recommendation weights and thresholds are edited on O-11 (P3-04). |
 | O-15 | Filterable table (date, actor, action); expandable metadata. |
 | O-16 | List of QR tokens with label, status, preview and download; rotate requires confirmation. |
 
@@ -605,6 +605,58 @@ Tone: friendly, short, polite but not stiff. Use "kamu" for customers, "Anda" in
 | `owner.recoNone` | Belum ada rekomendasi yang ditampilkan pada periode ini. |
 | `owner.manualTitle` | {n} konfirmasi pembayaran manual {period} |
 | `owner.manualBody` | Dicek terhadap mutasi QR kios. |
+| `owner.navReco` | Rekomendasi |
+| `owner.recoPageTitle` | Rekomendasi |
+| `owner.recoPageSubtitle` | Saran menu tambahan dari pola pesanan (Apriori) + menu yang Anda promosikan |
+| `owner.recoRecalculate` | Hitung ulang sekarang |
+| `owner.recoRunLast` | Perhitungan terakhir {when} |
+| `owner.recoRunBaskets` | {n} pesanan |
+| `owner.recoRunBasketsSeed` | {n} pesanan (seed) |
+| `owner.recoRunBasketsSomeSeed` | {n} pesanan ({seeded} dari seed) |
+| `owner.recoRunRules` | {n} aturan aktif |
+| `owner.recoRunMinMet` | batas min. {min} pesanan terpenuhi |
+| `owner.recoRunSkipped` | Perhitungan terakhir {when}: data belum cukup ({n} dari min. {min} pesanan). Aturan sebelumnya tetap dipakai. |
+| `owner.recoRunFailed` | Perhitungan terakhir {when} gagal. Aturan sebelumnya tetap dipakai. |
+| `owner.recoRunRunning` | Perhitungan sedang berjalan sejak {when}. |
+| `owner.recoRunNever` | Belum pernah dihitung. Tekan "Hitung ulang sekarang" untuk membuat aturan. |
+| `owner.recoRunDone` | Perhitungan selesai: {rules} aturan dari {n} pesanan. |
+| `owner.recoRunDoneSkipped` | Data belum cukup: {n} dari min. {min} pesanan. Aturan sebelumnya tetap dipakai. |
+| `owner.recoRunDoneFailed` | Perhitungan gagal. Aturan sebelumnya tetap dipakai; detail ada di log server. |
+| `owner.recoRunBusy` | Perhitungan lain sedang berjalan. Coba lagi sebentar lagi. |
+| `owner.recoSettings` | Pengaturan |
+| `owner.recoPromoteWeight` | Bobot promosi |
+| `owner.recoPromoteWeightHelp` | Menaikkan menu yang dipromosikan |
+| `owner.recoMarginWeight` | Bobot margin |
+| `owner.recoMarginWeightHelp` | Menaikkan menu bermargin tinggi |
+| `owner.recoMaxItems` | Maksimal saran |
+| `owner.recoMaxItemsHelp` | Per checkout |
+| `owner.recoMinSupport` | Min. support |
+| `owner.recoMinSupportHelp` | Kombinasi muncul di ≥ {percent} pesanan |
+| `owner.recoMinConfidence` | Min. confidence |
+| `owner.recoMinLift` | Min. lift |
+| `owner.recoMinOrders` | Min. pesanan |
+| `owner.recoMinOrdersHelp` | Aturan baru dibuat setelah pesanan sebanyak ini |
+| `owner.recoSettingsNote` | Bobot dan maksimal saran langsung berlaku. Batas minimum berlaku pada perhitungan berikutnya. |
+| `owner.recoSettingsSaved` | Pengaturan rekomendasi disimpan. |
+| `owner.recoNumberRange` | Masukkan angka {min}–{max}. |
+| `owner.recoWholeNumber` | Masukkan bilangan bulat 0 atau lebih. |
+| `owner.recoPromoted` | Menu yang dipromosikan |
+| `owner.recoPromotedHelp` | Ditawarkan saat tidak ada aturan yang cocok, dan dinaikkan dengan bobot promosi. |
+| `owner.recoPromotedMargin` | margin {percent} |
+| `owner.recoRules` | Aturan teratas |
+| `owner.recoRuleIf` | Jika di keranjang ada |
+| `owner.recoRuleThen` | Sarankan |
+| `owner.recoRuleSupport` | Support |
+| `owner.recoRuleConfidence` | Confidence |
+| `owner.recoRuleLift` | Lift |
+| `owner.recoRulesNone` | Belum ada aturan aktif. |
+| `owner.recoPerf7d` | Performa 7 hari |
+| `owner.recoPerf30d` | Performa 30 hari |
+| `owner.recoPerfItem` | Menu disarankan |
+| `owner.recoPerfShown` | Ditampilkan |
+| `owner.recoPerfAccepted` | Diterima |
+| `owner.recoPerfRate` | Tingkat |
+| `owner.recoPerfRevenue` | Omzet tambahan |
 | `owner.noRecipe` | Resep belum ada |
 | `owner.loginTitle` | Masuk sebagai pemilik |
 | `owner.email` | Email |

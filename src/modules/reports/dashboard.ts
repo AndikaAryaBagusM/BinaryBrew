@@ -6,6 +6,13 @@ import { addDays } from "@/lib/time";
 export const dashboardPeriods = ["today", "7d", "30d"] as const;
 export type DashboardPeriod = (typeof dashboardPeriods)[number];
 
+// O-11 "Performa" (P3-04): the same periods, without "today".
+export const recoPeriods = [
+  "7d",
+  "30d",
+] as const satisfies readonly DashboardPeriod[];
+export type RecoPeriod = (typeof recoPeriods)[number];
+
 const periodDays: Record<DashboardPeriod, number> = {
   today: 1,
   "7d": 7,

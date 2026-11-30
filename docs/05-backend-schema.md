@@ -434,6 +434,7 @@ create table association_rule_runs (
   status             text not null default 'running'
                      check (status in ('running', 'succeeded', 'failed', 'skipped_insufficient_data')),
   transactions_count integer,
+  seeded_count       integer,                                  -- baskets from seeded or imported orders (P3-04)
   min_support        numeric(6,5) not null,
   min_confidence     numeric(6,5) not null,
   min_lift           numeric(8,4) not null,
@@ -682,7 +683,7 @@ As built (P3-02, `inventory.recordStockCount`), in one transaction: only the cou
 
 1. Insert `association_rule_runs` (`running`) with the thresholds from settings.
 2. Read baskets: distinct `menu_item_id` per order for orders with `paid_at is not null` and status not `voided`.
-3. If fewer than `reco_min_orders` baskets: set `skipped_insufficient_data`, keep old rules active.
+3. If fewer than `reco_min_orders` baskets: set `skipped_insufficient_data`, keep old rules active. Every finished run records `transactions_count` and `seeded_count` (P3-04).
 4. Run Apriori; insert `association_rules` with `is_active = false`.
 5. In one transaction: set all old rules `is_active = false`, set the new run's rules `is_active = true`, mark the run `succeeded`.
 

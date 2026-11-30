@@ -6,7 +6,7 @@ import { ownerSessionOrLogin } from "../../session";
 import { type OwnerSettingsData, SettingsScreen } from "./settings-screen";
 
 // O-14 basic (FR-OW-04, Figma 28:1967). The recommendation weights and
-// thresholds come with P3-05.
+// thresholds are on O-11 (P3-04).
 export default function OwnerSettingsPage() {
   return (
     <Suspense fallback={null}>

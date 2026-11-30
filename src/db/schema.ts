@@ -570,6 +570,8 @@ export const associationRuleRuns = pgTable("association_rule_runs", {
   finishedAt: timestamptz("finished_at"),
   status: text("status").notNull().default("running"),
   transactionsCount: integer("transactions_count"),
+  // Baskets from seeded or imported orders (P3-04: O-11 "Data contoh").
+  seededCount: integer("seeded_count"),
   minSupport: numeric("min_support", { precision: 6, scale: 5 }).notNull(),
   minConfidence: numeric("min_confidence", {
     precision: 6,

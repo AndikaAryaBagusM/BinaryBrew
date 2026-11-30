@@ -2,11 +2,11 @@ import {
   and,
   arrayContained,
   asc,
+  desc,
   eq,
   gte,
   inArray,
   isNull,
-  lt,
   max,
   sql,
 } from "drizzle-orm";
@@ -14,6 +14,7 @@ import { type DbExecutor, getDb } from "@/db/client";
 import {
   associationRuleRuns,
   associationRules,
+  menuItems,
   orderItems,
   orders,
   recommendationEvents,
@@ -153,29 +154,37 @@ export async function linkEventsToOrder(
   return rows.length;
 }
 
-// O-02 "Rekomendasi diterima" (P3-03; docs/05 §6 "Recommendation
-// performance", summed over items): suggestions shown and accepted in the
-// time range, and what the accepted items brought in: the lines of that
-// item in the order the suggestion was linked to, if that order was paid
-// and not voided (each line once, however often it was accepted).
-export async function selectAcceptance(
+// Recommendation performance (docs/05 §6; O-11 "Performa", P3-04, and summed
+// for O-02, P3-03): per suggested item, the suggestions shown and accepted
+// in the time range, and what the accepted items brought in: the lines of
+// that item in the order the suggestion was linked to, if that order was
+// paid and not voided (each line once, however often it was accepted).
+export async function selectPerformance(
   range: { start: Date; end: Date },
   db: DbExecutor = getDb(),
 ) {
-  const inRange = and(
-    gte(recommendationEvents.createdAt, range.start),
-    lt(recommendationEvents.createdAt, range.end),
-  );
-  const [counts] = await db
+  const start = range.start.toISOString();
+  const end = range.end.toISOString();
+  const counts = await db
     .select({
+      itemId: recommendationEvents.itemId,
+      name: menuItems.name,
       shown: sql<string>`count(*) filter (where ${recommendationEvents.action} = 'shown')`,
       accepted: sql<string>`count(*) filter (where ${recommendationEvents.action} = 'accepted')`,
     })
     .from(recommendationEvents)
-    .where(inRange);
-  const [revenue] = await db
+    .innerJoin(menuItems, eq(menuItems.id, recommendationEvents.itemId))
+    .where(
+      and(
+        sql`${recommendationEvents.createdAt} >= ${start}::timestamptz`,
+        sql`${recommendationEvents.createdAt} < ${end}::timestamptz`,
+      ),
+    )
+    .groupBy(recommendationEvents.itemId, menuItems.name);
+  const revenue = await db
     .select({
-      total: sql<string>`coalesce(sum(${orderItems.lineTotal}), 0)::bigint`,
+      itemId: orderItems.menuItemId,
+      total: sql<string>`sum(${orderItems.lineTotal})::bigint`,
     })
     .from(orderItems)
     .innerJoin(orders, eq(orders.id, orderItems.orderId))
@@ -188,14 +197,87 @@ export async function selectAcceptance(
           where ${recommendationEvents.orderId} = ${orderItems.orderId}
             and ${recommendationEvents.itemId} = ${orderItems.menuItemId}
             and ${recommendationEvents.action} = 'accepted'
-            and ${recommendationEvents.createdAt} >= ${range.start.toISOString()}::timestamptz
-            and ${recommendationEvents.createdAt} < ${range.end.toISOString()}::timestamptz
+            and ${recommendationEvents.createdAt} >= ${start}::timestamptz
+            and ${recommendationEvents.createdAt} < ${end}::timestamptz
         )`,
       ),
-    );
+    )
+    .groupBy(orderItems.menuItemId);
+  const byItem = new Map(revenue.map((row) => [row.itemId, Number(row.total)]));
+  return counts.map((row) => ({
+    itemId: row.itemId,
+    name: row.name,
+    shown: Number(row.shown),
+    accepted: Number(row.accepted),
+    revenue: byItem.get(row.itemId) ?? 0,
+  }));
+}
+
+// O-11 banner (P3-04): the latest run, whatever its outcome.
+export async function selectLatestRun(db: DbExecutor = getDb()) {
+  const [row] = await db
+    .select({
+      id: associationRuleRuns.id,
+      status: associationRuleRuns.status,
+      startedAt: associationRuleRuns.startedAt,
+      finishedAt: associationRuleRuns.finishedAt,
+      baskets: associationRuleRuns.transactionsCount,
+      seeded: associationRuleRuns.seededCount,
+    })
+    .from(associationRuleRuns)
+    .orderBy(desc(associationRuleRuns.startedAt))
+    .limit(1);
+  return row ?? null;
+}
+
+// O-11 "Aturan teratas" (P3-04): how many rules are active, whether the run
+// they come from used seeded or imported orders, and the strongest ones by
+// confidence, then lift, with the item names (antecedent in stored order).
+export async function selectActiveRuleSummary(
+  limit: number,
+  db: DbExecutor = getDb(),
+) {
+  const [summary] = await db
+    .select({
+      count: sql<string>`count(*)`,
+      seeded: sql<boolean>`coalesce(bool_or(${associationRuleRuns.seededCount} > 0), false)`,
+    })
+    .from(associationRules)
+    .innerJoin(
+      associationRuleRuns,
+      eq(associationRuleRuns.id, associationRules.runId),
+    )
+    .where(eq(associationRules.isActive, true));
+  const rows = await db
+    .select({
+      id: associationRules.id,
+      antecedent: sql<string[]>`array(
+        select m.name from unnest(${associationRules.antecedent}) with ordinality as a(id, n)
+        join ${menuItems} m on m.id = a.id
+        order by a.n)`,
+      consequent: menuItems.name,
+      support: associationRules.support,
+      confidence: associationRules.confidence,
+      lift: associationRules.lift,
+    })
+    .from(associationRules)
+    .innerJoin(menuItems, eq(menuItems.id, associationRules.consequentId))
+    .where(eq(associationRules.isActive, true))
+    .orderBy(
+      desc(associationRules.confidence),
+      desc(associationRules.lift),
+      asc(menuItems.name),
+      asc(associationRules.id),
+    )
+    .limit(limit);
   return {
-    shown: Number(counts!.shown),
-    accepted: Number(counts!.accepted),
-    revenue: Number(revenue!.total),
+    count: Number(summary!.count),
+    seeded: summary!.seeded,
+    rules: rows.map((row) => ({
+      ...row,
+      support: Number(row.support),
+      confidence: Number(row.confidence),
+      lift: Number(row.lift),
+    })),
   };
 }

@@ -26,6 +26,7 @@ export const auditActions = [
   "order.void",
   "payment.manual_confirm",
   "recipe.update",
+  "recommendation.run",
   "refund.process",
   "refund.request",
   "restock.create",

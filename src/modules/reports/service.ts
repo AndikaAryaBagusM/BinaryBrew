@@ -1,18 +1,32 @@
 import { type MessageKey, t } from "@/i18n";
 import { toCsv } from "@/lib/csv";
 import { AppError } from "@/lib/errors";
-import { divideRoundHalfUp } from "@/lib/money";
+import { divideRoundHalfUp, marginPermille } from "@/lib/money";
 import { addDays, businessDate, businessDayStart } from "@/lib/time";
 import { requireRole, type SessionUser } from "@/modules/auth/service";
-import { getItemCatalog, getItemCosts } from "@/modules/menu/service";
+import {
+  getItemCatalog,
+  getItemCosts,
+  getOwnerMenu,
+} from "@/modules/menu/service";
 import {
   getFirstSaleDate,
   getSalesByItem,
   getSalesOverview,
 } from "@/modules/orders/service";
 import { getManualConfirmationCount } from "@/modules/payments/service";
-import { getAcceptance } from "@/modules/recommendations/service";
-import { getSettings } from "@/modules/settings/service";
+import {
+  getAcceptance,
+  getPerformance,
+  getRuleSummary,
+  type ItemPerformance,
+  type RuleSummary,
+} from "@/modules/recommendations/service";
+import {
+  getRecoSettings,
+  getSettings,
+  type RecoSettings,
+} from "@/modules/settings/service";
 import {
   type HppItemRow,
   type HppSummary,
@@ -30,6 +44,7 @@ import {
   type HourCount,
   peakWindow,
   periodRange,
+  type RecoPeriod,
   sharePercent,
 } from "./dashboard";
 
@@ -228,5 +243,69 @@ export async function getDashboard(
       percent: sharePercent(acceptance.accepted, acceptance.shown),
     },
     manualConfirmations,
+  };
+}
+
+export type RecommendationReport = {
+  period: RecoPeriod;
+  range: { from: string; to: string };
+  settings: RecoSettings;
+  rules: RuleSummary;
+  performance: (ItemPerformance & { percent: number | null })[];
+  // "Menu yang dipromosikan": active items, promoted first, in menu order.
+  // Margin in tenths of a percent, only with a complete recipe.
+  items: {
+    id: string;
+    name: string;
+    isPromoted: boolean;
+    marginPermille: number | null;
+  }[];
+};
+
+// O-11 Rekomendasi (P3-04, FR-RC-08): settings, the latest run and the
+// active rules, and how each suggested item did in the period (whole
+// business days ending today). Plain reads, never cached.
+export async function getRecommendationReport(
+  actor: SessionUser | null,
+  { period, now = new Date() }: { period: RecoPeriod; now?: Date },
+): Promise<RecommendationReport> {
+  requireRole(actor, ["owner"]);
+  const [settings, { business_day_cutoff: cutoff }] = await Promise.all([
+    getRecoSettings(),
+    getSettings(["business_day_cutoff"]),
+  ]);
+  const range = periodRange(period, businessDate(now, cutoff));
+  const [rules, performance, menu] = await Promise.all([
+    getRuleSummary(),
+    getPerformance({
+      start: businessDayStart(range.from, cutoff),
+      end: businessDayStart(addDays(range.to, 1), cutoff),
+    }),
+    getOwnerMenu(actor),
+  ]);
+  const items = menu.items
+    .filter((item) => item.isActive)
+    .map((item) => ({
+      id: item.id,
+      name: item.name,
+      isPromoted: item.isPromoted,
+      marginPermille:
+        item.cost.status === "complete" && item.cost.hpp !== null
+          ? marginPermille(item.price, item.cost.hpp)
+          : null,
+    }));
+  return {
+    period,
+    range,
+    settings,
+    rules,
+    performance: performance.map((row) => ({
+      ...row,
+      percent: sharePercent(row.accepted, row.shown),
+    })),
+    items: [
+      ...items.filter((item) => item.isPromoted),
+      ...items.filter((item) => !item.isPromoted),
+    ],
   };
 }

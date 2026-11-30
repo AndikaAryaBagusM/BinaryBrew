@@ -13,6 +13,7 @@ import {
   settingKeys,
 } from "./definitions";
 import * as repo from "./repo";
+import { type RecoSettingKey, recoSettingKeys } from "./schemas";
 
 // Typed settings (FR-OW-04, Schema §3.7). Values are read from the database on
 // every call: no cache, because tax and service charge feed prices (CLAUDE.md).
@@ -52,6 +53,13 @@ export async function getSetting<K extends SettingKey>(
 ): Promise<SettingValue<K>> {
   const values = await getSettings([key]);
   return values[key];
+}
+
+// O-11 "Pengaturan" (P3-04): the recommendation weights and thresholds.
+export type RecoSettings = Pick<Settings, RecoSettingKey>;
+
+export function getRecoSettings(): Promise<RecoSettings> {
+  return getSettings(recoSettingKeys);
 }
 
 export function getAllSettings(): Promise<Settings> {

@@ -5,7 +5,9 @@ import { type DbExecutor, getDb } from "@/db/client";
 import { AppError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
 import { SHOP_UTC_OFFSET_MINUTES } from "@/lib/time";
+import { audit } from "@/modules/audit/service";
 import { createRateLimiter } from "@/modules/auth/rate-limit";
+import { requireRole, type SessionUser } from "@/modules/auth/service";
 import { getItemCosts, getSuggestionItems } from "@/modules/menu/service";
 import { getSettings } from "@/modules/settings/service";
 import * as repo from "./repo";
@@ -40,8 +42,12 @@ export type JobSummary = {
 };
 
 // Runs the job and resolves with the JSON summary it prints last. Rejects
-// when the environment is missing or the job crashed before reporting.
-export function runAprioriJob(root = process.cwd()): Promise<JobSummary> {
+// when the environment is missing, the job crashed before reporting, or it
+// ran longer than `timeoutMs` (then it is stopped).
+export function runAprioriJob(
+  root = process.cwd(),
+  { timeoutMs }: { timeoutMs?: number } = {},
+): Promise<JobSummary> {
   const python = jobPython(root);
   if (!existsSync(python)) {
     return Promise.reject(
@@ -54,12 +60,23 @@ export function runAprioriJob(root = process.cwd()): Promise<JobSummary> {
       env: jobEnv(),
       windowsHide: true,
     });
+    const timer =
+      timeoutMs === undefined
+        ? undefined
+        : setTimeout(() => {
+            child.kill();
+            reject(new Error(`Apriori job ran longer than ${timeoutMs} ms`));
+          }, timeoutMs);
     let stdout = "";
     let stderr = "";
     child.stdout.setEncoding("utf8").on("data", (chunk) => (stdout += chunk));
     child.stderr.setEncoding("utf8").on("data", (chunk) => (stderr += chunk));
-    child.on("error", reject);
+    child.on("error", (err) => {
+      clearTimeout(timer);
+      reject(err);
+    });
     child.on("close", (code) => {
+      clearTimeout(timer);
       const last = stdout.trim().split(/\r?\n/).at(-1) ?? "";
       try {
         resolve(JSON.parse(last) as JobSummary);
@@ -319,8 +336,140 @@ export function linkSuggestionEvents(
   );
 }
 
-// O-02 "Rekomendasi diterima" (P3-03, FR-OW-06): shown and accepted
-// suggestions in the time range and the revenue of the accepted items.
-export function getAcceptance(range: { start: Date; end: Date }) {
-  return repo.selectAcceptance(range);
+export type ItemPerformance = {
+  itemId: string;
+  name: string;
+  shown: number;
+  accepted: number;
+  revenue: number;
+};
+
+// O-11 "Performa" (P3-04, FR-RC-08; docs/05 §6): per suggested item, shown
+// and accepted in the time range and the revenue of the accepted items;
+// most accepted first, then most shown, then by name.
+export async function getPerformance(range: {
+  start: Date;
+  end: Date;
+}): Promise<ItemPerformance[]> {
+  const rows = await repo.selectPerformance(range);
+  return rows.sort(
+    (a, b) =>
+      b.accepted - a.accepted ||
+      b.shown - a.shown ||
+      a.name.localeCompare(b.name, "id"),
+  );
+}
+
+// O-02 "Rekomendasi diterima" (P3-03, FR-OW-06): the same, over all items.
+export async function getAcceptance(range: { start: Date; end: Date }) {
+  const rows = await repo.selectPerformance(range);
+  return rows.reduce(
+    (sum, row) => ({
+      shown: sum.shown + row.shown,
+      accepted: sum.accepted + row.accepted,
+      revenue: sum.revenue + row.revenue,
+    }),
+    { shown: 0, accepted: 0, revenue: 0 },
+  );
+}
+
+export const TOP_RULES = 10;
+
+export type RuleSummary = {
+  lastRun: {
+    status: "running" | "succeeded" | "failed" | "skipped_insufficient_data";
+    startedAt: Date;
+    finishedAt: Date | null;
+    baskets: number | null;
+    seeded: number | null;
+  } | null;
+  activeRules: number;
+  // The active rules come from a run that used seeded or imported orders.
+  seeded: boolean;
+  rules: {
+    id: string;
+    antecedent: string[];
+    consequent: string;
+    support: number;
+    confidence: number;
+    lift: number;
+  }[];
+};
+
+// O-11 banner and "Aturan teratas" (P3-04).
+export async function getRuleSummary(): Promise<RuleSummary> {
+  const [run, active] = await Promise.all([
+    repo.selectLatestRun(),
+    repo.selectActiveRuleSummary(TOP_RULES),
+  ]);
+  return {
+    lastRun: run && {
+      status: run.status as NonNullable<RuleSummary["lastRun"]>["status"],
+      startedAt: run.startedAt,
+      finishedAt: run.finishedAt,
+      baskets: run.baskets,
+      seeded: run.seeded,
+    },
+    activeRules: active.count,
+    seeded: active.seeded,
+    rules: active.rules,
+  };
+}
+
+// The owner waits for "Hitung ulang sekarang"; a hung job is stopped.
+export const MANUAL_RUN_TIMEOUT_MS = 60_000;
+
+export type ManualRun = Pick<
+  JobSummary,
+  "status" | "baskets" | "seeded" | "rules"
+>;
+
+// O-11 "Hitung ulang sekarang" (P3-04, FR-RC-09): runs the Apriori job now
+// and waits for it. The job itself refuses to run beside another run
+// ("already_running"). A job that cannot start or report counts as
+// "failed" and is logged; every attempt is audited.
+export async function recalculateRules(
+  actor: SessionUser | null,
+  {
+    launch = () =>
+      runAprioriJob(process.cwd(), { timeoutMs: MANUAL_RUN_TIMEOUT_MS }),
+    now = new Date(),
+  }: { launch?: () => Promise<JobSummary>; now?: Date } = {},
+): Promise<ManualRun> {
+  const owner = requireRole(actor, ["owner"]);
+  let summary: JobSummary;
+  try {
+    summary = await launch();
+  } catch (err) {
+    log.error(
+      { event: "reco.manual_run_failed", err },
+      "manual recommendation run could not run",
+    );
+    summary = {
+      status: "failed",
+      runId: null,
+      baskets: 0,
+      seeded: 0,
+      rules: 0,
+      note: "",
+    };
+  }
+  const result: ManualRun = {
+    status: summary.status,
+    baskets: summary.baskets,
+    seeded: summary.seeded,
+    rules: summary.rules,
+  };
+  await audit(
+    {
+      action: "recommendation.run",
+      actor: owner,
+      ...(summary.runId && {
+        entity: { type: "association_rule_run", id: summary.runId },
+      }),
+      metadata: result,
+    },
+    { now },
+  );
+  return result;
 }
