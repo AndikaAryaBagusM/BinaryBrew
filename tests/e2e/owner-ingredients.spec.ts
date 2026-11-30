@@ -20,7 +20,7 @@ async function openIngredients(page: Page) {
   await page.getByLabel("Kata sandi").fill(process.env.E2E_OWNER_PASSWORD!);
   await page.getByRole("button", { name: "Masuk" }).click();
   await expect(
-    page.getByRole("heading", { name: "Menu", level: 1 }),
+    page.getByRole("heading", { name: "Dasbor", level: 1 }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Bahan & stok" }).first().click();
   await expect(

@@ -25,6 +25,11 @@ async function login(page: Page) {
   await page.getByLabel("Kata sandi").fill(process.env.E2E_OWNER_PASSWORD!);
   await page.getByRole("button", { name: "Masuk" }).click();
   await expect(
+    page.getByRole("heading", { name: "Dasbor", level: 1 }),
+  ).toBeVisible();
+  // The owner lands on Dasbor (P3-03); these tests start on O-03.
+  await page.goto("/owner/menu");
+  await expect(
     page.getByRole("heading", { name: "Menu", level: 1 }),
   ).toBeVisible();
 }

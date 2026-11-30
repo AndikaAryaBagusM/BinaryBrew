@@ -1301,3 +1301,18 @@ export async function importOrderHistory(
     return { status: "imported", ...summary };
   });
 }
+
+// --- Owner dashboard (P3-03, FR-OW-06; reports module) ---
+
+// Paid, not voided orders with a business date in the range: how many, what
+// they paid, how many came through the QR self-order, whether any are
+// seeded or imported history, orders per hour paid and the best sellers.
+// Plain reads, never cached.
+export async function getSalesOverview(range: { from: string; to: string }) {
+  const [summary, perHour, bestSellers] = await Promise.all([
+    repo.selectPeriodSummary(range),
+    repo.selectOrdersPerHour(range),
+    repo.selectBestSellers(range, 1),
+  ]);
+  return { ...summary, perHour, bestSeller: bestSellers[0] ?? null };
+}

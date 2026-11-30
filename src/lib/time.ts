@@ -61,6 +61,25 @@ export function formatDate(at: Date): string {
   return dateFormat.format(at);
 }
 
+const dayFormat = new Intl.DateTimeFormat("id-ID", {
+  timeZone: "UTC",
+  weekday: "long",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+
+// "2026-11-30" → "Senin, 30 Nov 2026" (O-02 business day).
+export function formatDay(date: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!match) throw new RangeError(`date must be YYYY-MM-DD, got ${date}`);
+  return dayFormat.format(
+    new Date(
+      Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])),
+    ),
+  );
+}
+
 const monthFormat = new Intl.DateTimeFormat("id-ID", {
   timeZone: "UTC",
   month: "long",
@@ -93,6 +112,22 @@ export function formatLastActive(
 
 // "2026-10-31" + 1 → "2026-11-01" (calendar days; business dates have no
 // time zone).
+// When business date "YYYY-MM-DD" begins: the cutoff on that calendar day,
+// shop time. The inverse of businessDate() (O-02 counts suggestions shown
+// between two of these).
+export function businessDayStart(
+  date: string,
+  cutoff: string = DEFAULT_CUTOFF,
+): Date {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!match) throw new RangeError(`date must be YYYY-MM-DD, got ${date}`);
+  const [, y, m, d] = match.map(Number) as [number, number, number, number];
+  return new Date(
+    Date.UTC(y, m - 1, d) +
+      (parseCutoff(cutoff) - SHOP_UTC_OFFSET_MINUTES) * 60_000,
+  );
+}
+
 export function addDays(date: string, days: number): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
   if (!match) throw new RangeError(`date must be YYYY-MM-DD, got ${date}`);

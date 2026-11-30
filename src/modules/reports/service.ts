@@ -1,10 +1,17 @@
 import { type MessageKey, t } from "@/i18n";
 import { toCsv } from "@/lib/csv";
 import { AppError } from "@/lib/errors";
-import { businessDate } from "@/lib/time";
+import { divideRoundHalfUp } from "@/lib/money";
+import { addDays, businessDate, businessDayStart } from "@/lib/time";
 import { requireRole, type SessionUser } from "@/modules/auth/service";
 import { getItemCatalog, getItemCosts } from "@/modules/menu/service";
-import { getFirstSaleDate, getSalesByItem } from "@/modules/orders/service";
+import {
+  getFirstSaleDate,
+  getSalesByItem,
+  getSalesOverview,
+} from "@/modules/orders/service";
+import { getManualConfirmationCount } from "@/modules/payments/service";
+import { getAcceptance } from "@/modules/recommendations/service";
 import { getSettings } from "@/modules/settings/service";
 import {
   type HppItemRow,
@@ -17,6 +24,14 @@ import {
   type SalesTotals,
   salesRows,
 } from "./hpp";
+import {
+  chartHours,
+  type DashboardPeriod,
+  type HourCount,
+  peakWindow,
+  periodRange,
+  sharePercent,
+} from "./dashboard";
 
 // Owner reports (Tech §6 Reports). P2-06: O-09 HPP and margin.
 
@@ -134,5 +149,84 @@ export async function getHppReportCsv(
   return {
     filename: `hpp-margin-${report.period.month}.csv`,
     body: `﻿${toCsv(rows)}\r\n`,
+  };
+}
+
+// --- Owner dashboard (P3-03, FR-OW-06; O-02, Figma 18:124) ---
+
+export type Dashboard = {
+  period: DashboardPeriod;
+  range: { from: string; to: string };
+  // Seeded or imported history is part of these numbers ("Data contoh").
+  seeded: boolean;
+  sales: { orders: number; revenue: number; average: number | null };
+  selfOrder: { orders: number; percent: number | null; targetPct: number };
+  peak: { start: number; end: number; orders: number; percent: number } | null;
+  bestSeller: { name: string; quantity: number } | null;
+  perHour: HourCount[];
+  recommendations: {
+    shown: number;
+    accepted: number;
+    percent: number | null;
+    revenue: number;
+  };
+  manualConfirmations: number;
+};
+
+// PRD §9 success metric: orders placed via self-order.
+export const SELF_ORDER_TARGET_PCT = 60;
+
+// The period's paid, not voided orders (docs/05 §6 reference queries), the
+// suggestions shown in it and the manual confirmations. Business dates end
+// on today's; plain reads, never cached.
+export async function getDashboard(
+  actor: SessionUser | null,
+  { period, now = new Date() }: { period: DashboardPeriod; now?: Date },
+): Promise<Dashboard> {
+  requireRole(actor, ["owner"]);
+  const { business_day_cutoff: cutoff } = await getSettings([
+    "business_day_cutoff",
+  ]);
+  const range = periodRange(period, businessDate(now, cutoff));
+  const [sales, acceptance, manualConfirmations] = await Promise.all([
+    getSalesOverview(range),
+    getAcceptance({
+      start: businessDayStart(range.from, cutoff),
+      end: businessDayStart(addDays(range.to, 1), cutoff),
+    }),
+    getManualConfirmationCount(range),
+  ]);
+  const peak = peakWindow(sales.perHour);
+  return {
+    period,
+    range,
+    seeded: sales.seeded,
+    sales: {
+      orders: sales.orders,
+      revenue: sales.revenue,
+      average:
+        sales.orders > 0
+          ? divideRoundHalfUp(sales.revenue, sales.orders)
+          : null,
+    },
+    selfOrder: {
+      orders: sales.selfOrder,
+      percent: sharePercent(sales.selfOrder, sales.orders),
+      targetPct: SELF_ORDER_TARGET_PCT,
+    },
+    peak: peak && {
+      ...peak,
+      percent: sharePercent(peak.orders, sales.orders)!,
+    },
+    bestSeller: sales.bestSeller && {
+      name: sales.bestSeller.name,
+      quantity: sales.bestSeller.quantity,
+    },
+    perHour: chartHours(sales.perHour),
+    recommendations: {
+      ...acceptance,
+      percent: sharePercent(acceptance.accepted, acceptance.shown),
+    },
+    manualConfirmations,
   };
 }

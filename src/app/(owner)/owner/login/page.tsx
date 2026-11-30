@@ -19,6 +19,6 @@ export default function OwnerLoginPage() {
 
 async function SignIn() {
   const session = await sessionFromCookies();
-  if (session?.role === "owner") redirect("/owner/menu");
+  if (session?.role === "owner") redirect("/owner/dashboard");
   return <LoginForm />;
 }

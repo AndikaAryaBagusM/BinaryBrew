@@ -29,7 +29,7 @@ export function LoginForm() {
       body: { email: email.trim(), password },
     });
     if (result.ok) {
-      router.replace("/owner/menu");
+      router.replace("/owner/dashboard");
       router.refresh();
       return;
     }

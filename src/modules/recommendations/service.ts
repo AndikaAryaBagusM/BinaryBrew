@@ -318,3 +318,9 @@ export function linkSuggestionEvents(
     db,
   );
 }
+
+// O-02 "Rekomendasi diterima" (P3-03, FR-OW-06): shown and accepted
+// suggestions in the time range and the revenue of the accepted items.
+export function getAcceptance(range: { start: Date; end: Date }) {
+  return repo.selectAcceptance(range);
+}

@@ -6,6 +6,7 @@ import {
   gte,
   inArray,
   isNull,
+  lt,
   max,
   sql,
 } from "drizzle-orm";
@@ -13,6 +14,8 @@ import { type DbExecutor, getDb } from "@/db/client";
 import {
   associationRuleRuns,
   associationRules,
+  orderItems,
+  orders,
   recommendationEvents,
 } from "@/db/schema";
 
@@ -148,4 +151,51 @@ export async function linkEventsToOrder(
     )
     .returning({ id: recommendationEvents.id });
   return rows.length;
+}
+
+// O-02 "Rekomendasi diterima" (P3-03; docs/05 §6 "Recommendation
+// performance", summed over items): suggestions shown and accepted in the
+// time range, and what the accepted items brought in: the lines of that
+// item in the order the suggestion was linked to, if that order was paid
+// and not voided (each line once, however often it was accepted).
+export async function selectAcceptance(
+  range: { start: Date; end: Date },
+  db: DbExecutor = getDb(),
+) {
+  const inRange = and(
+    gte(recommendationEvents.createdAt, range.start),
+    lt(recommendationEvents.createdAt, range.end),
+  );
+  const [counts] = await db
+    .select({
+      shown: sql<string>`count(*) filter (where ${recommendationEvents.action} = 'shown')`,
+      accepted: sql<string>`count(*) filter (where ${recommendationEvents.action} = 'accepted')`,
+    })
+    .from(recommendationEvents)
+    .where(inRange);
+  const [revenue] = await db
+    .select({
+      total: sql<string>`coalesce(sum(${orderItems.lineTotal}), 0)::bigint`,
+    })
+    .from(orderItems)
+    .innerJoin(orders, eq(orders.id, orderItems.orderId))
+    .where(
+      and(
+        sql`${orders.paidAt} is not null`,
+        sql`${orders.status} <> 'voided'`,
+        sql`exists (
+          select 1 from ${recommendationEvents}
+          where ${recommendationEvents.orderId} = ${orderItems.orderId}
+            and ${recommendationEvents.itemId} = ${orderItems.menuItemId}
+            and ${recommendationEvents.action} = 'accepted'
+            and ${recommendationEvents.createdAt} >= ${range.start.toISOString()}::timestamptz
+            and ${recommendationEvents.createdAt} < ${range.end.toISOString()}::timestamptz
+        )`,
+      ),
+    );
+  return {
+    shown: Number(counts!.shown),
+    accepted: Number(counts!.accepted),
+    revenue: Number(revenue!.total),
+  };
 }

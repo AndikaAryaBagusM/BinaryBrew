@@ -28,7 +28,7 @@ test("a void returns the stock and its refund is marked processed in O-12", asyn
   await page.getByLabel("Kata sandi").fill(process.env.E2E_OWNER_PASSWORD!);
   await page.getByRole("button", { name: "Masuk" }).click();
   await expect(
-    page.getByRole("heading", { name: "Menu", level: 1 }),
+    page.getByRole("heading", { name: "Dasbor", level: 1 }),
   ).toBeVisible();
 
   // A paid walk-in order (the owner is a Counter role).
