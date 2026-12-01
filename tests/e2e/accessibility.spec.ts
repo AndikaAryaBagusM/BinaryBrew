@@ -1,11 +1,13 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import postgres from "postgres";
 import { e2eTestDatabaseUrl } from "../integration/databases";
+import { expectNoSeriousIssues } from "./axe";
 
 // P1-17 (Tech §11 accessibility, Design §10): every customer screen passes
 // axe (WCAG 2.1 A and AA rules) without serious or critical issues, and the
-// order flow works with the keyboard alone.
+// order flow works with the keyboard alone. P3-08 (Design §10 Zoom): at the
+// phone project's 360 px width no screen scrolls sideways, also with the
+// text at 200 %.
 
 const token = process.env.E2E_QR_TOKEN!;
 const sql = postgres(e2eTestDatabaseUrl(process.env.TEST_DATABASE_URL!), {
@@ -18,28 +20,39 @@ test.afterAll(() => sql.end());
 // file orders from its own address (the limiter keys on x-forwarded-for).
 test.use({ extraHTTPHeaders: { "x-forwarded-for": "198.51.100.17" } });
 
-async function expectNoSeriousIssues(page: Page, screen: string) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-    .analyze();
-  const serious = violations
-    .filter((v) => v.impact === "serious" || v.impact === "critical")
-    .map((v) => ({
-      rule: v.id,
-      impact: v.impact,
-      help: v.help,
-      targets: v.nodes.map((n) => n.target.join(" ")),
-    }));
-  expect(serious, `${screen}: ${JSON.stringify(serious, null, 2)}`).toEqual([]);
+// The page, and any open dialog, fit the 360 px width at 100 % and 200 %
+// text (the root font size; every size token is in rem).
+async function expectNoSidewaysScroll(page: Page, screen: string) {
+  for (const size of ["100%", "200%"]) {
+    const overflow = await page.evaluate((fontSize) => {
+      document.documentElement.style.fontSize = fontSize;
+      const boxes = [
+        document.scrollingElement!,
+        ...document.querySelectorAll("[role=dialog]"),
+      ];
+      const worst = Math.max(
+        ...boxes.map((box) => box.scrollWidth - box.clientWidth),
+      );
+      document.documentElement.style.fontSize = "";
+      return worst;
+    }, size);
+    expect(overflow, `${screen} at ${size} text`).toBeLessThanOrEqual(0);
+  }
+}
+
+// axe plus the 360 px check.
+async function expectScreenOk(page: Page, screen: string) {
+  await expectNoSeriousIssues(page, screen);
+  await expectNoSidewaysScroll(page, screen);
 }
 
 const menuReady = (page: Page) =>
   expect(page.getByRole("button", { name: "Tambah Croissant" })).toBeVisible();
 
-test("C-01 to C-07 pass axe", async ({ page }) => {
+test("C-01 to C-07 pass axe and fit 360 px", async ({ page }) => {
   await page.goto(`/o/${token}`);
   await menuReady(page);
-  await expectNoSeriousIssues(page, "C-01 menu");
+  await expectScreenOk(page, "C-01 menu");
 
   // C-02 with options, and the menu with a cart bar.
   await page
@@ -47,49 +60,51 @@ test("C-01 to C-07 pass axe", async ({ page }) => {
     .click();
   const sheet = page.getByRole("dialog", { name: "Kopi Susu Gula Aren" });
   await expect(sheet).toBeVisible();
-  await expectNoSeriousIssues(page, "C-02 options");
+  await expectScreenOk(page, "C-02 options");
   await sheet.getByRole("button", { name: /^Tambah • / }).click();
   await expect(sheet).toBeHidden();
-  await expectNoSeriousIssues(page, "C-01 menu with cart bar");
+  await expectScreenOk(page, "C-01 menu with cart bar");
 
   await page.getByRole("link", { name: /Lihat keranjang/ }).click();
   await expect(page.getByRole("heading", { name: "Keranjang" })).toBeVisible();
-  await expectNoSeriousIssues(page, "C-03 cart");
+  await expectScreenOk(page, "C-03 cart");
 
   // C-04: the e2e rule suggests Croissant for Kopi Susu.
   await page.getByRole("button", { name: "Bayar dengan QRIS" }).click();
   const reco = page.getByRole("dialog", { name: "Sering dipesan bersama" });
   await expect(reco).toBeVisible();
-  await expectNoSeriousIssues(page, "C-04 suggestions");
+  await expectScreenOk(page, "C-04 suggestions");
   await reco.getByRole("button", { name: "Tambah Croissant" }).click();
   await expect(reco.getByText("Ditambahkan")).toBeVisible();
-  await expectNoSeriousIssues(page, "C-04 item added");
+  await expectScreenOk(page, "C-04 item added");
   await reco.getByRole("button", { name: /^Lanjut bayar/ }).click();
 
   await expect(page.getByRole("heading", { name: "Pembayaran" })).toBeVisible();
-  await expectNoSeriousIssues(page, "C-05 payment");
+  await expectScreenOk(page, "C-05 payment");
 
   await page.getByRole("button", { name: "Simulasi bayar" }).click();
   await expect(page.getByTestId("queue-number")).toBeVisible();
-  await expectNoSeriousIssues(page, "C-06 status");
+  await expectScreenOk(page, "C-06 status");
 
   await page.goto(`${page.url()}/receipt`);
   await expect(page.getByRole("heading").first()).toBeVisible();
-  await expectNoSeriousIssues(page, "C-07 receipt");
+  await expectScreenOk(page, "C-07 receipt");
 });
 
-test("the empty cart and the C-08 edge states pass axe", async ({ page }) => {
+test("the empty cart and the C-08 edge states pass axe and fit 360 px", async ({
+  page,
+}) => {
   await page.goto(`/o/${token}/cart`);
   await expect(
     page.getByRole("heading", { name: "Keranjang masih kosong" }),
   ).toBeVisible();
-  await expectNoSeriousIssues(page, "C-03 empty cart");
+  await expectScreenOk(page, "C-03 empty cart");
 
   await page.goto("/o/AAAAAAAAAAAAAAAAAAAAAA");
   await expect(
     page.getByRole("heading", { name: "Kode QR sudah tidak berlaku" }),
   ).toBeVisible();
-  await expectNoSeriousIssues(page, "C-08 invalid QR");
+  await expectScreenOk(page, "C-08 invalid QR");
 
   await sql`update settings set value = 'false' where key = 'ordering_enabled'`;
   try {
@@ -97,7 +112,7 @@ test("the empty cart and the C-08 edge states pass axe", async ({ page }) => {
     await expect(
       page.getByRole("heading", { name: "Pemesanan sedang ditutup" }),
     ).toBeVisible();
-    await expectNoSeriousIssues(page, "C-08 ordering closed");
+    await expectScreenOk(page, "C-08 ordering closed");
   } finally {
     await sql`update settings set value = 'true' where key = 'ordering_enabled'`;
   }

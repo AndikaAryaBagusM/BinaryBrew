@@ -46,7 +46,8 @@ export function MenuItemCard({ item, onAdd }: MenuItemCardProps) {
             {item.description}
           </p>
         )}
-        <div className="mt-auto flex items-center justify-between gap-2 pt-2">
+        {/* Wraps at large text sizes (Design §10 Zoom); the button stays right. */}
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
             <span
               className={cn(
@@ -63,7 +64,7 @@ export function MenuItemCard({ item, onAdd }: MenuItemCardProps) {
               </span>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
             {soldOut && (
               <span className="rounded-full bg-surface-sunken px-2 py-0.5 text-caption font-semibold text-ink-muted">
                 {t("menu.soldOut")}

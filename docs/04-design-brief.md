@@ -134,6 +134,7 @@ Dark mode for customer and owner screens is optional (Phase 3); the Counter and 
 | Caption | 13 px / 400 | Metadata, never for critical information |
 | Counter body | 18 px / 500 | Tablet text |
 | Display M | 40 px / 800 | Secondary large numbers (Figma) |
+| Amount | 40 px / 800 (token `text-amount`); at large text sizes it grows only until the digits would overflow a 360 px phone (P3-08) | C-05 amount |
 | Button label | 16 px / 600; Counter 18 px / 600 | Button text |
 | Counter title | 22 px / 700 | Counter section titles, menu tiles |
 | Counter number | 32 px / 800 | Queue numbers on order cards, PIN keys |
@@ -1175,6 +1176,16 @@ Money format: `Rp 22.000`. Time: 24-hour (`18.30`). Dates: `8 Okt 2026`.
 - Motion: reduced-motion supported; nothing flashes more than 3 times per second.
 - Language: `lang="id"`; correct `inputmode` for PIN and numeric fields (`inputmode="numeric"`, `autocomplete="off"` for PINs).
 - Test with axe and a manual keyboard-only pass on customer screens before Phase 1 is signed off.
+
+**Automated checks (P3-08).** These run with `npm run test:e2e` and `npm run verify`:
+
+- **axe** (WCAG 2.1 A and AA, no serious or critical issues) on every screen and dialog: customer C-01 to C-08 (`accessibility.spec.ts`); Counter S-01, S-02 with an order, a cart, the user menu and the lock overlay, S-03, S-04, S-06, S-07, S-08, S-09 and S-10 (`counter-accessibility.spec.ts`); T-01 empty and with a number (`board.spec.ts`); owner O-01 to O-16 with their panels and confirm dialogs (`owner-accessibility.spec.ts`). Checks wait for finite animations to end, so a dialog is measured once it has faded in.
+- **Zoom:** no customer screen or open dialog scrolls sideways at 360 px, at 100 % and 200 % text (`accessibility.spec.ts`). Rows that hold a price and controls wrap instead of overflowing; the cart bar grows in height.
+- **Keyboard:** the customer order flow works with the keyboard alone (`accessibility.spec.ts`).
+- **Tone of address** (§9): customer strings never say "Anda", owner strings never say "kamu" or "-mu" (`tests/unit/i18n.test.ts`). Shared `error.*`, `auth.*`, `common.*` and `pin.*` messages, and Counter copy, are not checked.
+- **Lighthouse** (`npm run perf:menu`, production build, mobile throttled): run by hand; at P3-08 the menu scored 100 performance, 100 accessibility, 100 best practices.
+
+Not automated: touch-target sizes, reduced motion and contrast of non-text shapes beyond what axe covers.
 
 ## 11. Figma deliverables and handoff
 

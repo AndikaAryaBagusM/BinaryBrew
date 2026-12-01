@@ -67,7 +67,7 @@ export function PaymentView({
       <div className="flex w-full justify-center rounded-card bg-surface p-3 shadow-card">
         {qr}
       </div>
-      <p data-testid="pay-amount" className="text-display-m text-ink">
+      <p data-testid="pay-amount" className="text-amount text-ink">
         {formatRupiah(payment.amount)}
       </p>
       <p role="timer" className="text-label text-price">

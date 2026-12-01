@@ -68,6 +68,12 @@
   --text-display-m--line-height: 1.1;
   --text-display-m--letter-spacing: -1px;
   --text-display-m--font-weight: 800;
+  /* C-05 amount: display-m, but at 200 % text on a 360 px phone it stops
+     growing before the digits overflow (Design §10 Zoom, P3-08) */
+  --text-amount: max(2rem, min(2.5rem, 13vw)); /* 40 px */
+  --text-amount--line-height: 1.1;
+  --text-amount--letter-spacing: -1px;
+  --text-amount--font-weight: 800;
   /* TV board (Figma 17:2): sized to the screen width, exact at 1920 px */
   --text-board-number: clamp(5rem, 7.8vw, 9.375rem); /* 150 px */
   --text-board-number--line-height: 1;

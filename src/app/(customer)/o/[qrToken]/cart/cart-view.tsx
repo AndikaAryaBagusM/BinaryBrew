@@ -327,7 +327,7 @@ export function CartView({
                     <Trash2 aria-hidden="true" size={20} />
                   </button>
                 </div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <QuantityStepper
                     value={entry.quantity}
                     onChange={(quantity) =>
@@ -339,8 +339,8 @@ export function CartView({
                   <span
                     className={
                       isSoldOut
-                        ? "text-label text-ink-muted line-through"
-                        : "text-label text-price"
+                        ? "ml-auto text-label text-ink-muted line-through"
+                        : "ml-auto text-label text-price"
                     }
                   >
                     {formatRupiah(line.lineTotal)}
