@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:390px;height:844px;overflow:hidden;background:#3563C0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1C2240}
+.head{color:#fff;padding:18px 20px 14px;display:flex;align-items:baseline;gap:10px;font:300 18px "Roboto Mono";letter-spacing:1px}
+.head small{margin-left:auto;font:500 12px "Roboto Mono";opacity:.85}
+.coupon{margin:0 14px;background:#fff;border-radius:10px;padding:16px 16px 10px;position:relative}
+.coupon::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;border-bottom:2px dashed #C9D2E8}
+.chead{display:flex;justify-content:space-between;font:500 11px "Roboto Mono";color:#4A3D8F;letter-spacing:1px;border-bottom:1px solid #1C2240;padding-bottom:8px}
+h1{font-size:22px;margin:12px 0 10px}
+.tabs{display:flex;border:1px solid #1C2240;border-radius:6px;overflow:hidden;margin-bottom:6px}
+.tab{flex:1;text-align:center;padding:9px 0;font-size:13px;font-weight:600;border-right:1px solid #1C2240}
+.tab:last-child{border-right:0}.tab.on{background:#1C2240;color:#fff}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+td{padding:12px 2px;border-bottom:1px solid #DDE2EF;font-size:15px;vertical-align:middle}
+td small{display:block;color:#68708C;font-size:12px}
+.p{font:500 14px "Roboto Mono";text-align:right;color:#4A3D8F}
+.q{width:52px;text-align:right}.q span{display:inline-grid;place-items:center;width:40px;height:40px;border:1.5px solid #3563C0;color:#3563C0;border-radius:8px;font-size:20px}
+.void td{color:#9AA1B8}.void .p{text-decoration:line-through}
+.stamp{display:inline-block;transform:rotate(-6deg);border:2px solid #C7353D;color:#C7353D;font:700 10px "Roboto Mono";padding:1px 5px;border-radius:4px;margin-left:6px}
+.stub{margin:0 14px;background:#fff;border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.stub b{font:700 22px "Roboto Mono";color:#4A3D8F}
+.stub span{flex:1;font-size:14px}
+.btn{background:#3563C0;color:#fff;font-weight:700;padding:12px 14px;border-radius:8px}
+</style></head><body>
+<div class="head">binary {brew}<small>KUPON · MEJA 03</small></div>
+<section class="coupon">
+  <div class="chead"><span>BB-0303</span><span>01 DES 2026</span><span>QRIS</span></div>
+  <h1>Mau pesan apa hari ini?</h1>
+  <div class="tabs"><span class="tab on">Kopi</span><span class="tab">Non-kopi</span><span class="tab">Makanan</span><span class="tab">Camilan</span></div>
+  <table>
+    <tr><td>Kopi Susu Gula Aren<small>Espresso, susu, gula aren</small></td><td class="p">22.000</td><td class="q"><span>+</span></td></tr>
+    <tr><td>Americano<small>Espresso dan air panas</small></td><td class="p">18.000</td><td class="q"><span>+</span></td></tr>
+    <tr><td>Latte<small>Espresso dan susu lembut</small></td><td class="p">25.000</td><td class="q"><span>+</span></td></tr>
+    <tr class="void"><td>Affogato <span class="stamp">HABIS</span><small>Es krim vanila, espresso</small></td><td class="p">28.000</td><td class="q"><span>+</span></td></tr>
+  </table>
+</section>
+<div class="stub"><b>1×</b><span>Kopi Susu Gula Aren<br><small>Rp 22.000</small></span><span class="btn">Keranjang</span></div>
+</body></html>

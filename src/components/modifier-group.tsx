@@ -81,7 +81,7 @@ export function ModifierGroup({
                 ? cn(
                     "min-h-14 rounded-card border px-4 py-2 has-focus-visible:ring-2 has-focus-visible:ring-brand",
                     checked
-                      ? "border-[1.5px] border-brand bg-accent-soft"
+                      ? "border-[1.5px] border-brand bg-select"
                       : "border-line bg-surface",
                   )
                 : "min-h-12 border-b border-line py-2 last:border-b-0",

@@ -248,7 +248,7 @@ export function OptionPanel({
                       current.filter((other) => other.key !== row.key),
                     )
                   }
-                  className="focus-ring mt-6 flex size-12 cursor-pointer items-center justify-center rounded-card text-ink active:bg-accent-soft"
+                  className="focus-ring mt-6 flex size-12 cursor-pointer items-center justify-center rounded-card text-ink active:bg-select"
                 >
                   <Trash2 aria-hidden="true" size={18} />
                 </button>

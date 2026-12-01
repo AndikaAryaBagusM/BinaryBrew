@@ -313,7 +313,7 @@ export function StatCard({
   tone?: "default" | "success" | "danger";
 }) {
   return (
-    <div className="min-w-0 flex-1 rounded-card bg-accent-soft px-3 py-2.5">
+    <div className="min-w-0 flex-1 rounded-card bg-select px-3 py-2.5">
       <p className="text-caption text-ink-muted">{label}</p>
       <p
         className={cn(

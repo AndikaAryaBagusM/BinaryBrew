@@ -401,7 +401,7 @@ export function RestockScreen({
                             current.filter((other) => other.key !== row.key),
                           );
                         }}
-                        className="focus-ring flex size-10 cursor-pointer items-center justify-center rounded-card text-ink active:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-40"
+                        className="focus-ring flex size-10 cursor-pointer items-center justify-center rounded-card text-ink active:bg-select disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         <Trash2 aria-hidden="true" size={18} />
                       </button>

@@ -323,7 +323,7 @@ function OrdersPerHour({ data }: { data: DashboardData }) {
             <div className="relative h-64 min-w-0 flex-1">
               {band && (
                 <div
-                  className="absolute top-0 bottom-6 flex justify-center bg-accent-soft pt-1"
+                  className="absolute top-0 bottom-6 flex justify-center bg-select pt-1"
                   style={{
                     left: `calc((100% + 0.25rem) * ${band.from} / ${hours.length})`,
                     width: `calc((100% + 0.25rem) * ${band.count} / ${hours.length} - 0.25rem)`,

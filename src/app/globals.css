@@ -1,61 +1,72 @@
 @import "tailwindcss";
 
-/* Design tokens from docs/04 §4 and the Figma file z0JS6kZeYkF6h1aB6BUDnT.
+/* Design tokens from docs/04 §4 ("Indigo Batik Cap", redesign R-01).
    Tailwind's default palette is removed so only these colours exist:
-   a hard-coded colour such as bg-red-500 does not compile into anything. */
+   a hard-coded colour such as bg-red-500 does not compile into anything.
+   Every text pair below is at least 4.5:1 (docs/04 §4.2 lists the ratios). */
 @theme {
   --color-*: initial;
 
-  /* Base (docs/04 §4.2) */
-  --color-bg: #f7f1e8;
+  /* Base: a cool off-white ground, white cards, indigo ink */
+  --color-bg: #f2f5fc;
   --color-surface: #ffffff;
-  --color-surface-sunken: #f0e8dc;
-  --color-ink: #3b2a20;
-  --color-ink-muted: #6b5646;
-  --color-line: #e7dcc9;
-  --color-border-strong: #8c7a6b;
+  --color-surface-sunken: #e6ecf8;
+  --color-ink: #13204a;
+  --color-ink-muted: #4e5a7e;
+  --color-line: #d5ddee; /* dividers only, never a control's only edge */
+  --color-border-strong: #6f7b9e; /* control edges: 3.85:1 on bg */
 
-  /* Brand */
-  --color-brand: #5b3a29;
-  --color-brand-pressed: #4a2f21;
-  --color-brand-dark: #3f271b;
+  /* Brand: logo blue and indigo own whole regions (header, rails, bars) */
+  --color-brand: #3563c0; /* the logo's blue */
+  --color-brand-pressed: #2b52a3;
+  --color-brand-dark: #1b2c6e; /* indigo fields */
   --color-on-brand: #ffffff;
-  --color-accent: #e8b75e;
-  --color-accent-soft: #fbf1dc;
-  --color-caramel: #c98a3e; /* decorative only: 2.9:1 on white, never text */
-  --color-price: #8a5a1f;
+  --color-on-brand-muted: #dce4f7; /* secondary text on indigo, 10:1 */
+  --color-select: #e2eafb; /* selected and pressed rows */
+  --color-price: #24418f;
+
+  /* Signal: amber marks an order's own moment (your order, a new order,
+     ready) and nothing else. A fill or text on indigo; never text on white
+     (2.2:1). Text on it is ink or indigo. */
+  --color-signal: #e9a23b;
+  --color-signal-soft: #fcefd9;
+  --color-on-signal-soft: #7a4a00;
 
   /* Feedback */
-  --color-danger: #b3382c;
-  --color-danger-pressed: #962e24;
-  --color-danger-soft: #f6deda;
-  --color-success: #2f6b3e;
-  --color-success-soft: #dceedd;
-  --color-info: #2d6aa8;
-  --color-info-soft: #dce8f5;
+  --color-danger: #b3261e;
+  --color-danger-pressed: #8f1e18;
+  --color-danger-soft: #fbe1de;
+  --color-success: #1e7044;
+  --color-success-soft: #dcf1e4;
+  --color-info: #2b52a3;
+  --color-info-soft: #e2eafb;
 
-  /* Order status chips (background / text) */
-  --color-status-waiting-bg: #fbebc9;
-  --color-status-waiting-fg: #7a5200;
-  --color-status-preparing-bg: #fdebd8;
-  --color-status-preparing-fg: #8f4a1c;
-  --color-status-ready-bg: #dceedd;
-  --color-status-ready-fg: #24562f;
-  --color-status-expired-bg: #ece6dd;
-  --color-status-expired-fg: #5c4b3d;
-  --color-status-voided-bg: #f6deda;
-  --color-status-voided-fg: #8e2a20;
+  /* Order status chips (background / text); ready is the signal */
+  --color-status-waiting-bg: #e6ecf8;
+  --color-status-waiting-fg: #13204a;
+  --color-status-preparing-bg: #e2eafb;
+  --color-status-preparing-fg: #2b52a3;
+  --color-status-ready-bg: #fcefd9;
+  --color-status-ready-fg: #7a4a00;
+  --color-status-expired-bg: #eceef3;
+  --color-status-expired-fg: #4b5160;
+  --color-status-voided-bg: #fbe1de;
+  --color-status-voided-fg: #9b2a21;
 
-  /* Queue board (fixed dark theme) */
-  --color-board-bg: #1e1510;
-  --color-board-tile: #2a1f18;
-  --color-board-ready-tile: #1f3324;
-  --color-board-text: #f7f1e8;
-  --color-board-text-muted: #a8937e;
-  --color-board-preparing: #e8b75e;
-  --color-board-ready: #7fd18b;
+  /* Queue board (fixed indigo theme) */
+  --color-board-bg: #0e1940;
+  --color-board-tile: #1b2c6e;
+  --color-board-ready-tile: #2a2f5e;
+  --color-board-text: #ffffff;
+  --color-board-text-muted: #a8b5db;
+  --color-board-preparing: #9dbbff;
+  --color-board-ready: #f2b24c;
 
-  /* Type (docs/04 §4.3): system UI stack, no web-font download */
+  /* Type (docs/04 §4.3): system UI stack for text; the logo's monospace
+     (Roboto Mono, bundled in src/app/fonts and served by the app itself,
+     so it works offline on the shop LAN) for numbers, prices and the logo */
+  --font-mono:
+    var(--font-roboto-mono), ui-monospace, "Cascadia Mono", Consolas, monospace;
   --font-sans:
     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans",
     system-ui, sans-serif;
@@ -129,9 +140,9 @@
   --radius-sheet: 20px; /* sheets, dialogs */
 
   /* Elevation: one for cards, one for sheets, one for dialogs */
-  --shadow-card: 0 1px 2px #3b2a200f, 0 2px 8px #3b2a200f;
-  --shadow-sheet: 0 -4px 24px #3b2a2024;
-  --shadow-dialog: 0 12px 32px #3b2a202e, 0 2px 6px #3b2a2014;
+  --shadow-card: 0 1px 2px #13204a0f, 0 2px 8px #13204a0f;
+  --shadow-sheet: 0 -4px 24px #13204a24;
+  --shadow-dialog: 0 12px 32px #13204a2e, 0 2px 6px #13204a14;
   --shadow-thumb: 0 1px 2px #00000033; /* switch thumb */
 
   /* Motion (docs/04 §8): 150–200 ms ease-out; reduced motion swaps to fade */
@@ -171,19 +182,51 @@
   }
 }
 
-/* Visible focus (docs/04 §10): 3 px brand ring with an accent outline. */
+/* Visible focus (docs/04 §10): a 3 px logo-blue ring outside a 2 px white
+   band, so it reads on white cards and on indigo fields alike. */
 @utility focus-ring {
   &:focus-visible {
     outline: 3px solid var(--color-brand);
     outline-offset: 2px;
-    box-shadow: 0 0 0 2px var(--color-accent);
+    box-shadow: 0 0 0 2px var(--color-surface);
+  }
+}
+
+/* The batik cap (docs/04 §4.6): the logo's 0}0 mark printed as a faint
+   half-drop repeat. Only on indigo or logo-blue fields, never behind
+   content cards; it takes the field's text colour (white). */
+@utility motif {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: currentColor;
+    opacity: 0.1;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='80'%3E%3Cg fill='none' stroke='black' stroke-width='7'%3E%3Cg transform='translate(6 8) scale(.28)'%3E%3Cellipse cx='24.6' cy='34.2' rx='18.1' ry='28.5'/%3E%3Cellipse cx='117.9' cy='34.2' rx='17.3' ry='28.5'/%3E%3Cpath d='M42 33.4L73 24.4V55L79.2 59.6L73 64V90.5L64.5 95'/%3E%3C/g%3E%3Cg transform='translate(54 46) scale(.28)'%3E%3Cellipse cx='24.6' cy='34.2' rx='18.1' ry='28.5'/%3E%3Cellipse cx='117.9' cy='34.2' rx='17.3' ry='28.5'/%3E%3Cpath d='M42 33.4L73 24.4V55L79.2 59.6L73 64V90.5L64.5 95'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    mask-size: 96px 80px;
   }
 }
 
 @layer base {
+  html {
+    color-scheme: light;
+    scrollbar-color: var(--color-border-strong) transparent;
+  }
   body {
     background-color: var(--color-bg);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    caret-color: var(--color-brand);
+  }
+  ::selection {
+    background-color: var(--color-brand);
+    color: var(--color-on-brand);
+  }
+  .font-mono {
+    font-variant-numeric: tabular-nums;
   }
 }

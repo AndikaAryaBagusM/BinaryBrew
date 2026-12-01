@@ -259,7 +259,7 @@ function TabButton({
       className={cn(
         "focus-ring -mb-px flex h-12 cursor-pointer items-center gap-2 border-b-2 px-3 text-owner-body",
         selected
-          ? "border-accent font-semibold text-ink"
+          ? "border-brand font-semibold text-ink"
           : "border-transparent text-ink-muted hover:text-ink",
       )}
     >
@@ -327,7 +327,7 @@ function OrdersTable({
               onClick={() => onSelect(row.id)}
               className={cn(
                 "cursor-pointer",
-                selected ? "bg-accent-soft" : "hover:bg-bg",
+                selected ? "bg-select" : "hover:bg-bg",
               )}
             >
               <td className={`${tdClass} font-semibold`}>
@@ -414,7 +414,7 @@ function RefundsTable({
               onClick={() => onSelect(row.id)}
               className={cn(
                 "cursor-pointer",
-                selected ? "bg-accent-soft" : "hover:bg-bg",
+                selected ? "bg-select" : "hover:bg-bg",
               )}
             >
               <td className={`${tdClass} font-semibold`}>

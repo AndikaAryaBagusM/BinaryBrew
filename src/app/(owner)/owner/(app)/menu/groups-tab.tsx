@@ -163,7 +163,7 @@ function GroupsEditor({
                     aria-label={t("owner.moveUp", { name: group.name })}
                     disabled={index === 0}
                     onClick={() => moveBy(group.id, -1)}
-                    className="focus-ring flex size-10 cursor-pointer items-center justify-center rounded-card text-ink active:bg-accent-soft disabled:cursor-default disabled:opacity-30"
+                    className="focus-ring flex size-10 cursor-pointer items-center justify-center rounded-card text-ink active:bg-select disabled:cursor-default disabled:opacity-30"
                   >
                     <ArrowUp aria-hidden="true" size={18} />
                   </button>
@@ -172,7 +172,7 @@ function GroupsEditor({
                     aria-label={t("owner.moveDown", { name: group.name })}
                     disabled={index === chosen.length - 1}
                     onClick={() => moveBy(group.id, 1)}
-                    className="focus-ring flex size-10 cursor-pointer items-center justify-center rounded-card text-ink active:bg-accent-soft disabled:cursor-default disabled:opacity-30"
+                    className="focus-ring flex size-10 cursor-pointer items-center justify-center rounded-card text-ink active:bg-select disabled:cursor-default disabled:opacity-30"
                   >
                     <ArrowDown aria-hidden="true" size={18} />
                   </button>

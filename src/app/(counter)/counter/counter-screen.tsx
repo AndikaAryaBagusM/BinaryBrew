@@ -55,7 +55,7 @@ export type { CounterOrderData, CounterQueueData } from "./use-counter-queue";
 // S-02 Counter (Figma 14:4, 14:577; Design §6.2, Flow §5): the POS on the
 // left (with S-03, S-04, S-05, S-07 and the S-08 sold-out panel) and the
 // queue column (use-counter-queue.ts, shared with S-10). A new paid order
-// chimes, gets an accent border for 5 s and a toast; tapping a card opens
+// chimes, gets an amber signal border for 5 s and a toast; tapping a card opens
 // S-06.
 
 type Filter = "all" | QueueStatus;
@@ -211,7 +211,7 @@ export function CounterScreen({
           <button
             type="button"
             onClick={() => setAvailabilityOpen(true)}
-            className="focus-ring flex h-14 cursor-pointer items-center gap-2 rounded-full border border-line bg-surface px-5 text-counter-label text-ink active:bg-accent-soft"
+            className="focus-ring flex h-14 cursor-pointer items-center gap-2 rounded-full border border-line bg-surface px-5 text-counter-label text-ink active:bg-select"
           >
             <Ban aria-hidden="true" size={22} />
             {t("counter.soldOutButton")}
@@ -221,7 +221,7 @@ export function CounterScreen({
             <button
               type="button"
               onClick={() => setRestockOpen(true)}
-              className="focus-ring flex h-14 cursor-pointer items-center gap-2 rounded-full border border-line bg-surface px-5 text-counter-label text-ink active:bg-accent-soft"
+              className="focus-ring flex h-14 cursor-pointer items-center gap-2 rounded-full border border-line bg-surface px-5 text-counter-label text-ink active:bg-select"
             >
               <PackagePlus aria-hidden="true" size={22} />
               {t("counter.restockButton")}
@@ -231,7 +231,7 @@ export function CounterScreen({
             <button
               type="button"
               onClick={() => show(newest.id)}
-              className="focus-ring flex h-12 cursor-pointer items-center gap-2 rounded-full bg-accent px-4 text-counter-label text-ink"
+              className="focus-ring flex h-12 cursor-pointer items-center gap-2 rounded-full bg-signal px-4 text-counter-label text-ink"
             >
               <BellRing aria-hidden="true" size={22} />
               {t("counter.newOrderBadge")}
@@ -351,7 +351,7 @@ export function CounterScreen({
                 <BellRing
                   aria-hidden="true"
                   size={24}
-                  className="text-accent"
+                  className="text-signal"
                 />
                 <div className="flex-1">
                   <p className="text-counter-label">
@@ -372,7 +372,7 @@ export function CounterScreen({
                 <button
                   type="button"
                   onClick={() => show(toast.id)}
-                  className="focus-ring h-12 cursor-pointer rounded-card bg-accent px-4 text-counter-label text-ink"
+                  className="focus-ring h-12 cursor-pointer rounded-card bg-signal px-4 text-counter-label text-ink"
                 >
                   {t("counter.view")}
                 </button>
@@ -490,7 +490,7 @@ function StaffMenu({
   }, [open, onOpenChange]);
 
   const itemClass =
-    "focus-ring flex h-14 w-full cursor-pointer items-center gap-3 px-4 text-left text-counter-body text-ink active:bg-accent-soft";
+    "focus-ring flex h-14 w-full cursor-pointer items-center gap-3 px-4 text-left text-counter-body text-ink active:bg-select";
   return (
     <div ref={container} className="relative">
       <button
@@ -505,7 +505,7 @@ function StaffMenu({
       >
         <span
           aria-hidden="true"
-          className="flex size-11 items-center justify-center rounded-full bg-accent-soft text-counter-label text-brand"
+          className="flex size-11 items-center justify-center rounded-full bg-select text-counter-label text-brand"
         >
           {initials(name)}
         </span>

@@ -226,7 +226,7 @@ export function PosPanel({
                 "focus-ring h-14 shrink-0 cursor-pointer rounded-full border px-5.5 text-counter-body whitespace-nowrap transition-colors duration-100",
                 category === each.id
                   ? "border-brand bg-brand text-on-brand"
-                  : "border-line bg-surface text-ink active:bg-accent-soft",
+                  : "border-line bg-surface text-ink active:bg-select",
               )}
             >
               {each.name}
@@ -314,7 +314,7 @@ function SuggestionRow({
   onAdd: () => void;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-card bg-accent-soft py-2 pr-2 pl-4">
+    <div className="flex items-center gap-3 rounded-card bg-select py-2 pr-2 pl-4">
       <Sparkles aria-hidden="true" size={24} className="shrink-0 text-brand" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-label text-ink">
@@ -357,7 +357,7 @@ function MenuTile({
       onClick={onTap}
       className={cn(
         "focus-ring flex size-full cursor-pointer flex-col items-start gap-2 rounded-card border border-line p-3.5 text-left transition-colors duration-100 disabled:cursor-not-allowed",
-        soldOut ? "bg-surface-sunken" : "bg-surface active:bg-accent-soft",
+        soldOut ? "bg-surface-sunken" : "bg-surface active:bg-select",
       )}
     >
       <span className="flex w-full items-center gap-2">
@@ -365,7 +365,7 @@ function MenuTile({
           aria-hidden="true"
           className={cn(
             "flex size-10 items-center justify-center rounded-control text-counter-title",
-            soldOut ? "bg-line text-ink-muted" : "bg-accent-soft text-brand",
+            soldOut ? "bg-line text-ink-muted" : "bg-select text-brand",
           )}
         >
           {item.name.trim().charAt(0).toUpperCase()}

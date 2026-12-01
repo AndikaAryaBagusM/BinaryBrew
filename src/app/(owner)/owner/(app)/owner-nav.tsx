@@ -156,7 +156,7 @@ export function OwnerNav({ name }: { name: string }) {
       title={t("owner.logout")}
       disabled={leaving}
       onClick={() => void logout()}
-      className="focus-ring flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-card text-ink active:bg-accent-soft disabled:opacity-40"
+      className="focus-ring flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-card text-ink active:bg-select disabled:opacity-40"
     >
       <LogOut aria-hidden="true" size={20} />
     </button>
@@ -185,7 +185,7 @@ export function OwnerNav({ name }: { name: string }) {
                 className={cn(
                   "focus-ring flex h-11 items-center gap-3 rounded-[10px] px-3 text-owner-body",
                   isActive(href)
-                    ? "bg-accent-soft font-semibold text-brand"
+                    ? "bg-select font-semibold text-brand"
                     : "text-ink-muted hover:bg-surface-sunken",
                 )}
               >
@@ -291,7 +291,7 @@ export function OwnerNav({ name }: { name: string }) {
                     className={cn(
                       "focus-ring flex h-14 items-center gap-3 rounded-card px-3 text-owner-body",
                       isActive(href)
-                        ? "bg-accent-soft font-semibold text-brand"
+                        ? "bg-select font-semibold text-brand"
                         : "text-ink active:bg-surface-sunken",
                     )}
                   >

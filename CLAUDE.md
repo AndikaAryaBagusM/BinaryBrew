@@ -10,7 +10,7 @@ Read docs/ before any task: 01 PRD, 02 tech, 03 app flow, 04 design brief,
 - Prices, totals and stock are computed on the server. Never trust client values.
 - audit_logs and stock_movements are append-only. Never edit them.
 - No customer personal data (D19). UI text is Indonesian: "kamu" for customers, "Anda" for the owner.
-- Design source: Figma file z0JS6kZeYkF6h1aB6BUDnT. Use tokens, not hard-coded colours.
+- Design source: the code and docs/04 §4 ("Indigo Batik Cap", redesign R-01; DESIGN.md once R-02 writes it). The Figma file z0JS6kZeYkF6h1aB6BUDnT is the earlier design, reference only. Use tokens, not hard-coded colours; amber (`signal`) only marks an order's own moment.
 
 ## Stack
 Next.js App Router, TypeScript strict, Tailwind, Zod, Drizzle + SQL migrations, PostgreSQL 16 (Docker),

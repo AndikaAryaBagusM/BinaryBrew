@@ -8,7 +8,7 @@ import { formatQueueNumber } from "@/lib/order-display";
 
 // Figma "Order card" (6:210), Counter queue: number, status, age, items and
 // one primary action, the next status step (Design §6.2). New orders get a
-// 3 px accent border for 5 s; "Paling lama" marks the oldest unfinished one.
+// 3 px amber signal border for 5 s; "Paling lama" marks the oldest unfinished one.
 // With onOpen, the rest of the card is one large target that opens S-06.
 export type OrderCardProps = {
   queueNumber: number;
@@ -40,7 +40,7 @@ export function OrderCard({
       aria-label={t("counter.orderLabel", { number })}
       className={cn(
         "relative flex flex-col gap-3 rounded-[14px] bg-surface p-4 shadow-card",
-        isNew ? "border-3 border-accent" : "border border-line",
+        isNew ? "border-3 border-signal" : "border border-line",
       )}
     >
       {onOpen && (

@@ -186,7 +186,7 @@ function StaffTile({
         aria-hidden="true"
         className={cn(
           "flex size-18 items-center justify-center rounded-full text-counter-title",
-          selected ? "bg-brand text-on-brand" : "bg-accent-soft text-brand",
+          selected ? "bg-brand text-on-brand" : "bg-select text-brand",
         )}
       >
         {initials(user.name)}
@@ -200,7 +200,7 @@ function StaffTile({
   const tileClass = cn(
     "flex h-46 w-50 flex-col items-center justify-center gap-2 rounded-key",
     selected
-      ? "border-3 border-brand bg-accent-soft"
+      ? "border-3 border-brand bg-select"
       : "border border-line bg-surface",
   );
   if (!onClick) return <div className={tileClass}>{content}</div>;
@@ -210,7 +210,7 @@ function StaffTile({
       onClick={onClick}
       className={cn(
         tileClass,
-        "focus-ring cursor-pointer transition-colors duration-100 active:bg-accent-soft",
+        "focus-ring cursor-pointer transition-colors duration-100 active:bg-select",
       )}
     >
       {content}

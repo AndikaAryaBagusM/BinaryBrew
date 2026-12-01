@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,500;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:390px;height:844px;overflow:hidden;background:#F2F5FC;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#13204A}
+.band{position:relative;background:#1B2C6E;color:#fff;padding:20px 20px 26px;overflow:hidden}
+.band::before{content:"";position:absolute;inset:0;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='56' viewBox='0 0 64 56'%3E%3Cg fill='none' stroke='white' stroke-width='2.2'%3E%3Cellipse cx='16' cy='18' rx='7' ry='10'/%3E%3Cellipse cx='46' cy='18' rx='7' ry='10'/%3E%3Cpath d='M27 12h3v6l2 2-2 2v8l-3 2'/%3E%3C/g%3E%3C/svg%3E");background-size:64px 56px}
+.band>*{position:relative}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Roboto Mono",monospace}
+.mark{width:40px;height:40px;border-radius:50%;background:#3563C0;display:grid;place-items:center;font:500 13px "Roboto Mono";letter-spacing:-1px}
+.name{font-weight:300;font-size:20px;letter-spacing:2px}
+.name i{display:block;font-size:12px;letter-spacing:1px;opacity:.85}
+.table{margin-top:18px;font:500 13px "Roboto Mono";opacity:.85}
+h1{font-size:26px;font-weight:700;margin-top:4px}
+.tabs{display:flex;gap:8px;padding:14px 16px;background:#3563C0}
+.tab{padding:9px 14px;border-radius:999px;color:#fff;font-size:14px;font-weight:600;border:1.5px solid rgba(255,255,255,.4)}
+.tab.on{background:#fff;color:#1B2C6E;border-color:#fff}
+.list{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.item{background:#fff;border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;box-shadow:0 1px 0 #DCE3F3}
+.tile{width:52px;height:52px;border-radius:12px;background:#E3EAFA;color:#1B2C6E;display:grid;place-items:center;font:700 20px "Roboto Mono"}
+.info{flex:1}.info b{display:block;font-size:16px}.info small{color:#56628A;font-size:13px}
+.price{font:500 15px "Roboto Mono";color:#1B2C6E;margin-top:4px}
+.add{width:44px;height:44px;border-radius:50%;background:#3563C0;color:#fff;display:grid;place-items:center;font-size:24px}
+.out{opacity:.5}.out .add{background:#C9D2E8}
+.soldout{font:500 11px "Roboto Mono";color:#56628A;border:1px solid #C9D2E8;border-radius:6px;padding:2px 6px;margin-left:6px}
+.bar{position:absolute;left:12px;right:12px;bottom:16px;background:#1B2C6E;color:#fff;border-radius:16px;padding:14px 18px;display:flex;align-items:center;gap:12px}
+.count{width:30px;height:30px;border-radius:50%;background:#E9A23B;color:#1B2C6E;display:grid;place-items:center;font:700 14px "Roboto Mono"}
+.bar span{flex:1;font-weight:600;font-size:16px}.bar em{font:500 16px "Roboto Mono";font-style:normal}
+</style></head><body>
+<header class="band">
+  <div class="brand"><div class="mark">0}0</div><div class="name">binary<i>{brew}</i></div></div>
+  <p class="table">MEJA 03</p>
+  <h1>Mau pesan apa hari ini?</h1>
+</header>
+<nav class="tabs"><span class="tab on">Kopi</span><span class="tab">Non-kopi</span><span class="tab">Makanan</span><span class="tab">Camilan</span></nav>
+<main class="list">
+  <div class="item"><div class="tile">K</div><div class="info"><b>Kopi Susu Gula Aren</b><small>Espresso, susu, gula aren</small><div class="price">Rp 22.000</div></div><div class="add">+</div></div>
+  <div class="item"><div class="tile">A</div><div class="info"><b>Americano</b><small>Espresso dan air panas</small><div class="price">Rp 18.000</div></div><div class="add">+</div></div>
+  <div class="item"><div class="tile">L</div><div class="info"><b>Latte</b><small>Espresso dan susu lembut</small><div class="price">Rp 25.000</div></div><div class="add">+</div></div>
+  <div class="item out"><div class="tile">A</div><div class="info"><b>Affogato <span class="soldout">HABIS</span></b><small>Es krim vanila, espresso</small><div class="price">Rp 28.000</div></div><div class="add">+</div></div>
+</main>
+<div class="bar"><div class="count">1</div><span>Lihat keranjang</span><em>Rp 22.000</em></div>
+</body></html>

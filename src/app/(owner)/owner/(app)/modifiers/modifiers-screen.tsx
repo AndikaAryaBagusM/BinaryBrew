@@ -101,7 +101,7 @@ export function ModifiersScreen({
                   className={cn(
                     "focus-ring flex w-full cursor-pointer flex-col items-start gap-1 rounded-card border bg-surface px-4 py-3 text-left",
                     current
-                      ? "border-2 border-brand bg-accent-soft"
+                      ? "border-2 border-brand bg-select"
                       : "border-line hover:bg-bg",
                   )}
                 >
@@ -364,7 +364,7 @@ function GroupDetail({
                     type="button"
                     aria-label={t("owner.editItem", { name: option.name })}
                     onClick={() => onEditOption(option)}
-                    className="focus-ring flex size-11 cursor-pointer items-center justify-center rounded-card text-ink active:bg-accent-soft"
+                    className="focus-ring flex size-11 cursor-pointer items-center justify-center rounded-card text-ink active:bg-select"
                   >
                     <Pencil aria-hidden="true" size={20} />
                   </button>
