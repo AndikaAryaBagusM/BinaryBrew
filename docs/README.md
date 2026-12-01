@@ -13,6 +13,15 @@ Planning documents for the Binary Brew web app (queue, self-order, POS, recommen
 | 5 | [05-backend-schema.md](05-backend-schema.md) | Full PostgreSQL DDL, invariants, transaction recipes, reference queries |
 | 6 | [06-implementation-plan.md](06-implementation-plan.md) | Phased task list with acceptance criteria, `CLAUDE.md` starter, demo script, cut line, go-live checklist |
 
+## Guides
+
+| Guide | Use it when |
+|---|---|
+| [guides/real-data-setup.txt](guides/real-data-setup.txt) | The owner sends the real menu, recipes, stock and sales history: what to collect, the loading order, checks, and a prompt for Claude Code |
+| [guides/self-hosting-vps.txt](guides/self-hosting-vps.txt) | Putting the app on your own VPS as a password-protected trial server until the Phase 4 payment adapter exists |
+| [guides/demo-on-this-pc.txt](guides/demo-on-this-pc.txt) | Running the 8-minute demo (§6 of the plan) on the development PC with a phone, the Counter, the board and the owner screens |
+| [screenshots/README.md](screenshots/README.md) | Seeing every screen (C-01 to O-16) in the current design without running the app |
+
 ## Conventions used across the documents
 
 - **IDs:** `D1–D23` decisions · `FR-xx-nn` functional requirements · `BR-nn` business rules · `Q1–Q10` open questions · `A1–A13` assumed defaults · `C-/S-/T-/O-nn` screens · `P0-/P1-/P2-/P3-nn` tasks · `TD-nn` technical decisions · `E1–E18` edge cases.
