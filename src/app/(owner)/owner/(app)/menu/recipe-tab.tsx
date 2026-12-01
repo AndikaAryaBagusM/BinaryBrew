@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { Check, Info, Plus, Trash2 } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, Fragment, useState } from "react";
 import { Button } from "@/components/button";
 import { SelectField, TextField } from "@/components/field";
 import { t } from "@/i18n";
@@ -184,16 +184,22 @@ function RecipeEditor({
       <div className="flex flex-wrap gap-3">
         <StatCard
           label={t("owner.sellingPrice")}
-          value={formatRupiah(item.price)}
+          value={<Figures text={formatRupiah(item.price)} />}
         />
         <StatCard
           label={t("owner.hpp")}
-          value={lines.length > 0 ? formatRupiah(hpp) : "—"}
+          value={lines.length > 0 ? <Figures text={formatRupiah(hpp)} /> : "—"}
         />
         <StatCard
           label={t("owner.margin")}
           tone={margin === null ? "default" : margin < 0 ? "danger" : "success"}
-          value={margin === null ? "—" : formatMargin(item.price, hpp)}
+          value={
+            margin === null ? (
+              "—"
+            ) : (
+              <Figures text={formatMargin(item.price, hpp)} />
+            )
+          }
         />
       </div>
 
@@ -385,4 +391,15 @@ function RecipeEditor({
       </Button>
     </div>
   );
+}
+
+// A stat-card value: each figure in mono, the " · " between them in the sans
+// (Design §4.3), so "Rp 11.695 · 53,2%" fits a card on one line.
+function Figures({ text }: { text: string }) {
+  return text.split(" · ").map((part, index) => (
+    <Fragment key={part}>
+      {index > 0 && " · "}
+      <span className="font-mono font-medium">{part}</span>
+    </Fragment>
+  ));
 }

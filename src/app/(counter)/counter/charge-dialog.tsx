@@ -564,9 +564,13 @@ function OwnerPin({
   return (
     <Modal
       title={t("counter.ownerPin")}
-      description={t("counter.ownerPinFor", {
-        amount: formatRupiah(charge.total),
-      })}
+      description={
+        <FigureText
+          id="counter.ownerPinFor"
+          figure="amount"
+          params={{ amount: formatRupiah(charge.total) }}
+        />
+      }
       width="w-120"
       onClose={onBack}
     >
