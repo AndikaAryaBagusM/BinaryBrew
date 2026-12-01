@@ -3,13 +3,13 @@ import { assertSameOrigin, sessionFromRequest } from "@/modules/auth/request";
 import { COUNTER_ROLES, requireRole } from "@/modules/auth/service";
 import { idempotencyKeyFrom } from "@/modules/orders/request";
 import { counterOrderBody } from "@/modules/orders/schemas";
-import { createCounterOrder, listCounterQueue } from "@/modules/orders/service";
+import { createCounterOrder, getCounterQueue } from "@/modules/orders/service";
 
-// The S-02 queue column (Tech §6): paid orders not yet collected, oldest
-// first. Never cached.
+// The S-02 queue column and S-10 (Tech §6): paid orders not yet collected,
+// oldest first, and whether QR self-ordering is on (P3-07). Never cached.
 export const GET = route(async (request) => {
-  const orders = await listCounterQueue(await sessionFromRequest(request));
-  return jsonData({ orders }, { headers: { "Cache-Control": "no-store" } });
+  const queue = await getCounterQueue(await sessionFromRequest(request));
+  return jsonData(queue, { headers: { "Cache-Control": "no-store" } });
 });
 
 // Walk-in order (FR-POS-01, FR-POS-02): 201 for a new order, 200 when a

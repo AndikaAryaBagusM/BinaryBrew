@@ -325,7 +325,7 @@ Clients fall back to polling every 10 seconds if the stream is down.
 | E6 | Price changed between menu load and checkout | Server returns new prices; customer must confirm the new total before the QR is shown. |
 | E7 | Item deactivated or sold out between cart and checkout | Checkout is rejected with the item names; cart is corrected. If one serving is still there but not the quantity asked for, the refusal names the items and the customer lowers the quantity (P2-03). |
 | E8 | Ingredient runs out after QR was shown | Payment is accepted; stock may go negative; owner warning. |
-| E9 | Ordering switched off (`ordering_enabled = false`) | C-01 shows the closed state; counter can still create orders. |
+| E9 | Ordering switched off (`ordering_enabled = false`) | C-01 and C-03 show the closed state (C-08); a checkout already on the cart page is refused with `ORDERING_CLOSED` and the page re-renders as C-08, keeping the cart in the browser for when ordering reopens. The counter can still create orders, and S-02 and S-10 show "Pesanan QR ditutup" within one queue poll (P3-07). |
 | E10 | Barista taps Ready by mistake | Backwards moves are not allowed (BR-01). Staff tells the customer; the cost is small. An undo feature is a possible later improvement. |
 | E11 | Tablet is locked while orders arrive | Lock overlay shows the number of waiting orders and the chime still plays; unlocking needs a PIN. |
 | E12 | Server restarts | SSE clients reconnect and refetch; in-flight webhooks are retried by the gateway; the worker resumes sweeps. |

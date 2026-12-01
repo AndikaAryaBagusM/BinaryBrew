@@ -15,11 +15,13 @@ import type { UserRole } from "@/modules/auth/service";
 import { clearCounterCart } from "../counter-cart";
 import {
   type CounterOrderData,
+  type CounterQueueData,
   muteStore,
   useCounterQueue,
   useNow,
 } from "../use-counter-queue";
 import { lockStore } from "../use-idle-lock";
+import { QrClosedBadge } from "../qr-closed-badge";
 
 // S-10 Kitchen display (P3-06, FR-QF-06; Figma 16:3205, Design §6.2): only
 // the queue, as three columns (Baru, Disiapkan, Siap diambil), oldest first,
@@ -38,7 +40,7 @@ export function KitchenScreen({
   initial,
 }: {
   user: { name: string; role: UserRole };
-  initial: CounterOrderData[];
+  initial: CounterQueueData;
 }) {
   const router = useRouter();
   const muted = useLocalStore(muteStore) === "1";
@@ -50,10 +52,11 @@ export function KitchenScreen({
     router.replace("/counter/login");
   }
 
-  const { orders, fresh, busy, alert, advance } = useCounterQueue({
-    initial,
-    onSignedOut: goToLogin,
-  });
+  const { orders, orderingEnabled, fresh, busy, alert, advance } =
+    useCounterQueue({
+      initial,
+      onSignedOut: goToLogin,
+    });
 
   async function signOut() {
     try {
@@ -80,6 +83,7 @@ export function KitchenScreen({
           })}
         </p>
         <span className="flex-1" />
+        {!orderingEnabled && <QrClosedBadge />}
         {user.role !== "barista" && (
           <Link
             href="/counter"

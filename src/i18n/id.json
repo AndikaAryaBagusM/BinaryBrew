@@ -136,6 +136,7 @@
   "counter.kitchenEmpty": "Tidak ada pesanan.",
   "counter.backToCounter": "Kembali ke kasir",
   "counter.signOut": "Keluar",
+  "counter.qrClosed": "Pesanan QR ditutup",
   "counter.newOrderBadge": "Pesanan baru!",
   "counter.newOrderTitle": "Pesanan baru {number}",
   "counter.newOrderMeta": "{n} item · dibayar {time}",

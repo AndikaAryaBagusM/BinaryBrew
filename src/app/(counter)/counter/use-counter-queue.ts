@@ -25,6 +25,12 @@ export type CounterOrderData = {
   items: { name: string; quantity: number; options: string[] }[];
 };
 
+// The whole response: the queue and the self-ordering switch (P3-07).
+export type CounterQueueData = {
+  orders: CounterOrderData[];
+  orderingEnabled: boolean;
+};
+
 export const QUEUE_KEY = ["counter-queue"];
 const HIGHLIGHT_MS = 5_000;
 const ALERT_MS = 4_000;
@@ -53,11 +59,11 @@ export function useNow(): number | null {
 
 class SignedOut extends Error {}
 
-async function fetchQueue(): Promise<CounterOrderData[]> {
+async function fetchQueue(): Promise<CounterQueueData> {
   const response = await fetch("/api/counter/orders", { cache: "no-store" });
   if (response.status === 401) throw new SignedOut();
   if (!response.ok) throw new Error(`queue: ${response.status}`);
-  return (await response.json()).data.orders;
+  return (await response.json()).data;
 }
 
 export function useCounterQueue({
@@ -65,7 +71,7 @@ export function useCounterQueue({
   onSignedOut,
   onArrived,
 }: {
-  initial: CounterOrderData[];
+  initial: CounterQueueData;
   onSignedOut: () => void;
   // The new orders of one fetch, oldest first (S-02 shows a toast).
   onArrived?: (orders: CounterOrderData[]) => void;
@@ -82,7 +88,7 @@ export function useCounterQueue({
   });
 
   // Orders already on screen; anything else in a fetch is an arrival.
-  const seen = useRef(new Set(initial.map((order) => order.id)));
+  const seen = useRef(new Set(initial.orders.map((order) => order.id)));
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   useEffect(() => {
     const pending = timers.current;
@@ -115,20 +121,20 @@ export function useCounterQueue({
     }
   }
 
-  const { data: orders } = useQuery({
+  const { data } = useQuery({
     queryKey: QUEUE_KEY,
     queryFn: async () => {
-      let orders: CounterOrderData[];
+      let queue: CounterQueueData;
       try {
-        orders = await fetchQueue();
+        queue = await fetchQueue();
       } catch (error) {
         if (error instanceof SignedOut) callbacks.current.onSignedOut();
         throw error;
       }
-      const added = orders.filter((order) => !seen.current.has(order.id));
-      for (const order of orders) seen.current.add(order.id);
+      const added = queue.orders.filter((order) => !seen.current.has(order.id));
+      for (const order of queue.orders) seen.current.add(order.id);
       if (added.length > 0) arrived(added);
-      return orders;
+      return queue;
     },
     initialData: initial,
     refetchInterval: 10_000,
@@ -151,13 +157,21 @@ export function useCounterQueue({
     const step = nextStatus(order.status);
     setBusy((current) => new Set(current).add(order.id));
     await queryClient.cancelQueries({ queryKey: QUEUE_KEY });
-    const previous = queryClient.getQueryData<CounterOrderData[]>(QUEUE_KEY);
-    queryClient.setQueryData<CounterOrderData[]>(QUEUE_KEY, (current = []) =>
-      step.status === "completed"
-        ? current.filter((each) => each.id !== order.id)
-        : current.map((each) =>
-            each.id === order.id ? { ...each, status: step.status } : each,
-          ),
+    const previous = queryClient.getQueryData<CounterQueueData>(QUEUE_KEY);
+    queryClient.setQueryData<CounterQueueData>(
+      QUEUE_KEY,
+      (current) =>
+        current && {
+          ...current,
+          orders:
+            step.status === "completed"
+              ? current.orders.filter((each) => each.id !== order.id)
+              : current.orders.map((each) =>
+                  each.id === order.id
+                    ? { ...each, status: step.status }
+                    : each,
+                ),
+        },
     );
     try {
       const response = await fetch(`/api/counter/orders/${order.id}/status`, {
@@ -187,5 +201,12 @@ export function useCounterQueue({
     }
   }
 
-  return { orders, fresh, busy, alert, advance };
+  return {
+    orders: data.orders,
+    orderingEnabled: data.orderingEnabled,
+    fresh,
+    busy,
+    alert,
+    advance,
+  };
 }

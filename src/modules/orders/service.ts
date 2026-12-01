@@ -910,6 +910,20 @@ export async function listCounterQueue(
   }));
 }
 
+// GET /api/counter/orders (P3-07): the queue and whether QR self-ordering
+// is on, so S-02 and S-10 can tell staff why no QR orders arrive (E9).
+export type CounterQueue = {
+  orders: CounterOrder[];
+  orderingEnabled: boolean;
+};
+export async function getCounterQueue(
+  actor: SessionUser | null,
+): Promise<CounterQueue> {
+  const orders = await listCounterQueue(actor);
+  const { ordering_enabled } = await getSettings(["ordering_enabled"]);
+  return { orders, orderingEnabled: ordering_enabled };
+}
+
 const NEXT_STATUS: Partial<Record<OrderStatus, CounterStatus>> = {
   paid: "preparing",
   preparing: "ready",
