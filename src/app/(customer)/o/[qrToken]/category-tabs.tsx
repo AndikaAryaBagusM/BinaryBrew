@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 
 // Sticky, horizontally scrolling category tabs (Design §5). Plain anchor
 // links, so they work before hydration; the selected tab follows the
-// section in view and gets the accent underline.
+// section in view and gets the blue underline.
 export function CategoryTabs({
   categories,
 }: {
@@ -55,7 +55,7 @@ export function CategoryTabs({
             className={cn(
               "focus-ring flex min-h-11 shrink-0 items-center border-b-[3px] px-3 text-label whitespace-nowrap",
               id === active
-                ? "border-accent text-ink"
+                ? "border-brand text-ink"
                 : "border-transparent text-ink-muted",
             )}
           >

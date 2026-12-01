@@ -191,6 +191,18 @@ The test for P1-15 asserts that each planted rule appears with confidence within
 
 **Phase 3 exit:** the owner can run a full week of operations (orders, restocks, count, voids, reports) without opening the database console.
 
+## 9a. Redesign — Indigo Batik Cap (≈ 5–7 days)
+
+The owner asked for a redesign around the shop's real logo (DQ1). The visual world was chosen on 2026-12-01 ("Indigo Batik Cap", Design §4); the code and Design §4 replace the Figma file as the design source. Every task keeps behaviour, routes and copy unchanged, keeps the accessibility checks green (axe, 360 px at 200 % text, keyboard, tone of address) and ends with the Impeccable detector and finish review; screenshots go in each PR. One PR per task.
+
+| ID | Task | Refs | Size | Depends | Done when |
+|---|---|---|---|---|---|
+| R-01 | **Design system and logo:** colour tokens, the bundled logo monospace, the `motif` utility, browser surfaces (selection, caret, scrollbars, focus ring), the logo as SVG (`BrandMark`, `BrandBadge`, `BrandWordmark`, favicon), the token showcase | Design §4 | M | P3-08 | Owner approved the logo; every token pair in Design §4.2 meets AA; `verify` and the e2e suite pass |
+| R-02 | **Customer C-01 to C-08** in the new world, including the shop header on C-08; `DESIGN.md` written from the build | Design §6.1, §7 | L | R-01 | Matches the chosen C-01 sketch; finish review passed |
+| R-03 | **Counter S-01 to S-10** at tablet density | Design §6.2, §7 | L | R-02 | Finish review passed; 56 px targets kept |
+| R-04 | **Queue board T-01** | Design §6.3 | S | R-02 | Numbers readable at 5 m; ready in the signal colour |
+| R-05 | **Owner O-01 to O-16** | Design §6.4, §7 | L | R-02 | Finish review passed |
+
 ## 10. Cut line
 
 If time runs short, cut in this order (last item first):
@@ -239,3 +251,4 @@ Keep this table up to date at the end of each session.
 | 1 | 17 / 17 | P1-01 ✔ P1-02 ✔ P1-03 ✔ P1-04 ✔ P1-05 ✔ P1-06 ✔ P1-07 ✔ P1-08 ✔ P1-09 ✔ P1-10 ✔ P1-11 ✔ P1-12 ✔ P1-13 ✔ P1-14 ✔ P1-15 ✔ P1-16 ✔ P1-17 ✔ |
 | 2 | 8 / 8 | P2-01 ✔ P2-02 ✔ P2-03 ✔ P2-04 ✔ P2-05 ✔ P2-06 ✔ P2-07 ✔ P2-08 ✔ |
 | 3 | 8 / 8 | P3-01 ✔, P3-02 ✔, P3-03 ✔, P3-04 ✔, P3-05 ✔, P3-06 ✔, P3-07 ✔, P3-08 ✔ |
+| R | 1 / 5 | R-01 ✔ |

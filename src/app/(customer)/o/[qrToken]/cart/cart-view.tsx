@@ -102,7 +102,7 @@ export function CartView({
   if (entries.length === 0) {
     return (
       <main className="mx-auto flex w-full max-w-120 flex-1 flex-col items-center justify-center gap-4 px-4 py-12 text-center">
-        <div className="flex size-16 items-center justify-center rounded-full bg-accent-soft text-price">
+        <div className="flex size-16 items-center justify-center rounded-full bg-select text-price">
           <ShoppingBag aria-hidden="true" size={32} />
         </div>
         <h1 className="text-h1 text-ink">{t("cart.empty")}</h1>

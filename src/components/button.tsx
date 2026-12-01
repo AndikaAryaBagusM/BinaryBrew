@@ -22,7 +22,7 @@ const variantClass: Record<ButtonVariant, string> = {
     "border-[1.5px] border-border-strong bg-surface text-brand active:bg-surface-sunken data-pressed:bg-surface-sunken",
   destructive:
     "bg-danger text-on-brand active:bg-danger-pressed data-pressed:bg-danger-pressed",
-  ghost: "text-brand active:bg-accent-soft data-pressed:bg-accent-soft",
+  ghost: "text-brand active:bg-select data-pressed:bg-select",
 };
 
 // Customer 48 px, Counter 60 px (Design §5).

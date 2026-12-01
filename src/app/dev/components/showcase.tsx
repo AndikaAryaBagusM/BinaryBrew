@@ -4,6 +4,7 @@
 // are English. Everything a customer or staff member would read comes from
 // i18n so the components are shown with real copy.
 import { useState, type ReactNode } from "react";
+import { BrandWordmark } from "@/components/brand-wordmark";
 import { Button, type ButtonVariant } from "@/components/button";
 import { PinPad } from "@/components/pin-pad";
 import { Sheet } from "@/components/sheet";
@@ -22,9 +23,10 @@ const swatches = [
   ["brand", "bg-brand"],
   ["brand-pressed", "bg-brand-pressed"],
   ["brand-dark", "bg-brand-dark"],
-  ["accent", "bg-accent"],
-  ["accent-soft", "bg-accent-soft"],
-  ["caramel", "bg-caramel"],
+  ["on-brand-muted", "bg-on-brand-muted"],
+  ["select", "bg-select"],
+  ["signal", "bg-signal"],
+  ["signal-soft", "bg-signal-soft"],
   ["price", "bg-price"],
   ["danger", "bg-danger"],
   ["danger-pressed", "bg-danger-pressed"],
@@ -43,6 +45,7 @@ const swatches = [
 const typeScale = [
   ["display", "text-display tabular-nums", "#014"],
   ["display-m", "text-display-m tabular-nums", "#014"],
+  ["mono (numbers)", "font-mono text-h1 font-medium", formatRupiah(22000)],
   ["h1", "text-h1", t("reco.title")],
   ["h2", "text-h2", t("cart.title")],
   ["body", "text-body", t("pay.instruction")],
@@ -164,10 +167,21 @@ export function Showcase() {
       <header className="flex flex-col gap-1">
         <h1 className="text-h1">Binary Brew components</h1>
         <p className="text-body text-ink-muted">
-          Developer gallery (P0-05). Tokens from docs/04 §4 and Figma
-          z0JS6kZeYkF6h1aB6BUDnT. Not available in production builds.
+          Developer gallery (P0-05). Tokens from docs/04 §4 (Indigo Batik Cap,
+          R-01). Not available in production builds.
         </p>
       </header>
+
+      <Section title="Logo and motif">
+        <div className="flex flex-wrap items-center gap-6">
+          <BrandWordmark />
+          <BrandWordmark size="l" />
+          <div className="motif flex min-w-0 flex-1 items-center gap-6 rounded-card bg-brand-dark p-6 text-on-brand">
+            <BrandWordmark size="l" theme="dark" />
+            <span className="font-mono text-display-m">#014</span>
+          </div>
+        </div>
+      </Section>
 
       <Section title="Colour tokens">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">

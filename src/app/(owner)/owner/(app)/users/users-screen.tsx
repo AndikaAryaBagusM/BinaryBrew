@@ -568,7 +568,7 @@ function AddUserDialog({
               className={cn(
                 "flex h-12 cursor-pointer items-center gap-2.5 rounded-control border px-3.5 text-body has-focus-visible:outline-3 has-focus-visible:outline-brand",
                 role === value
-                  ? "border-brand bg-accent-soft font-semibold text-brand"
+                  ? "border-brand bg-select font-semibold text-brand"
                   : "border-border-strong text-ink",
               )}
             >

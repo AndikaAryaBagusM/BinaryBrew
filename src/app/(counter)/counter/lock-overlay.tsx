@@ -62,7 +62,7 @@ export function LockOverlay({
         tabIndex={-1}
         className="flex w-140 max-w-full flex-col items-center gap-4 rounded-[24px] bg-surface p-7 shadow-dialog outline-none"
       >
-        <span className="flex size-14 items-center justify-center rounded-full bg-accent-soft">
+        <span className="flex size-14 items-center justify-center rounded-full bg-select">
           <Lock aria-hidden="true" size={28} className="text-ink" />
         </span>
         <h2 id="lock-title" className="text-h1 text-ink">

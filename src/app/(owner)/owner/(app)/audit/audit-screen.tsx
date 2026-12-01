@@ -191,7 +191,7 @@ function AuditRow({
 }) {
   const time = formatTime(new Date(entry.at));
   const detailsId = `audit-${entry.id}`;
-  const rowClass = open ? "bg-accent-soft" : undefined;
+  const rowClass = open ? "bg-select" : undefined;
   return (
     <Fragment>
       <tr className={rowClass}>

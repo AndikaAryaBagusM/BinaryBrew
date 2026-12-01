@@ -199,7 +199,7 @@ export function IngredientsScreen({ initial }: { initial: IngredientsData }) {
                       event.stopPropagation();
                       setPanel({ kind: "ingredient", ingredient });
                     }}
-                    className="focus-ring flex size-11 cursor-pointer items-center justify-center rounded-card text-ink active:bg-accent-soft"
+                    className="focus-ring flex size-11 cursor-pointer items-center justify-center rounded-card text-ink active:bg-select"
                   >
                     <Pencil aria-hidden="true" size={20} />
                   </button>

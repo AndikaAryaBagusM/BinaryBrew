@@ -1,8 +1,10 @@
 import { cn } from "@/lib/cn";
+import { BrandBadge } from "./brand-mark";
 
-// Figma "Brand/Wordmark" (4:19): placeholder until the Binary Brew logo
-// exists (DQ1); the "01" tile is the binary bean mark. The dark theme is for
-// the TV board.
+// The Binary Brew logo lock-up (DQ1, docs/04 §4.1): the round blue badge with
+// the 0}0 mark, then "binary" in light monospace over "{brew}" in italic, as
+// in the owner's logo. "light" sits on white or off-white grounds; "dark" on
+// indigo fields and the TV board. The visible text is the accessible name.
 export function BrandWordmark({
   size = "s",
   theme = "light",
@@ -11,29 +13,31 @@ export function BrandWordmark({
   theme?: "light" | "dark";
 }) {
   const large = size === "l";
-  const dark = theme === "dark";
   return (
     <div className={cn("flex items-center", large ? "gap-3" : "gap-2.5")}>
-      <span
-        aria-hidden="true"
-        className={cn(
-          "flex items-center justify-center font-mono font-medium",
-          dark ? "bg-accent text-brand-dark" : "bg-brand text-accent",
-          large
-            ? "size-10 rounded-[10px] text-[17px]"
-            : "size-7.5 rounded-control text-caption",
-        )}
-      >
-        01
-      </span>
+      <BrandBadge className={large ? "size-12" : "size-9"} />
       <span
         className={cn(
-          "font-bold",
-          dark ? "text-board-text" : "text-brand",
-          large ? "text-h1" : "text-h2",
+          "flex flex-col font-mono leading-none",
+          theme === "dark" ? "text-on-brand" : "text-brand-dark",
         )}
       >
-        Binary Brew
+        <span
+          className={cn(
+            "font-light tracking-[0.14em]",
+            large ? "text-[1.375rem]" : "text-[1.0625rem]",
+          )}
+        >
+          binary
+        </span>
+        <span
+          className={cn(
+            "mt-0.5 italic",
+            large ? "text-[0.9375rem]" : "text-[0.75rem]",
+          )}
+        >
+          {"{brew}"}
+        </span>
       </span>
     </div>
   );

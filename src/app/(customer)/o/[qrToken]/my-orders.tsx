@@ -39,7 +39,7 @@ export function MyOrders() {
       trigger={
         <button
           type="button"
-          className="focus-ring flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-card px-3 text-label text-brand active:bg-accent-soft"
+          className="focus-ring flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-card px-3 text-label text-brand active:bg-select"
         >
           <ReceiptText aria-hidden="true" size={20} />
           {t("menu.myOrders")}

@@ -298,7 +298,7 @@ function RecipeEditor({
                           current.filter((_, i) => i !== index),
                         );
                       }}
-                      className="focus-ring flex size-10 cursor-pointer items-center justify-center rounded-card text-ink active:bg-accent-soft"
+                      className="focus-ring flex size-10 cursor-pointer items-center justify-center rounded-card text-ink active:bg-select"
                     >
                       <Trash2 aria-hidden="true" size={18} />
                     </button>

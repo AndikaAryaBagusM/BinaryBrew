@@ -64,7 +64,7 @@ export function SuggestionSheet({
             >
               <span
                 aria-hidden="true"
-                className="flex size-14 shrink-0 items-center justify-center rounded-control bg-accent-soft text-h2 text-brand"
+                className="flex size-14 shrink-0 items-center justify-center rounded-control bg-select text-h2 text-brand"
               >
                 {suggestion.name.trim().charAt(0).toUpperCase()}
               </span>

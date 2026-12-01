@@ -6,7 +6,7 @@
 | Date | 2026-10-08 |
 | Related | [01 PRD](01-product-requirements.md) · [03 App Flow](03-app-flow.md) · [02 Tech](02-technical-requirements.md) |
 
-This brief is for building the Figma Hi-Fi prototype and for implementing the UI. Screen IDs match the [App Flow](03-app-flow.md). UI language is **Indonesian** (D20); this document is in English, and the Indonesian copy is listed in §9.
+This brief is for implementing the UI (it was first written for the Figma Hi-Fi prototype; since the redesign, §4 and the code are the design source). Screen IDs match the [App Flow](03-app-flow.md). UI language is **Indonesian** (D20); this document is in English, and the Indonesian copy is listed in §9.
 
 > **About the earlier concept mockup.** The interactive mockup produced earlier in the project predates several decisions: it shows a cash payment option (removed, D11), has no order-number-only rule (D19), uses secondary text and price colours that fail contrast (see §4.2), and treats POS and kitchen as separate screens (combined into one Counter screen, D21). Redraw from this brief rather than copying it.
 
@@ -73,9 +73,16 @@ This brief is for building the Figma Hi-Fi prototype and for implementing the UI
 
 ## 4. Visual language
 
+The visual language is **Indigo Batik Cap** (redesign R-01, chosen 2026-12-01; the direction contract is in `.impeccable/surfaces/`). The logo's white line mark is printed like a batik cap stamp on deep blue fields: indigo and the logo's blue own whole regions (headers, rails, bars, the order-number field), content sits on a cool off-white ground in white cards, and numbers are set in the logo's monospace. The code (`src/app/globals.css`, the shared components) and this section are the design source; the Figma file z0JS6kZeYkF6h1aB6BUDnT shows the earlier coffee-brown design and is kept for reference only.
+
 ### 4.1 Brand
 
-The brand is changing to **Binary Brew** in Oct/Nov 2026 (Q9). Until a logo and palette exist, use the placeholder wordmark "Binary Brew" in the primary type and the palette below. All brand values are tokens, so the rebrand is a token change.
+The logo (DQ1) is the owner's round badge: a logo-blue circle with the white "0}0" mark (two zeros joined by a curly brace that drops below the baseline), "binary" in light monospace and "{brew}" in italic monospace. It was redrawn as SVG and approved by the owner on 2026-12-01.
+
+- `BrandMark` (`src/components/brand-mark.tsx`): the 0}0 mark as line art in `currentColor`; `BrandBadge`: the mark in white on a `brand` circle.
+- `BrandWordmark`: the badge, then "binary" over "{brew}" in `font-mono`. Theme `light` on white or `bg` (text `brand-dark`), `dark` on indigo fields and the board (text `on-brand`). The visible text is its accessible name.
+- Favicon and app icon: `src/app/icon.svg`, the badge alone.
+- Clear space around the badge is at least a quarter of its diameter; never recolour the badge, stretch it or put it on `signal`.
 
 ### 4.2 Colour tokens
 
@@ -83,37 +90,36 @@ Contrast ratios were calculated against WCAG 2.1 (AA needs 4.5:1 for normal text
 
 | Token | Hex | Use | Pair and ratio |
 |---|---|---|---|
-| `bg` | `#F7F1E8` | Page background (cream) | — |
-| `surface` | `#FFFFFF` | Cards, sheets | — |
-| `ink` | `#3B2A20` | Primary text | on `bg` 12.2:1, on `surface` 13.7:1 |
-| `ink-muted` | `#6B5646` | Secondary text | on `bg` 6.1:1, on `surface` 6.9:1 |
-| `brand` | `#5B3A29` | Primary buttons, headings | white on `brand` 10.1:1 |
-| `accent` | `#E8B75E` | Highlights, selected state backgrounds | `ink` on `accent` 7.4:1 |
-| `caramel` | `#C98A3E` | Decorative shapes, icons, progress; **never body text** | `ink` on `caramel` 4.7:1; caramel text on white is only 2.9:1 (fails) |
-| `price` | `#8A5A1F` | Prices | on `surface` 5.9:1, on `bg` 5.3:1 |
-| `line` | `#E7DCC9` | Borders, dividers | — |
-| `danger` | `#B3382C` | Errors, destructive | text on white 6.0:1; white on `danger` 6.0:1 |
-| `success` | `#2F6B3E` | Success buttons | white on `success` 6.4:1 |
-| `info` | `#2D6AA8` | Neutral information | text on `surface` 5.6:1, on `bg` 5.0:1; white on `info` 5.6:1 |
+| `bg` | `#F2F5FC` | Page background (cool off-white) | — |
+| `surface` | `#FFFFFF` | Cards, sheets, dialogs | — |
+| `surface-sunken` | `#E6ECF8` | Wells, pressed secondary button, completed chip | `ink` 13.3:1, `ink-muted` 5.7:1 |
+| `ink` | `#13204A` | Primary text | on `bg` 14.4:1, on `surface` 15.8:1 |
+| `ink-muted` | `#4E5A7E` | Secondary text | on `bg` 6.2:1, on `surface` 6.8:1 |
+| `line` | `#D5DDEE` | Dividers; never the only edge of a control | — |
+| `border-strong` | `#6F7B9E` | Input and secondary-button borders, empty PIN dots | UI shape on `surface` 4.2:1, on `bg` 3.9:1 |
+| `brand` | `#3563C0` | The logo's blue: primary buttons, links, rails, focus ring | white on `brand` 5.7:1; `brand` text on `surface` 5.7:1, on `bg` 5.2:1 |
+| `brand-pressed` | `#2B52A3` | Pressed primary button | white 7.4:1 |
+| `brand-dark` | `#1B2C6E` | Indigo fields: headers, cart bar, order-number field | white 12.9:1 |
+| `on-brand` | `#FFFFFF` | Text and icons on `brand`, `brand-dark`, `danger`, `success` | see those rows |
+| `on-brand-muted` | `#DCE4F7` | Secondary text on indigo | on `brand-dark` 10.1:1 (on `brand` only 4.5:1: avoid) |
+| `select` | `#E2EAFB` | Selected and pressed rows, pressed ghost button, letter tiles | `ink` 13.0:1 |
+| `price` | `#24418F` | Prices | on `surface` 9.4:1, on `bg` 8.6:1 |
+| `signal` | `#E9A23B` | **One colour, one meaning:** an order's own moment (the customer's own order and its ready state, a new order on the Counter, ready on the board). A fill, or text on indigo; **never text on white** (2.2:1) | `ink` on `signal` 7.3:1, `brand-dark` on `signal` 5.9:1, `signal` on `brand-dark` 5.9:1 |
+| `signal-soft` | `#FCEFD9` | Background of the ready chip and own-order notes | `on-signal-soft` 6.6:1 |
+| `on-signal-soft` | `#7A4A00` | Text on `signal-soft` | see above |
+| `danger` | `#B3261E` | Errors, destructive | text on white 6.5:1; white on `danger` 6.5:1 |
+| `danger-pressed` | `#8F1E18` | Pressed destructive button | white 8.9:1 |
+| `danger-soft` | `#FBE1DE` | Danger alert background | `danger` 5.3:1 |
+| `success` | `#1E7044` | Success buttons and confirmations | white on `success` 6.1:1, text on white 6.1:1 |
+| `success-soft` | `#DCF1E4` | Success alert background | `success` 5.1:1 |
+| `info` | `#2B52A3` | Neutral information | text on `surface` 7.4:1, on `bg` 6.8:1 |
+| `info-soft` | `#E2EAFB` | Info alert background, "Baru" (paid) chip | `info` 6.1:1 |
 
-Supporting tokens from the Figma file (adopted in P0-05; ratios calculated the same way):
+Amber appears nowhere else: not for category tabs, links, warnings or decoration. Warnings that are not an order's moment use `danger` or `info`.
 
-| Token | Hex | Use | Pair and ratio |
-|---|---|---|---|
-| `surface-sunken` | `#F0E8DC` | Pressed secondary button, wells, completed chip | `ink` 11.2:1, `ink-muted` 5.7:1 |
-| `border-strong` | `#8C7A6B` | Secondary button border, empty PIN dots, input borders | UI shape on `surface` 4.1:1, on `bg` 3.7:1 |
-| `brand-pressed` | `#4A2F21` | Pressed primary button | white 12.2:1 |
-| `brand-dark` | `#3F271B` | Dark wordmark, deep brand surfaces | white 13.8:1 |
-| `on-brand` | `#FFFFFF` | Text and icons on `brand`, `danger`, `success` | see those rows |
-| `accent-soft` | `#FBF1DC` | Pressed ghost button, pressed PIN key, selected rows | `ink` 12.2:1 |
-| `danger-pressed` | `#962E24` | Pressed destructive button | white 7.7:1 |
-| `danger-soft` | `#F6DEDA` | Danger alert background | `danger` 4.7:1 |
-| `success-soft` | `#DCEEDD` | Success alert background | `success` 5.3:1 |
-| `info-soft` | `#DCE8F5` | Info alert background, "Baru" (paid) chip | `info` 4.5:1 |
+Status chips (background / text): **Waiting** `surface-sunken` / `ink` (13.3:1) · **Paid ("Baru")** `info-soft` / `info` (6.1:1) · **Preparing** `#E2EAFB` / `#2B52A3` (6.1:1) · **Ready** `signal-soft` / `on-signal-soft` (6.6:1) · **Completed** `surface-sunken` / `ink-muted` (5.7:1) · **Expired** `#ECEEF3` / `#4B5160` (6.8:1) · **Voided** `#FBE1DE` / `#9B2A21` (6.2:1). Never rely on colour alone: every chip has a text label and an icon.
 
-Status chips (background / text): **Waiting** `#FBEBC9` / `#7A5200` (5.9:1) · **Paid ("Baru")** `info-soft` / `info` (4.5:1) · **Preparing** `#FDEBD8` / `#8F4A1C` (5.7:1) · **Ready** `#DCEEDD` / `#24562F` (7.1:1) · **Completed** `surface-sunken` / `ink-muted` (5.7:1) · **Expired** `#ECE6DD` / `#5C4B3D` (6.7:1) · **Voided** `#F6DEDA` / `#8E2A20` (6.6:1). Never rely on colour alone: every chip has a text label and an icon.
-
-Queue board (dark theme): background `#1E1510`; text `#F7F1E8` (16.0:1); Preparing numbers `#E8B75E` (9.7:1); Ready numbers `#7FD18B` (9.7:1); secondary text `#A8937E` (6.1:1). Tiles: Preparing `#2A1F18` (text 14.3:1, numbers 8.7:1, secondary text 5.5:1), Ready `#1F3324` (numbers 7.3:1).
+Queue board (fixed indigo theme): background `#0E1940`; text `#FFFFFF` (17.1:1); Preparing numbers `#9DBBFF` (8.9:1); Ready numbers and the ready frame `#F2B24C`, the board's signal (9.1:1); secondary text `#A8B5DB` (8.4:1). Tiles: Preparing `#1B2C6E` (text 12.9:1, numbers 6.7:1, secondary text 6.3:1), Ready `#2A2F5E` (numbers 6.8:1).
 
 Dark mode for customer and owner screens is optional (Phase 3); the Counter and the board each have a single fixed theme.
 
@@ -121,37 +127,42 @@ Dark mode for customer and owner screens is optional (Phase 3); the Counter and 
 
 | Role | Font | Notes |
 |---|---|---|
-| UI and body | System UI stack (`-apple-system`, `Segoe UI`, `Roboto`, `Noto Sans`) | No web-font download: faster and works without internet on the LAN |
-| Numbers | Same, with `font-variant-numeric: tabular-nums` | Prices and queue numbers align |
+| UI and body | System UI stack (`-apple-system`, `Segoe UI`, `Roboto`, `Noto Sans`) | Nothing to download; fast on the LAN |
+| Numbers, prices, table and order numbers, the logo | Roboto Mono (`font-mono`), variable 300–700, upright and italic, Latin subset | The logo's lettering. Bundled in `src/app/fonts` and served by the app through `next/font/local`, so it works without internet. `font-mono` always sets `tabular-nums`. Monospace is for numbers and data only, never as decoration |
 
 | Style | Size / weight | Where |
 |---|---|---|
-| Display | 56–96 px / 800 | Order number on C-06, S-04 |
+| Display | 56–96 px / 800 (700 in mono) | Order number on C-06, S-04 |
 | Board number | Ready 150 px, Preparing 112 px / 800 (at 1920 px wide; scales with the screen) | T-01 |
 | H1 | 24 px / 700 | Screen titles |
 | H2 | 18 px / 700 | Section titles |
 | Body | 16 px / 400 | Default (never below 16 px on customer inputs, to prevent iOS zoom) |
 | Caption | 13 px / 400 | Metadata, never for critical information |
 | Counter body | 18 px / 500 | Tablet text |
-| Display M | 40 px / 800 | Secondary large numbers (Figma) |
+| Display M | 40 px / 800 | Secondary large numbers |
 | Amount | 40 px / 800 (token `text-amount`); at large text sizes it grows only until the digits would overflow a 360 px phone (P3-08) | C-05 amount |
 | Button label | 16 px / 600; Counter 18 px / 600 | Button text |
 | Counter title | 22 px / 700 | Counter section titles, menu tiles |
 | Counter number | 32 px / 800 | Queue numbers on order cards, PIN keys |
 | Owner body | 14 px / 400 | Owner tables (laptop); customer screens stay at 16 px |
 
-Figma uses Roboto as a stand-in for the system stack; code uses the system stack.
+The surface tasks R-02 to R-05 move the number styles to `font-mono`.
 
 ### 4.4 Shape, spacing, depth
 
 - 4 px spacing grid (4, 8, 12, 16, 24, 32, 48).
-- Radii: 8 (inputs), 12 (cards, buttons), 16 (PIN keys, large tiles), 20 (sheets), 999 (pills, chips).
+- Radii: 8 (inputs), 12 (cards, buttons), 16 (PIN keys, large tiles), 20 (sheets), 999 (pills, chips, the logo badge).
 - One elevation for cards (subtle), one for sheets, one for dialogs; no heavy shadows. Card `0 1px 2px` + `0 2px 8px` at 6 % `ink`; sheet `0 -4px 24px` at 14 % `ink`; dialog `0 12px 32px` at 18 % + `0 2px 6px` at 8 % `ink`.
 - Icons: Lucide (outline, 2 px stroke), 24 px default; never icon-only buttons without a label on the Counter.
+- Browser surfaces carry the palette: text selection is `brand` with white text, the caret is `brand`, scrollbars use `border-strong`. The focus ring (`focus-ring`) is 3 px `brand` outside a 2 px white band, so it reads on white and on indigo.
 
 ### 4.5 Imagery
 
-Menu photos optional per item. When missing, show a coloured tile with the first letter (token `accent`). Photos are WebP, 4:3, ≤ 100 KB, with `alt` text equal to the item name.
+Menu photos optional per item. When missing, show a `select` tile with the first letter in `price`. Photos are WebP, 4:3, ≤ 100 KB, with `alt` text equal to the item name.
+
+### 4.6 The motif
+
+The `motif` utility prints the 0}0 mark as a faint half-drop repeat (96 × 80 px tile, 10 % of the field's text colour) behind an element's content, like a batik cap stamp on cloth. Use it only on `brand-dark` or `brand` fields (headers, the cart bar, the order-number field, the board), never behind cards, body text or inputs, and at most once per screen region. It is decoration: it never carries meaning and assistive technology ignores it.
 
 ## 5. Components
 
@@ -159,7 +170,7 @@ Menu photos optional per item. When missing, show a coloured tile with the first
 |---|---|
 | Button | Primary, secondary, destructive, ghost; default, pressed, disabled, loading. Sizes: customer 48 px high, Counter 56–64 px |
 | Menu card | With photo, without photo, sold out (greyed, label "Habis"), promoted (small "Rekomendasi" tag) |
-| Category tabs | Sticky, horizontal scroll, selected state with `accent` underline |
+| Category tabs | Sticky, horizontal scroll, selected state with a `brand` underline |
 | Quantity stepper | − / count / +; minimum 44 px targets |
 | Modifier group | Radio list (max 1) or checkbox list (max > 1); shows "Wajib pilih" when min ≥ 1; price delta on the right |
 | Bottom sheet | Drag handle, title, content, sticky action bar |
@@ -262,7 +273,7 @@ Left navigation, starting with RINGKASAN › Dasbor (on phones, a bottom tab bar
 
 **S-09 Quick restock.** "Restock" in the Counter header (staff and owner; hidden for baristas) opens a drawer: ingredient picker ("Susu UHT (ml)"), quantity, total price, optional supplier. An info box previews the new weighted-average cost, the previous one and the stock it leaves before saving; after saving, a confirmation shows the stored average and the Counter menu refetches (a restock can end an automatic sold-out).
 
-**S-10 Kitchen display.** Only the queue column of S-02 at larger type, no menu or cart. P3-06 (Figma 16:3205): header with the wordmark, "Dapur", "{name} · {role}", "Kembali ke kasir" (staff and owner only), "Suara aktif" and "Keluar". Three columns, oldest first, each headed with its count: "Baru", "Disiapkan", "Siap diambil" ("Tidak ada pesanan." when empty), with the S-02 order cards (accent border and chime for a new order, "Paling lama", one step button: Mulai, Siap, Diambil). No order detail, menu, cart, Habis or Restock, and no idle lock. A barista always lands here; staff and the owner open it from the S-02 user menu ("Tampilan dapur").
+**S-10 Kitchen display.** Only the queue column of S-02 at larger type, no menu or cart. P3-06 (Figma 16:3205): header with the wordmark, "Dapur", "{name} · {role}", "Kembali ke kasir" (staff and owner only), "Suara aktif" and "Keluar". Three columns, oldest first, each headed with its count: "Baru", "Disiapkan", "Siap diambil" ("Tidak ada pesanan." when empty), with the S-02 order cards (amber signal border and chime for a new order, "Paling lama", one step button: Mulai, Siap, Diambil). No order detail, menu, cart, Habis or Restock, and no idle lock. A barista always lands here; staff and the owner open it from the S-02 user menu ("Tampilan dapur").
 
 ### Queue board
 
@@ -273,7 +284,7 @@ Left navigation, starting with RINGKASAN › Dasbor (on phones, a bottom tab bar
 | ID | Layout highlights |
 |---|---|
 | O-01 | Centred card: email, password, "Masuk". Rate-limit message on repeated failures. |
-| O-02 | Row of 4 stat cards (penjualan hari ini, jumlah pesanan, jam tersibuk, menu terlaris), a sales-by-hour bar chart, a low-stock list, recommendation acceptance card. Charts use the colour tokens and have text alternatives. P2-07 builds the page at `/owner/dashboard` with the "Stok menipis" card only (Figma 18:502): each active ingredient at or below its minimum with "stock · min" ("stock · cek stok fisik" when Minus) and its O-05 chip, Minus first, then Habis, then Menipis; "Semua bahan masih di atas batas minimum." when there are none; "Catat restock" opens O-07. It updates without a reload when a sale makes an ingredient low. P3-03 adds the rest (Figma 18:124; phone 18:502) and makes O-02 the owner's landing page (login and `/owner`). "Periode" select: Hari ini (default), 7 hari terakhir, 30 hari terakhir. A "Data contoh dari seed" tag under the header when the period holds seeded or imported orders. Four stat cards, two by two on a phone: "Penjualan {periode}" (revenue; "n pesanan · rata-rata Rp X"; "Rp 1,85 jt" on a phone), "Pesan sendiri lewat QR" (percent; "a dari n pesanan · target 60%"), "Jam tersibuk" (the busiest 3 consecutive hours, "18.00–21.00"; "n pesanan (x%)") and "Menu terlaris" ("n terjual {periode}"); without orders each shows "—" and "Belum ada pesanan". "Pesanan per jam": `brand` bars 07–22 (wider when orders fall outside), gridlines in `line`, the busy hours in one `accent-soft` band labelled "Jam sibuk" with their values; the numbers are also in a visually hidden table. "Rekomendasi diterima": percent, "a dari n tawaran · +Rp X omzet". An `info-soft` notice "n konfirmasi pembayaran manual {periode}" / "Dicek terhadap mutasi QR kios." when there are any, with "Lihat di Log audit" (O-15 filtered to `payment.manual_confirm`). Numbers refresh every minute and when the tab comes back. |
+| O-02 | Row of 4 stat cards (penjualan hari ini, jumlah pesanan, jam tersibuk, menu terlaris), a sales-by-hour bar chart, a low-stock list, recommendation acceptance card. Charts use the colour tokens and have text alternatives. P2-07 builds the page at `/owner/dashboard` with the "Stok menipis" card only (Figma 18:502): each active ingredient at or below its minimum with "stock · min" ("stock · cek stok fisik" when Minus) and its O-05 chip, Minus first, then Habis, then Menipis; "Semua bahan masih di atas batas minimum." when there are none; "Catat restock" opens O-07. It updates without a reload when a sale makes an ingredient low. P3-03 adds the rest (Figma 18:124; phone 18:502) and makes O-02 the owner's landing page (login and `/owner`). "Periode" select: Hari ini (default), 7 hari terakhir, 30 hari terakhir. A "Data contoh dari seed" tag under the header when the period holds seeded or imported orders. Four stat cards, two by two on a phone: "Penjualan {periode}" (revenue; "n pesanan · rata-rata Rp X"; "Rp 1,85 jt" on a phone), "Pesan sendiri lewat QR" (percent; "a dari n pesanan · target 60%"), "Jam tersibuk" (the busiest 3 consecutive hours, "18.00–21.00"; "n pesanan (x%)") and "Menu terlaris" ("n terjual {periode}"); without orders each shows "—" and "Belum ada pesanan". "Pesanan per jam": `brand` bars 07–22 (wider when orders fall outside), gridlines in `line`, the busy hours in one `select` band labelled "Jam sibuk" with their values; the numbers are also in a visually hidden table. "Rekomendasi diterima": percent, "a dari n tawaran · +Rp X omzet". An `info-soft` notice "n konfirmasi pembayaran manual {periode}" / "Dicek terhadap mutasi QR kios." when there are any, with "Lihat di Log audit" (O-15 filtered to `payment.manual_confirm`). Numbers refresh every minute and when the tab comes back. |
 | O-03 | Table: name, category, price, status, promoted switch, sold-out switch. "Tambah menu" opens a form; edit opens a side panel with the recipe tab (O-06) in Phase 2. Since P2-06 an HPP column sits between price and status: the current HPP (same rounding as O-06), with "belum lengkap" under it while a recipe ingredient has no cost, and "—" without a recipe; since P2-03 the status shows "Stok habis" with the short ingredients when stock cannot cover one serving; items and categories are switched off ("Nonaktif"), never deleted; a "Kategori" panel adds, renames and switches off categories; no item images. |
 | O-04 | `/owner/modifiers` "Pilihan menu" (P2-02): group cards on the left (rule "Wajib · pilih 1" / "Opsional · maks 2", "dipakai di N menu", a "Tidak mengubah stok" tag when no option has deltas); the chosen group on the right with name, "Aktif" switch, "Minimal pilih" / "Maksimal pilih", an options table (Opsi / Tambahan harga / Pengaruh ke stok (per porsi) / Aktif), "Tambah opsi" opening a side panel with ingredient delta rows (minus = uses less), and read-only "Dipakai di menu" chips. Groups and options are switched off, never deleted. |
 | O-05 | Table: ingredient, kind (Bahan baku, Jual jadi), unit, stock, minimum, average cost ("—" when none), one status chip. The chip shows the first that applies: Minus (stock < 0, row tinted `danger-soft`), Habis (= 0), Menipis (≤ minimum), Biaya belum ada (average cost 0), Aman. Summary chips above the table count active ingredients by stock state only (n aman, menipis, habis, minus). "Tambah bahan" opens a side panel that also edits; opening stock (quantity and total price, both or neither) is asked only on create and previews the average cost; the unit locks once the ingredient has stock history or a recipe. Ingredients are switched off (greyed, "Nonaktif"), never deleted. A "Pemasok" panel adds, renames, notes and switches off suppliers (like the O-03 "Kategori" panel). P2-01 hides "Catat restock" until O-07 exists (P2-05). |
@@ -286,7 +297,7 @@ Left navigation, starting with RINGKASAN › Dasbor (on phones, a bottom tab bar
 | O-12 | Searchable order list; detail with receipt; refund requests with "Tandai sudah dikembalikan". P3-01 (Figma 22:1930) at `/owner/orders`, nav OPERASIONAL › Pesanan & refund: "Hari bisnis" (today by default) and "Cari" ("Nomor atau ref transaksi"), tabs "Pesanan n" and "Refund" with a red count of open requests. Pesanan: No., Waktu, Saluran, Total, Status (with the refund state); a row opens the order card (S-06 contents, void details, refunds, "Lihat struk"). Refund: open requests from any day, then the latest processed; a row opens the refund card: Jumlah, Alasan, Dibatalkan oleh ("Dimas · disetujui Bagas (PIN)", or the system for a late payment), Waktu, Ref gateway, Stok, the three steps, "Ref refund gateway (wajib)" and "Tandai sudah dikembalikan", which asks for the owner's PIN. The card sits beside the table from 1280 px, below it on narrower screens. |
 | O-13 | User table (name, role, active); reset PIN; devices list with revoke and "Daftarkan perangkat ini". Phase 1 (P1-13): new users are staff or barista (the one owner comes from the seed); PINs are typed twice; the device list is read-only apart from "Daftarkan perangkat ini". P3-05 (Figma 22:2347): "Nonaktifkan" per staff or barista, asked once more ("{name} tidak bisa masuk lagi…"), and "Aktifkan" for a switched-off one without asking; the owner row has neither. A switched-off user shows "Nonaktif" and no "Reset PIN". "Cabut" per device that is not revoked, asked once more; a revoked one shows "Dicabut". The confirmations use the O-16 dialog (danger-soft warning icon, "Batal" and a destructive button). |
 | O-14 | Grouped form: Toko, Pajak dan biaya, Pembayaran, Pesanan, Rekomendasi. One "Simpan perubahan" saves only what changed. Phase 1 (P1-13): the time zone is fixed and "Terima tunai" is shown off and disabled (D11); the recommendation weights and thresholds are edited on O-11 (P3-04), reached from "Atur bobot dan ambang rekomendasi" under "Batas margin rendah" (P3-05). |
-| O-15 | Filterable table (date, actor, action); expandable metadata. P3-05 (Figma 28:2367): "Tanggal" (a business day, default today, none later), "Pelaku" (Semua pengguna, each user, Sistem) and "Aksi" (Semua aksi, each action code). Columns Waktu, Pelaku ("Dimas · disetujui Bagas" when another person's owner PIN allowed it; "Sistem" without an actor), Perangkat ("—" without one), Aksi (the code, monospace), Objek ("Pesanan #012", a name or label, a setting key, else the entity type), Alasan / catatan. The chevron opens the row (`accent-soft`) with the metadata as indented JSON. "Menampilkan n dari m catatan" and "Muat lagi" (50 more). On a phone the table scrolls sideways inside its card. `/owner/audit?action=…` preselects an action. |
+| O-15 | Filterable table (date, actor, action); expandable metadata. P3-05 (Figma 28:2367): "Tanggal" (a business day, default today, none later), "Pelaku" (Semua pengguna, each user, Sistem) and "Aksi" (Semua aksi, each action code). Columns Waktu, Pelaku ("Dimas · disetujui Bagas" when another person's owner PIN allowed it; "Sistem" without an actor), Perangkat ("—" without one), Aksi (the code, monospace), Objek ("Pesanan #012", a name or label, a setting key, else the entity type), Alasan / catatan. The chevron opens the row (`select`) with the metadata as indented JSON. "Menampilkan n dari m catatan" and "Muat lagi" (50 more). On a phone the table scrolls sideways inside its card. `/owner/audit?action=…` preselects an action. |
 | O-16 | List of QR tokens with label, status, preview and download; rotate requires confirmation. P3-05 (Figma 28:2758, confirm 28:3104): a grid of cards, active first then by label (Meja 2 before Meja 10). Each: the code drawn in `brand` (`ink-muted` when off), label, "Aktif"/"Nonaktif", a pencil button "Ubah" (label and an "Aktif" switch), the URL in monospace, "Dibuat {date}" or "Token diganti {date}", "Unduh PNG" (secondary) and "Ganti token" (ghost). "Ganti token {label}?" explains that printed copies stop working at once. "Tambah kode QR" asks for the label. An `info-soft` note "Cetak minimal 5 × 5 cm" under the grid. |
 
 ## 8. Interaction, motion and sound
@@ -1168,7 +1179,7 @@ Money format: `Rp 22.000`. Time: 24-hour (`18.30`). Dates: `8 Okt 2026`.
 
 - Contrast: all text and UI shapes meet WCAG 2.1 AA using the tokens in §4.2.
 - Touch targets: ≥ 44 × 44 px on customer screens, ≥ 56 px on the Counter; 8 px gaps between targets.
-- Focus: visible 3 px focus ring in `brand` with an `accent` outline on every interactive element; logical tab order.
+- Focus: visible 3 px focus ring in `brand` outside a 2 px white band on every interactive element; logical tab order.
 - Labels: every input has a visible label; icon-only controls have `aria-label`.
 - Live regions: order status changes and errors use `aria-live="polite"`/`"assertive"` appropriately.
 - Not colour alone: status uses text and icons together.
@@ -1189,6 +1200,8 @@ Not automated: touch-target sizes, reduced motion and contrast of non-text shape
 
 ## 11. Figma deliverables and handoff
 
+> Since the redesign (R-01, 2026-12-01) the code and §4 are the design source. The Figma file shows the earlier coffee-brown design; the list below describes how it was built and is kept for reference.
+
 1. **File structure:** pages `Foundations`, `Components`, `Customer`, `Counter`, `Board`, `Owner`, `Prototype flows`.
 2. **Variables:** colour, spacing, radius and type tokens exactly as in §4; light mode only at first.
 3. **Components** with all states in §5 as variants.
@@ -1204,7 +1217,7 @@ Priority order for Figma if time is short: C-01 to C-07 and C-08, S-02, S-04, T-
 
 | # | Question | Default until answered |
 |---|---|---|
-| DQ1 | Binary Brew logo and colours | Placeholder wordmark and the palette above |
+| DQ1 | Binary Brew logo and colours | Answered 2026-12-01: the owner's logo, redrawn as SVG (§4.1), and the Indigo Batik Cap palette (§4.2) |
 | DQ2 | Real menu photos | Letter tiles |
 | DQ3 | Does the shop have a TV or monitor for the board? | Design for it; any browser works |
 | DQ4 | Preferred tablet size | Design at 1280×800, support 1024×768 |

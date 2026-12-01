@@ -27,7 +27,7 @@ export type PinPadProps = {
 };
 
 const keyClass =
-  "focus-ring flex h-18 w-20 cursor-pointer items-center justify-center rounded-key border border-line bg-surface transition-colors duration-100 active:border-brand active:bg-accent-soft active:ring-1 active:ring-brand active:ring-inset disabled:cursor-not-allowed disabled:opacity-40";
+  "focus-ring flex h-18 w-20 cursor-pointer items-center justify-center rounded-key border border-line bg-surface transition-colors duration-100 active:border-brand active:bg-select active:ring-1 active:ring-brand active:ring-inset disabled:cursor-not-allowed disabled:opacity-40";
 
 function isTypingTarget(target: EventTarget | null): boolean {
   return (

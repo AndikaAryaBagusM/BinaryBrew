@@ -6,7 +6,7 @@ import type { PublicMenuItem } from "@/modules/menu/service";
 
 // Menu card (Design §5, C-01): name, short description, price and a "+"
 // button. Sold-out items stay visible, greyed, with "Habis" and a disabled
-// button. Without a photo, an accent tile shows the first letter (§4.5).
+// button. Without a photo, a tinted tile shows the first letter (§4.5).
 // A promoted item shows a small "Rekomendasi" tag next to the price (Figma
 // "Menu card" 5:67), not when it is sold out.
 export type MenuItemCardProps = {
@@ -33,7 +33,7 @@ export function MenuItemCard({ item, onAdd }: MenuItemCardProps) {
         ) : (
           <div
             aria-hidden="true"
-            className="flex h-[66px] w-[88px] items-center justify-center rounded-control bg-accent-soft text-h1 text-price"
+            className="flex h-[66px] w-[88px] items-center justify-center rounded-control bg-select text-h1 text-price"
           >
             {item.name.charAt(0).toUpperCase()}
           </div>
@@ -58,7 +58,7 @@ export function MenuItemCard({ item, onAdd }: MenuItemCardProps) {
               {formatRupiah(item.price)}
             </span>
             {item.isPromoted && !soldOut && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-caption font-medium text-brand">
+              <span className="inline-flex items-center gap-1 rounded-full bg-select px-2 py-0.5 text-caption font-medium text-brand">
                 <Sparkles aria-hidden="true" size={14} />
                 {t("menu.recommended")}
               </span>

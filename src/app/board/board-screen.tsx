@@ -195,7 +195,7 @@ function Tiles({
               ? "text-board-number text-board-ready"
               : "text-board-number-s text-board-preparing",
             glowing.has(number) &&
-              "border-5 border-board-ready shadow-[0_0_16px_rgb(128_209_140/0.45)]",
+              "border-5 border-board-ready shadow-[0_0_16px_color-mix(in_srgb,var(--color-board-ready)_45%,transparent)]",
           )}
         >
           {formatBoardNumber(number)}

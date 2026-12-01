@@ -87,7 +87,7 @@ export function KitchenScreen({
         {user.role !== "barista" && (
           <Link
             href="/counter"
-            className="focus-ring flex h-14 items-center gap-2 rounded-full border border-line bg-surface px-5 text-counter-label text-ink active:bg-accent-soft"
+            className="focus-ring flex h-14 items-center gap-2 rounded-full border border-line bg-surface px-5 text-counter-label text-ink active:bg-select"
           >
             <ArrowLeft aria-hidden="true" size={22} />
             {t("counter.backToCounter")}
