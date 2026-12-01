@@ -133,6 +133,10 @@
   --text-counter-number--line-height: 1.1;
   --text-counter-number--letter-spacing: -0.5px;
   --text-counter-number--font-weight: 800;
+  --text-owner-stat: 1.75rem; /* 28 px, O-02 stat cards on a laptop */
+  --text-owner-stat--line-height: 1.25;
+  --text-owner-stat--letter-spacing: -0.5px;
+  --text-owner-stat--font-weight: 700;
   --text-owner-body: 0.875rem;
   --text-owner-body--line-height: 1.43;
 
@@ -199,12 +203,15 @@
 }
 
 /* Visible focus (docs/04 §10): a 3 px logo-blue ring outside a 2 px white
-   band, so it reads on white cards and on indigo fields alike. */
+   band, so it reads on white cards and on indigo fields alike. An indigo
+   region that holds white controls (the owner sidebar, R-05) sets
+   --focus-color to on-brand and --focus-gap to brand-dark: a white ring
+   with an indigo gap, which still shows around a white pill. */
 @utility focus-ring {
   &:focus-visible {
-    outline: 3px solid var(--color-brand);
+    outline: 3px solid var(--focus-color, var(--color-brand));
     outline-offset: 2px;
-    box-shadow: 0 0 0 2px var(--color-surface);
+    box-shadow: 0 0 0 2px var(--focus-gap, var(--color-surface));
   }
 }
 

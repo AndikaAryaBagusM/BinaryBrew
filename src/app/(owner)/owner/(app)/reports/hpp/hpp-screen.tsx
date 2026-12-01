@@ -4,6 +4,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Download, Info, Percent, TriangleAlert } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { SelectField } from "@/components/field";
+import { FigureText } from "@/components/figure-text";
 import { t } from "@/i18n";
 import { api, type Json } from "@/lib/api-client";
 import { cn } from "@/lib/cn";
@@ -26,7 +27,7 @@ type ItemRow = HppReportData["items"][number];
 
 const REPORT_QUERY = (month: string) => ["owner", "hpp", month] as const;
 
-const numberCell = `${tdClass} text-right whitespace-nowrap tabular-nums`;
+const numberCell = `${tdClass} text-right whitespace-nowrap font-mono font-medium`;
 const numberHead = `${thClass} text-right`;
 
 // O-09 (Figma 20:1649): current HPP and margin per active item, lowest
@@ -86,24 +87,50 @@ export function HppScreen({ initial }: { initial: HppReportData }) {
           icon={<Percent aria-hidden="true" size={18} />}
           label={t("owner.hppAverage")}
           value={
-            summary.averagePermille === null
-              ? "—"
-              : formatPermille(summary.averagePermille)
+            <span className="font-mono font-medium">
+              {summary.averagePermille === null
+                ? "—"
+                : formatPermille(summary.averagePermille)}
+            </span>
           }
-          note={t("owner.hppAverageNote", { n: summary.withRecipe })}
+          note={
+            <FigureText
+              id="owner.hppAverageNote"
+              figure="n"
+              params={{ n: summary.withRecipe }}
+            />
+          }
         />
         <SummaryCard
           icon={<TriangleAlert aria-hidden="true" size={18} />}
           label={t("owner.hppLowCard")}
-          value={t("owner.hppCount", { n: summary.lowMargin })}
-          note={t("owner.hppLowNote", {
-            pct: String(shown.thresholdPct).replace(".", ","),
-          })}
+          value={
+            <FigureText
+              id="owner.hppCount"
+              figure="n"
+              params={{ n: summary.lowMargin }}
+            />
+          }
+          note={
+            <FigureText
+              id="owner.hppLowNote"
+              figure="pct"
+              params={{
+                pct: String(shown.thresholdPct).replace(".", ","),
+              }}
+            />
+          }
         />
         <SummaryCard
           icon={<Info aria-hidden="true" size={18} />}
           label={t("owner.hppIncompleteCard")}
-          value={t("owner.hppCount", { n: summary.incomplete })}
+          value={
+            <FigureText
+              id="owner.hppCount"
+              figure="n"
+              params={{ n: summary.incomplete }}
+            />
+          }
           note={t("owner.hppIncompleteNote")}
         />
       </ul>
@@ -272,8 +299,8 @@ function SummaryCard({
 }: {
   icon: ReactNode;
   label: string;
-  value: string;
-  note: string;
+  value: ReactNode; // mono figures come from the caller (Design §4.3)
+  note: ReactNode;
 }) {
   return (
     <li className="flex flex-col gap-1 rounded-card bg-surface px-5 py-4">
@@ -281,7 +308,7 @@ function SummaryCard({
         {icon}
         {label}
       </p>
-      <p className="text-h1 text-ink tabular-nums">{value}</p>
+      <p className="text-h1 text-ink">{value}</p>
       <p className="text-caption text-ink-muted">{note}</p>
     </li>
   );

@@ -513,7 +513,7 @@ function SectionHead({
   );
 }
 
-const num = "text-right tabular-nums";
+const num = "text-right font-mono font-medium";
 
 // "Aturan teratas": the active rules by confidence, then lift.
 function RulesTable({ data }: { data: RecommendationData }) {

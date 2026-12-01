@@ -264,7 +264,7 @@ function RecipeEditor({
                           );
                         }}
                         className={cn(
-                          "focus-ring h-10 w-18 rounded-control border bg-surface px-2 text-right tabular-nums",
+                          "focus-ring h-10 w-18 rounded-control border bg-surface px-2 text-right font-mono",
                           valid ? "border-line" : "border-2 border-danger",
                         )}
                       />
@@ -273,10 +273,10 @@ function RecipeEditor({
                       </span>
                     </label>
                   </td>
-                  <td className={`${tdClass} text-right tabular-nums`}>
+                  <td className={`${tdClass} text-right font-mono font-medium`}>
                     {zero ? "—" : formatUnitCost(ingredient.avgCost)}
                   </td>
-                  <td className={`${tdClass} text-right tabular-nums`}>
+                  <td className={`${tdClass} text-right font-mono font-medium`}>
                     {zero || !valid
                       ? "—"
                       : formatRupiah(

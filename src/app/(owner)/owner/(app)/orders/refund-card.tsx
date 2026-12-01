@@ -33,7 +33,7 @@ export function RefundTag({ status }: { status: "requested" | "processed" }) {
       className={
         status === "requested"
           ? "inline-flex items-center gap-1 rounded-full bg-status-waiting-bg px-2.5 py-1 text-caption font-medium whitespace-nowrap text-status-waiting-fg"
-          : "inline-flex items-center gap-1 rounded-full bg-status-ready-bg px-2.5 py-1 text-caption font-medium whitespace-nowrap text-status-ready-fg"
+          : "inline-flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-1 text-caption font-medium whitespace-nowrap text-success"
       }
     >
       <Icon aria-hidden="true" size={14} />

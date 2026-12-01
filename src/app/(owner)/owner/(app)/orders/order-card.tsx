@@ -154,7 +154,7 @@ export function OrderCard({
                     </p>
                   )}
                 </div>
-                <p className="text-ink tabular-nums">
+                <p className="text-ink font-mono font-medium">
                   {formatRupiah(item.lineTotal)}
                 </p>
               </li>
@@ -162,7 +162,9 @@ export function OrderCard({
           </ul>
           <div className="flex border-t border-line pt-3 text-owner-body font-semibold text-ink">
             <span className="flex-1">{t("counter.total")}</span>
-            <span className="tabular-nums">{formatRupiah(order.total)}</span>
+            <span className="font-mono font-medium">
+              {formatRupiah(order.total)}
+            </span>
           </div>
 
           {order.paidAt && (

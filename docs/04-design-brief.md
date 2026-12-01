@@ -134,6 +134,7 @@ Dark mode for customer and owner screens is optional (Phase 3); the Counter and 
 |---|---|---|
 | Display | 56–96 px; mono medium (500) on C-06 (the token still defaults to 800 for screens not yet redesigned) | Order number on C-06, S-04 |
 | Board number | Ready 150 px, Preparing 112 px, mono bold 700, no tracking (at 1920 px wide; scales with the screen) | T-01 |
+| Owner stat | 28 px on a laptop (24 px below); mono medium for figures | O-02 stat cards |
 | H1 | 24 px / 700 | Screen titles |
 | H2 | 18 px / 700 | Section titles |
 | Body | 16 px / 400 | Default (never below 16 px on customer inputs, to prevent iOS zoom) |
@@ -154,7 +155,7 @@ Numbers in mono use medium weight (500), never bold, so they read as the logo's 
 - Radii: 8 (inputs), 12 (cards, buttons), 16 (PIN keys, large tiles), 20 (sheets), 999 (pills, chips, the logo badge).
 - One elevation for cards (subtle), one for sheets, one for dialogs; no heavy shadows. Card `0 1px 2px` + `0 2px 8px` at 6 % `ink`; sheet `0 -4px 24px` at 14 % `ink`; dialog `0 12px 32px` at 18 % + `0 2px 6px` at 8 % `ink`.
 - Icons: Lucide (outline, 2 px stroke), 24 px default; never icon-only buttons without a label on the Counter.
-- Browser surfaces carry the palette: text selection is `brand` with white text, the caret is `brand`, scrollbars use `border-strong`. The focus ring (`focus-ring`) is 3 px `brand` outside a 2 px white band, so it reads on white and on indigo.
+- Browser surfaces carry the palette: text selection is `brand` with white text, the caret is `brand`, scrollbars use `border-strong`. The focus ring (`focus-ring`) is 3 px `brand` outside a 2 px white band, so it reads on white and on indigo. Where an indigo region holds white controls (the owner sidebar and phone top bar), it sets `--focus-color` to `on-brand` and `--focus-gap` to `brand-dark`, so the ring stays visible around a white pill.
 
 ### 4.5 Imagery
 
@@ -226,7 +227,7 @@ Two columns: **Sedang disiapkan** (left) and **Siap diambil** (right, larger, br
 
 ### 6.4 Owner
 
-Left navigation, starting with RINGKASAN › Dasbor (on phones, a bottom tab bar with one tab per section, as in Figma 18:502: Dasbor, Menu, Stok, Laporan, Lainnya; a section with several pages opens a list of them). Dasbor carries a red count badge of low ingredients (read as "n bahan menipis"), kept live by the owner stream (P2-07), content area with page title, filters row, then table or cards. Forms use a single column with inline validation.
+Left navigation on the indigo motif field (R-05: white wordmark, Mist links, the current page a white pill with indigo text), starting with RINGKASAN › Dasbor (on phones, a bottom tab bar with one tab per section, as in Figma 18:502: Dasbor, Menu, Stok, Laporan, Lainnya; a section with several pages opens a list of them). Dasbor carries a red count badge of low ingredients (read as "n bahan menipis"), kept live by the owner stream (P2-07), content area with page title, filters row, then table or cards. On phones the top bar is indigo and the bottom tabs white. The content stays on the light ground; numbers in tables and stat cards are mono medium, and positive tags (Tersedia, Aktif, Aman) are green, not amber. Forms use a single column with inline validation.
 
 ## 7. Screen specifications
 
@@ -288,7 +289,7 @@ Left navigation, starting with RINGKASAN › Dasbor (on phones, a bottom tab bar
 
 | ID | Layout highlights |
 |---|---|
-| O-01 | Centred card: email, password, "Masuk". Rate-limit message on repeated failures. |
+| O-01 | Centred white card on the indigo motif field (R-05): email, password, "Masuk". Rate-limit message on repeated failures. |
 | O-02 | Row of 4 stat cards (penjualan hari ini, jumlah pesanan, jam tersibuk, menu terlaris), a sales-by-hour bar chart, a low-stock list, recommendation acceptance card. Charts use the colour tokens and have text alternatives. P2-07 builds the page at `/owner/dashboard` with the "Stok menipis" card only (Figma 18:502): each active ingredient at or below its minimum with "stock · min" ("stock · cek stok fisik" when Minus) and its O-05 chip, Minus first, then Habis, then Menipis; "Semua bahan masih di atas batas minimum." when there are none; "Catat restock" opens O-07. It updates without a reload when a sale makes an ingredient low. P3-03 adds the rest (Figma 18:124; phone 18:502) and makes O-02 the owner's landing page (login and `/owner`). "Periode" select: Hari ini (default), 7 hari terakhir, 30 hari terakhir. A "Data contoh dari seed" tag under the header when the period holds seeded or imported orders. Four stat cards, two by two on a phone: "Penjualan {periode}" (revenue; "n pesanan · rata-rata Rp X"; "Rp 1,85 jt" on a phone), "Pesan sendiri lewat QR" (percent; "a dari n pesanan · target 60%"), "Jam tersibuk" (the busiest 3 consecutive hours, "18.00–21.00"; "n pesanan (x%)") and "Menu terlaris" ("n terjual {periode}"); without orders each shows "—" and "Belum ada pesanan". "Pesanan per jam": `brand` bars 07–22 (wider when orders fall outside), gridlines in `line`, the busy hours in one `select` band labelled "Jam sibuk" with their values; the numbers are also in a visually hidden table. "Rekomendasi diterima": percent, "a dari n tawaran · +Rp X omzet". An `info-soft` notice "n konfirmasi pembayaran manual {periode}" / "Dicek terhadap mutasi QR kios." when there are any, with "Lihat di Log audit" (O-15 filtered to `payment.manual_confirm`). Numbers refresh every minute and when the tab comes back. |
 | O-03 | Table: name, category, price, status, promoted switch, sold-out switch. "Tambah menu" opens a form; edit opens a side panel with the recipe tab (O-06) in Phase 2. Since P2-06 an HPP column sits between price and status: the current HPP (same rounding as O-06), with "belum lengkap" under it while a recipe ingredient has no cost, and "—" without a recipe; since P2-03 the status shows "Stok habis" with the short ingredients when stock cannot cover one serving; items and categories are switched off ("Nonaktif"), never deleted; a "Kategori" panel adds, renames and switches off categories; no item images. |
 | O-04 | `/owner/modifiers` "Pilihan menu" (P2-02): group cards on the left (rule "Wajib · pilih 1" / "Opsional · maks 2", "dipakai di N menu", a "Tidak mengubah stok" tag when no option has deltas); the chosen group on the right with name, "Aktif" switch, "Minimal pilih" / "Maksimal pilih", an options table (Opsi / Tambahan harga / Pengaruh ke stok (per porsi) / Aktif), "Tambah opsi" opening a side panel with ingredient delta rows (minus = uses less), and read-only "Dipakai di menu" chips. Groups and options are switched off, never deleted. |

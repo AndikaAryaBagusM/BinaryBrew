@@ -11,7 +11,7 @@ export const statusChip: Record<
   StockStatus,
   { label: MessageKey; tone: TagTone }
 > = {
-  ok: { label: "owner.stockOk", tone: "ready" },
+  ok: { label: "owner.stockOk", tone: "success" },
   low: { label: "owner.stockLow", tone: "waiting" },
   empty: { label: "owner.stockEmpty", tone: "expired" },
   minus: { label: "owner.stockMinus", tone: "danger" },

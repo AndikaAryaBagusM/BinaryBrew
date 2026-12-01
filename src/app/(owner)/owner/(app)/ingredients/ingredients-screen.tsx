@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Truck } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/button";
+import { FigureText } from "@/components/figure-text";
 import { type MessageKey, t } from "@/i18n";
 import { api, type Json } from "@/lib/api-client";
 import { cn } from "@/lib/cn";
@@ -106,7 +107,14 @@ export function IngredientsScreen({ initial }: { initial: IngredientsData }) {
         {STOCK_STATES.map((state) => (
           <li key={state}>
             <Tag tone={statusChip[state].tone}>
-              {t(summaryLabel[state], { n: counts.get(state) ?? 0 })}
+              {/* Tag is inline-flex: the span keeps the spaces around the figure. */}
+              <span>
+                <FigureText
+                  id={summaryLabel[state]}
+                  figure="n"
+                  params={{ n: counts.get(state) ?? 0 }}
+                />
+              </span>
             </Tag>
           </li>
         ))}
@@ -171,14 +179,14 @@ export function IngredientsScreen({ initial }: { initial: IngredientsData }) {
                 </th>
                 <td className={tdClass}>{t(kindLabel[ingredient.kind])}</td>
                 <td className={tdClass}>{ingredient.unit}</td>
-                <td className={`${tdClass} text-right tabular-nums`}>
+                <td className={`${tdClass} text-right font-mono font-medium`}>
                   {formatQuantity(toMilli(ingredient.stockQty))}
                 </td>
-                <td className={`${tdClass} text-right tabular-nums`}>
+                <td className={`${tdClass} text-right font-mono font-medium`}>
                   {formatQuantity(toMilli(ingredient.minStockQty))}
                 </td>
                 <td
-                  className={`${tdClass} text-right whitespace-nowrap tabular-nums`}
+                  className={`${tdClass} text-right whitespace-nowrap font-mono font-medium`}
                 >
                   {isZeroCost(ingredient.avgCost)
                     ? "—"

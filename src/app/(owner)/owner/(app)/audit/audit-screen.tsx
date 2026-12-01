@@ -195,7 +195,10 @@ function AuditRow({
   return (
     <Fragment>
       <tr className={rowClass}>
-        <td className={tdClass} suppressHydrationWarning>
+        <td
+          className={cn(tdClass, "font-mono font-medium")}
+          suppressHydrationWarning
+        >
           {time}
         </td>
         <th scope="row" className={cn(tdClass, "font-semibold")}>

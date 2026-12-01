@@ -15,6 +15,7 @@ import {
 import Link from "next/link";
 import { type ReactNode, useId, useState } from "react";
 import { SelectField } from "@/components/field";
+import { FigureText } from "@/components/figure-text";
 import { type MessageKey, t } from "@/i18n";
 import { api, type Json } from "@/lib/api-client";
 import { cn } from "@/lib/cn";
@@ -110,12 +111,18 @@ export function DashboardScreen({
           value={formatRupiah(data.sales.revenue)}
           short={formatRupiahShort(data.sales.revenue)}
           line={
-            data.sales.average === null
-              ? none
-              : t("owner.statSalesLine", {
+            data.sales.average === null ? (
+              none
+            ) : (
+              <FigureText
+                id="owner.statSalesLine"
+                figure={["n", "average"]}
+                params={{
                   n: data.sales.orders,
                   average: formatRupiah(data.sales.average),
-                })
+                }}
+              />
+            )
           }
         />
         <Stat
@@ -125,43 +132,63 @@ export function DashboardScreen({
             data.selfOrder.percent === null ? "—" : `${data.selfOrder.percent}%`
           }
           line={
-            data.selfOrder.percent === null
-              ? none
-              : t("owner.statSelfOrderLine", {
+            data.selfOrder.percent === null ? (
+              none
+            ) : (
+              <FigureText
+                id="owner.statSelfOrderLine"
+                figure={["a", "n", "target"]}
+                params={{
                   a: data.selfOrder.orders,
                   n: data.sales.orders,
                   target: data.selfOrder.targetPct,
-                })
+                }}
+              />
+            )
           }
         />
         <Stat
           icon={Clock}
           label={t("owner.statPeak")}
+          long
           value={
             data.peak
               ? `${hourLabel(data.peak.start)}–${hourLabel(data.peak.end)}`
               : "—"
           }
           line={
-            data.peak
-              ? t("owner.statPeakLine", {
+            data.peak ? (
+              <FigureText
+                id="owner.statPeakLine"
+                figure={["n", "percent"]}
+                params={{
                   n: data.peak.orders,
                   percent: data.peak.percent,
-                })
-              : none
+                }}
+              />
+            ) : (
+              none
+            )
           }
         />
         <Stat
           icon={Flame}
           label={t("owner.statBestSeller")}
           value={data.bestSeller?.name ?? "—"}
+          figure={false}
           line={
-            data.bestSeller
-              ? t("owner.statBestSellerLine", {
+            data.bestSeller ? (
+              <FigureText
+                id="owner.statBestSellerLine"
+                figure="n"
+                params={{
                   n: data.bestSeller.quantity,
                   period: within,
-                })
-              : none
+                }}
+              />
+            ) : (
+              none
+            )
           }
         />
       </div>
@@ -206,12 +233,16 @@ function Stat({
   value,
   short,
   line,
+  figure = true,
+  long = false,
 }: {
   icon: LucideIcon;
+  figure?: boolean; // false for a name (Menu terlaris): mono is for numbers
+  long?: boolean; // a figure too wide for a phone card at h1 (the peak range)
   label: string;
   value: string;
   short?: string; // below the sm breakpoint
-  line: string;
+  line: ReactNode;
 }) {
   const id = useId();
   return (
@@ -226,7 +257,13 @@ function Stat({
         <Icon aria-hidden="true" size={18} className="shrink-0" />
         {label}
       </h2>
-      <p className="text-h1 break-words text-ink tabular-nums lg:text-[1.75rem] lg:leading-tight">
+      <p
+        className={cn(
+          "text-h1 break-words text-ink lg:text-owner-stat",
+          figure && "font-mono font-medium",
+          long && "max-sm:text-h2",
+        )}
+      >
         {short && short !== value ? (
           <>
             <span className="sm:hidden">{short}</span>
@@ -313,7 +350,7 @@ function OrdersPerHour({ data }: { data: DashboardData }) {
       ) : (
         <>
           <div aria-hidden="true" className="flex gap-2">
-            <div className="flex h-64 flex-col justify-between pt-11 pb-6 text-right text-caption text-ink-muted tabular-nums">
+            <div className="flex h-64 flex-col justify-between pt-11 pb-6 text-right text-caption text-ink-muted font-mono font-medium">
               {ticks.map((tick) => (
                 <span key={tick} className="-translate-y-1/2 leading-none">
                   {tick}
@@ -349,7 +386,7 @@ function OrdersPerHour({ data }: { data: DashboardData }) {
                       {entry.orders > 0 && (
                         <>
                           {inPeak(entry.hour) && (
-                            <span className="pb-0.5 text-center text-caption font-medium text-ink tabular-nums">
+                            <span className="pb-0.5 text-center text-caption font-medium text-ink font-mono">
                               {entry.orders}
                             </span>
                           )}
@@ -362,7 +399,7 @@ function OrdersPerHour({ data }: { data: DashboardData }) {
                         </>
                       )}
                     </div>
-                    <span className="h-6 pt-1.5 text-caption leading-none text-ink-muted tabular-nums">
+                    <span className="h-6 pt-1.5 text-caption leading-none text-ink-muted font-mono font-medium">
                       {(entry.hour - first) % 3 === 0
                         ? String(entry.hour).padStart(2, "0")
                         : ""}
@@ -406,15 +443,21 @@ function RecommendationCard({ data }: { data: DashboardData }) {
         <p className="text-owner-body text-ink-muted">{t("owner.recoNone")}</p>
       ) : (
         <>
-          <p className="text-display-m text-ink tabular-nums">
+          <p className="text-display-m text-ink font-mono font-medium">
             {reco.percent}%
           </p>
           <p className="text-owner-body text-ink-muted">
-            {t("owner.recoLine", {
-              a: reco.accepted,
-              n: reco.shown,
-              revenue: formatRupiah(reco.revenue),
-            })}
+            {
+              <FigureText
+                id="owner.recoLine"
+                figure={["a", "n", "revenue"]}
+                params={{
+                  a: reco.accepted,
+                  n: reco.shown,
+                  revenue: formatRupiah(reco.revenue),
+                }}
+              />
+            }
           </p>
         </>
       )}
@@ -446,15 +489,25 @@ function LowStockCard({ initial }: { initial: LowStockData }) {
                   <p className="text-owner-body font-semibold text-ink">
                     {item.name}
                   </p>
-                  <p className="text-caption text-ink-muted tabular-nums">
-                    {item.status === "minus"
-                      ? t("owner.lowStockCheck", {
+                  <p className="text-caption text-ink-muted">
+                    {item.status === "minus" ? (
+                      <FigureText
+                        id="owner.lowStockCheck"
+                        figure="stock"
+                        params={{
                           stock: amount(item.stockQty),
-                        })
-                      : t("owner.lowStockLine", {
+                        }}
+                      />
+                    ) : (
+                      <FigureText
+                        id="owner.lowStockLine"
+                        figure={["stock", "min"]}
+                        params={{
                           stock: amount(item.stockQty),
                           min: amount(item.minStockQty),
-                        })}
+                        }}
+                      />
+                    )}
                   </p>
                 </div>
                 <Tag tone={chip.tone}>{t(chip.label)}</Tag>

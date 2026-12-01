@@ -35,6 +35,8 @@ import { LOW_STOCK_QUERY, useLowStock } from "./owner-queries";
 // The Figma nav (O-02 18:125). On a phone the bottom tabs are the sections
 // (Figma 18:502: Dasbor, Menu, Stok, Laporan, Lainnya); a section with one
 // page opens it, one with more lists its pages. Dasbor carries the low-stock count (P2-07), kept live by the owner stream.
+// R-05: the sidebar (and the phone's top bar) is the indigo motif field,
+// like the Counter header; tables and forms stay on the light ground.
 type NavLink = {
   href: string;
   label: MessageKey;
@@ -156,7 +158,7 @@ export function OwnerNav({ name }: { name: string }) {
       title={t("owner.logout")}
       disabled={leaving}
       onClick={() => void logout()}
-      className="focus-ring flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-card text-ink active:bg-select disabled:opacity-40"
+      className="focus-ring flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-card text-on-brand active:bg-brand disabled:opacity-40"
     >
       <LogOut aria-hidden="true" size={20} />
     </button>
@@ -167,60 +169,64 @@ export function OwnerNav({ name }: { name: string }) {
       {/* Laptop: sidebar (Figma 19:305) */}
       <nav
         aria-label={t("owner.navLabel")}
-        className="sticky top-0 hidden h-dvh w-66 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-line bg-surface p-4 lg:flex"
+        className="motif sticky top-0 hidden h-dvh w-66 shrink-0 flex-col bg-brand-dark text-on-brand [--focus-color:var(--color-on-brand)] [--focus-gap:var(--color-brand-dark)] [--motif-opacity:0.05] lg:flex"
       >
-        <div className="px-2 pt-1 pb-3">
-          <BrandWordmark />
-        </div>
-        {sections.map((section) => (
-          <div key={section.label} className="flex flex-col gap-0.5">
-            <p className="px-3 pt-3 pb-1 text-caption font-medium text-ink-muted uppercase">
-              {t(section.label)}
-            </p>
-            {section.links.map(({ href, label, icon: Icon, lowStockBadge }) => (
-              <Link
-                key={href}
-                href={href}
-                aria-current={isActive(href) ? "page" : undefined}
-                className={cn(
-                  "focus-ring flex h-11 items-center gap-3 rounded-[10px] px-3 text-owner-body",
-                  isActive(href)
-                    ? "bg-select font-semibold text-brand"
-                    : "text-ink-muted hover:bg-surface-sunken",
-                )}
-              >
-                <Icon aria-hidden="true" size={20} />
-                {t(label)}
-                {lowStockBadge && (
-                  <CountBadge count={lowCount} className="ml-auto" />
-                )}
-              </Link>
-            ))}
+        {/* The list scrolls inside the motif field, so the print never ends
+            partway down the column. */}
+        <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-4">
+          <div className="px-2 pt-1 pb-3">
+            <BrandWordmark theme="dark" />
           </div>
-        ))}
-        <div className="flex-1" />
-        <div className="flex items-center gap-2.5 rounded-[10px] p-2">
-          <span
-            aria-hidden="true"
-            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-caption font-medium text-on-brand"
-          >
-            {initials(name)}
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-owner-body font-semibold text-ink">
-              {name}
-            </p>
-            <p className="text-caption text-ink-muted">
-              {t("counter.roleOwner")}
-            </p>
+          {sections.map((section) => (
+            <div key={section.label} className="flex flex-col gap-0.5">
+              <p className="px-3 pt-3 pb-1 text-caption font-medium tracking-[0.08em] text-on-brand-muted uppercase">
+                {t(section.label)}
+              </p>
+              {section.links.map(
+                ({ href, label, icon: Icon, lowStockBadge }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    aria-current={isActive(href) ? "page" : undefined}
+                    className={cn(
+                      "focus-ring flex h-11 items-center gap-3 rounded-card px-3 text-owner-body transition-colors duration-100",
+                      isActive(href)
+                        ? "bg-surface font-semibold text-brand-dark"
+                        : "text-on-brand-muted hover:bg-brand hover:text-on-brand",
+                    )}
+                  >
+                    <Icon aria-hidden="true" size={20} />
+                    {t(label)}
+                    {lowStockBadge && (
+                      <CountBadge count={lowCount} className="ml-auto" />
+                    )}
+                  </Link>
+                ),
+              )}
+            </div>
+          ))}
+          <div className="flex-1" />
+          <div className="flex items-center gap-2.5 border-t border-on-brand-muted/25 px-2 pt-4 pb-1">
+            <span
+              aria-hidden="true"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-caption font-medium text-on-brand"
+            >
+              {initials(name)}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-owner-body font-semibold">{name}</p>
+              <p className="text-caption text-on-brand-muted">
+                {t("counter.roleOwner")}
+              </p>
+            </div>
+            {logoutButton}
           </div>
-          {logoutButton}
         </div>
       </nav>
 
       {/* Phone: top bar and bottom tabs */}
-      <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-surface px-4 lg:hidden">
-        <BrandWordmark />
+      <header className="motif fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between bg-brand-dark px-4 text-on-brand [--focus-color:var(--color-on-brand)] [--focus-gap:var(--color-brand-dark)] [--motif-opacity:0.05] lg:hidden">
+        <BrandWordmark theme="dark" />
         {logoutButton}
       </header>
       <nav
@@ -232,7 +238,7 @@ export function OwnerNav({ name }: { name: string }) {
           const Icon = section.icon;
           const tabClass = cn(
             "focus-ring flex h-16 cursor-pointer flex-col items-center justify-center gap-1 px-1 text-center text-caption",
-            active ? "font-semibold text-brand" : "text-ink-muted",
+            active ? "font-semibold text-brand-dark" : "text-ink-muted",
           );
           const badge = section.links.some((link) => link.lowStockBadge);
           const content = (
@@ -291,7 +297,7 @@ export function OwnerNav({ name }: { name: string }) {
                     className={cn(
                       "focus-ring flex h-14 items-center gap-3 rounded-card px-3 text-owner-body",
                       isActive(href)
-                        ? "bg-select font-semibold text-brand"
+                        ? "bg-select font-semibold text-brand-dark"
                         : "text-ink active:bg-surface-sunken",
                     )}
                   >
@@ -319,7 +325,7 @@ function CountBadge({
   return (
     <span
       className={cn(
-        "inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-caption leading-none font-semibold text-on-brand tabular-nums",
+        "inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1.5 font-mono text-caption leading-none font-medium text-on-brand",
         className,
       )}
     >

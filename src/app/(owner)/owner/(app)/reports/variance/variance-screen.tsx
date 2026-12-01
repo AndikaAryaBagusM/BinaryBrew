@@ -141,21 +141,21 @@ export function VarianceScreen({ initial }: { initial: StockVarianceData }) {
                     {row.name}
                   </th>
                   <td
-                    className={`${tdClass} text-right whitespace-nowrap tabular-nums`}
+                    className={`${tdClass} text-right whitespace-nowrap font-mono font-medium`}
                   >
                     {row.latest
                       ? quantityText(row.latest.varianceMilli, row.unit)
                       : "—"}
                   </td>
                   <td
-                    className={`${tdClass} text-right whitespace-nowrap tabular-nums`}
+                    className={`${tdClass} text-right whitespace-nowrap font-mono font-medium`}
                   >
                     {row.latest?.percent != null
                       ? formatVariancePercent(row.latest.percent)
                       : "—"}
                   </td>
                   <td
-                    className={`${tdClass} text-right whitespace-nowrap tabular-nums`}
+                    className={`${tdClass} text-right whitespace-nowrap font-mono font-medium`}
                   >
                     {row.averagePercent !== null
                       ? formatVariancePercent(row.averagePercent)

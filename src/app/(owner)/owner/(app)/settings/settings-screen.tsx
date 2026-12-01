@@ -301,7 +301,7 @@ export function SettingsScreen({
                     : t("owner.qrisGateway")}
                 </p>
               </div>
-              <Tag tone="ready">{t("owner.active")}</Tag>
+              <Tag tone="success">{t("owner.active")}</Tag>
             </div>
             <SelectField
               label={t("owner.paymentExpiry")}
