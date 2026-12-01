@@ -34,7 +34,7 @@ A coffee shop run on its own small, honest software: recommendations come from t
 - Next.js App Router, TypeScript, Tailwind with design tokens in `src/app/globals.css`; all UI text in `src/i18n/id.json` (Indonesian); docs in English.
 - Prices, totals and stock are computed on the server; money is integer rupiah.
 - No customer personal data (D19): order number only.
-- System font stack, no web-font download (works without internet on the LAN), unless a later decision changes it.
+- System font stack for text; the logo's monospace (Roboto Mono) is bundled and served by the app itself, so nothing is downloaded from the internet and it works on the LAN (decided in redesign R-01).
 - Mobile-first customer pages (360 px and up), tablet Counter (touch targets ≥ 56 px), TV board, laptop owner pages.
 - All existing behaviour, copy, routes and tests are product truth; a redesign changes the look, not what the app does.
 

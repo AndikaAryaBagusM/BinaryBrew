@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/button";
+import { LogoBand } from "@/components/logo-band";
 import { QuantityStepper } from "@/components/quantity-stepper";
 import { Sheet } from "@/components/sheet";
 import { t } from "@/i18n";
@@ -101,18 +102,21 @@ export function CartView({
   if (stored === undefined) return <MenuSkeleton />;
   if (entries.length === 0) {
     return (
-      <main className="mx-auto flex w-full max-w-120 flex-1 flex-col items-center justify-center gap-4 px-4 py-12 text-center">
-        <div className="flex size-16 items-center justify-center rounded-full bg-select text-price">
-          <ShoppingBag aria-hidden="true" size={32} />
-        </div>
-        <h1 className="text-h1 text-ink">{t("cart.empty")}</h1>
-        <Link
-          href={menuHref}
-          className="focus-ring inline-flex h-12 items-center rounded-card bg-brand px-5 text-label text-on-brand active:bg-brand-pressed"
-        >
-          {t("cart.backToMenu")}
-        </Link>
-      </main>
+      <div className="flex w-full flex-1 flex-col">
+        <LogoBand />
+        <main className="mx-auto flex w-full max-w-120 flex-1 flex-col items-center justify-center gap-4 px-4 py-12 text-center">
+          <div className="flex size-16 items-center justify-center rounded-full bg-select text-price">
+            <ShoppingBag aria-hidden="true" size={32} />
+          </div>
+          <h1 className="text-h1 text-ink">{t("cart.empty")}</h1>
+          <Link
+            href={menuHref}
+            className="focus-ring inline-flex h-12 items-center rounded-card bg-brand px-5 text-label text-on-brand active:bg-brand-pressed"
+          >
+            {t("cart.backToMenu")}
+          </Link>
+        </main>
+      </div>
     );
   }
 
@@ -279,18 +283,19 @@ export function CartView({
 
   return (
     <div className="mx-auto flex w-full max-w-120 flex-1 flex-col">
-      <header className="sticky top-0 z-10 flex items-center gap-1 bg-bg px-2 py-2">
+      {/* Compact indigo band (Design §6.1), sticky while the lines scroll. */}
+      <header className="motif sticky top-0 z-10 flex items-center gap-1 bg-brand-dark px-2 py-2 text-on-brand">
         <Link
           href={menuHref}
           aria-label={t("menu.title")}
-          className="focus-ring flex size-11 items-center justify-center rounded-full text-ink active:bg-surface-sunken"
+          className="focus-ring flex size-11 items-center justify-center rounded-full active:bg-brand"
         >
           <ArrowLeft aria-hidden="true" size={22} />
         </Link>
-        <h1 className="text-h1 text-ink">{t("cart.title")}</h1>
+        <h1 className="text-h1">{t("cart.title")}</h1>
       </header>
 
-      <main className="flex flex-col gap-4 px-4 pt-2 pb-28">
+      <main className="flex flex-col gap-4 px-4 pt-4 pb-32">
         <ul className="flex flex-col gap-3">
           {entries.map((entry, index) => {
             const line = lines[index]!;
@@ -311,7 +316,7 @@ export function CartView({
                       <p className="text-caption text-ink-muted">{choices}</p>
                     )}
                     {isSoldOut && (
-                      <span className="mt-1 inline-block rounded-full bg-surface-sunken px-2 py-0.5 text-caption font-semibold text-ink-muted">
+                      <span className="mt-1 inline-block rounded-control border border-border-strong px-2 py-0.5 font-mono text-caption font-medium tracking-[0.12em] text-ink-muted uppercase">
                         {t("menu.soldOut")}
                       </span>
                     )}
@@ -339,8 +344,8 @@ export function CartView({
                   <span
                     className={
                       isSoldOut
-                        ? "ml-auto text-label text-ink-muted line-through"
-                        : "ml-auto text-label text-price"
+                        ? "ml-auto font-mono text-label font-medium text-ink-muted line-through"
+                        : "ml-auto font-mono text-label font-medium text-price"
                     }
                   >
                     {formatRupiah(line.lineTotal)}
@@ -356,11 +361,13 @@ export function CartView({
             <>
               <div className="flex justify-between">
                 <dt className="text-ink-muted">{t("cart.subtotal")}</dt>
-                <dd className="text-ink">{formatRupiah(order.subtotal)}</dd>
+                <dd className="font-mono text-ink">
+                  {formatRupiah(order.subtotal)}
+                </dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-ink-muted">{t("cart.serviceCharge")}</dt>
-                <dd className="text-ink">
+                <dd className="font-mono text-ink">
                   {formatRupiah(order.serviceCharge)}
                 </dd>
               </div>
@@ -369,12 +376,17 @@ export function CartView({
           {order && !taxInclusive && order.taxAmount > 0 && (
             <div className="flex justify-between">
               <dt className="text-ink-muted">{t("cart.tax")}</dt>
-              <dd className="text-ink">{formatRupiah(order.taxAmount)}</dd>
+              <dd className="font-mono text-ink">
+                {formatRupiah(order.taxAmount)}
+              </dd>
             </div>
           )}
           <div className="flex justify-between pt-1">
             <dt className="text-label text-ink">{t("cart.total")}</dt>
-            <dd data-testid="cart-total" className="text-label text-ink">
+            <dd
+              data-testid="cart-total"
+              className="font-mono text-label font-medium text-ink"
+            >
               {formatRupiah(order?.total ?? 0)}
             </dd>
           </div>
@@ -394,7 +406,7 @@ export function CartView({
         )}
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 mx-auto w-full max-w-120 border-t border-line bg-bg px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+      <div className="fixed inset-x-0 bottom-0 z-20 mx-auto w-full max-w-120 rounded-t-sheet bg-surface px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-sheet">
         <Button
           className="w-full"
           disabled={!order || soldOut.size > 0}

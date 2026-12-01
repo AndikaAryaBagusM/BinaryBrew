@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { t } from "@/i18n";
 import { cn } from "@/lib/cn";
 
-// Sticky, horizontally scrolling category tabs (Design §5). Plain anchor
-// links, so they work before hydration; the selected tab follows the
-// section in view and gets the blue underline.
+// Sticky, horizontally scrolling category rail (Design §5): pills on a
+// logo-blue band. Plain anchor links, so they work before hydration; the
+// selected pill follows the section in view and lifts to white.
 export function CategoryTabs({
   categories,
 }: {
@@ -22,7 +22,7 @@ export function CategoryTabs({
         if (visible) setActive(visible.target.id.replace("kategori-", ""));
       },
       // A section is current while it crosses the band just under the tabs.
-      { rootMargin: "-120px 0px -70% 0px" },
+      { rootMargin: "-80px 0px -70% 0px" },
     );
     for (const { id } of categories) {
       const section = document.getElementById(`kategori-${id}`);
@@ -40,11 +40,11 @@ export function CategoryTabs({
   return (
     <nav
       aria-label={t("menu.categoriesLabel")}
-      className="border-b border-line"
+      className="sticky top-0 z-10 bg-brand shadow-card"
     >
       <div
         ref={tabs}
-        className="flex gap-1 overflow-x-auto px-2 [scrollbar-width:none]"
+        className="mx-auto flex max-w-120 gap-2 overflow-x-auto px-4 py-2.5 [scrollbar-width:none]"
       >
         {categories.map(({ id, name }) => (
           <a
@@ -53,10 +53,10 @@ export function CategoryTabs({
             aria-current={id === active ? "true" : undefined}
             onClick={() => setActive(id)}
             className={cn(
-              "focus-ring flex min-h-11 shrink-0 items-center border-b-[3px] px-3 text-label whitespace-nowrap",
+              "focus-ring flex min-h-11 shrink-0 items-center rounded-full border-[1.5px] px-4 text-label whitespace-nowrap transition-colors duration-150",
               id === active
-                ? "border-brand text-ink"
-                : "border-transparent text-ink-muted",
+                ? "border-surface bg-surface text-brand-dark"
+                : "border-on-brand-muted/50 text-on-brand active:bg-brand-pressed",
             )}
           >
             {name}

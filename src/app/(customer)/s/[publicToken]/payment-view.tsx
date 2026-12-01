@@ -61,51 +61,68 @@ export function PaymentView({
     setBusy(null);
   }
 
-  return (
-    <main className="mx-auto flex w-full max-w-120 flex-1 flex-col items-center gap-4 px-4 pt-6 pb-8 text-center">
-      <h1 className="text-h1 text-ink">{t("pay.title")}</h1>
-      <div className="flex w-full justify-center rounded-card bg-surface p-3 shadow-card">
-        {qr}
-      </div>
-      <p data-testid="pay-amount" className="text-amount text-ink">
-        {formatRupiah(payment.amount)}
-      </p>
-      <p role="timer" className="text-label text-price">
-        {t("pay.countdown", {
-          time: remainingMs === null ? "--:--" : formatCountdown(remainingMs),
-        })}
-      </p>
-      <p className="text-body text-ink-muted">{t("pay.instruction")}</p>
-      {failed && (
-        <p role="alert" className="text-body font-semibold text-danger">
-          {t("error.generic")}
-        </p>
-      )}
+  // Only the time is in mono; the sentence around it stays in the text face.
+  const time = remainingMs === null ? "--:--" : formatCountdown(remainingMs);
+  const [beforeTime, afterTime] = t("pay.countdown", { time: "\u0000" }).split(
+    "\u0000",
+  );
 
-      <div className="mt-auto flex w-full flex-col gap-3 pt-2">
-        {mockPay && (
-          <div className="flex flex-col gap-2 rounded-card border-2 border-dashed border-border-strong p-3">
-            <Button
-              variant="secondary"
-              loading={busy === "pay"}
-              disabled={busy !== null}
-              onClick={simulatePaid}
-            >
-              {t("pay.mockPay")}
-            </Button>
-            <p className="text-caption text-ink-muted">{t("pay.mockNote")}</p>
-          </div>
-        )}
-        {order.menuPath && (
-          <Button
-            variant="ghost"
-            loading={busy === "back"}
-            disabled={busy !== null}
-            onClick={backToCart}
+  return (
+    // The title, amount and countdown sit on an edge-to-edge indigo band
+    // (Design §6.1); the QR stays on a white card overlapping it, so it scans
+    // reliably. Everything else follows straight after, with no gap.
+    <main className="flex w-full flex-1 flex-col pb-8">
+      <section className="motif bg-brand-dark px-4 pt-4 pb-24 text-on-brand">
+        <div className="mx-auto flex max-w-112 flex-col">
+          <h1 className="text-h1">{t("pay.title")}</h1>
+          <p
+            data-testid="pay-amount"
+            className="mt-4 font-mono text-amount font-medium"
           >
-            {t("pay.backToCart")}
-          </Button>
+            {formatRupiah(payment.amount)}
+          </p>
+          <p role="timer" className="mt-1 text-label text-on-brand-muted">
+            {beforeTime}
+            <span className="font-mono text-on-brand">{time}</span>
+            {afterTime}
+          </p>
+        </div>
+      </section>
+      <div className="mx-auto flex w-full max-w-120 flex-col items-center gap-4 px-4 text-center">
+        <div className="relative z-1 -mt-20 flex w-full justify-center rounded-sheet bg-surface p-4 shadow-dialog">
+          {qr}
+        </div>
+        <p className="text-body text-ink-muted">{t("pay.instruction")}</p>
+        {failed && (
+          <p role="alert" className="text-body font-semibold text-danger">
+            {t("error.generic")}
+          </p>
         )}
+        <div className="flex w-full flex-col gap-3 pt-2">
+          {mockPay && (
+            <div className="flex flex-col gap-2 rounded-card border-2 border-dashed border-border-strong p-3">
+              <Button
+                variant="secondary"
+                loading={busy === "pay"}
+                disabled={busy !== null}
+                onClick={simulatePaid}
+              >
+                {t("pay.mockPay")}
+              </Button>
+              <p className="text-caption text-ink-muted">{t("pay.mockNote")}</p>
+            </div>
+          )}
+          {order.menuPath && (
+            <Button
+              variant="ghost"
+              loading={busy === "back"}
+              disabled={busy !== null}
+              onClick={backToCart}
+            >
+              {t("pay.backToCart")}
+            </Button>
+          )}
+        </div>
       </div>
     </main>
   );

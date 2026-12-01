@@ -50,7 +50,7 @@ export function QuantityStepper({
       <span
         aria-live="polite"
         className={cn(
-          "text-center text-ink tabular-nums",
+          "text-center font-mono font-medium text-ink",
           counter ? "w-12 text-counter-title" : "min-w-7 text-label",
         )}
       >
