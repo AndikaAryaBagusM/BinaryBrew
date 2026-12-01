@@ -13,7 +13,9 @@ export const metadata: Metadata = {
 // fullscreen browser. Numbers only, never personal data (D19).
 export default function BoardPage() {
   return (
-    <Suspense fallback={<div className="h-dvh bg-board-bg" />}>
+    <Suspense
+      fallback={<div className="motif h-dvh bg-board-bg text-board-text" />}
+    >
       <Board />
     </Suspense>
   );

@@ -196,7 +196,7 @@ The logo's white 0}0 line mark is stamped like a batik cap onto deep indigo clot
 
 Density is calm and mobile-first: one 480 px column, 44 px touch targets, one primary action per screen. Colour carries meaning sparingly. Blue says "act here", indigo says "this is the shop" or "this is your number", and amber says "this is your order's moment" and nothing else. On the status screen the order number is the only headline, huge in mono on indigo, and it changes state in place.
 
-The prose spec is `docs/04-design-brief.md` §4 to §8; it holds the full token tables and every contrast ratio. The customer surfaces (C-01 to C-08, redesign R-02) are the first built expression, and the Counter tablet (S-01 to S-10, R-03) the second, at its own density (targets 56 px and up). The queue board (R-04) and the owner pages (R-05) are not redesigned yet; they will inherit this system as written here.
+The prose spec is `docs/04-design-brief.md` §4 to §8; it holds the full token tables and every contrast ratio. The customer surfaces (C-01 to C-08, redesign R-02) are the first built expression, the Counter tablet (S-01 to S-10, R-03) the second, at its own density (targets 56 px and up), and the queue board (T-01, R-04) the third, read from 5 m. The owner pages (R-05) are not redesigned yet; they will inherit this system as written here.
 
 **Key Characteristics:**
 
@@ -266,7 +266,7 @@ A cool indigo-and-blue palette on a blue-white ground, with one warm amber reser
 
 **The Numbers-Only Mono Rule.** Monospace sets numbers and data (prices, totals, counts, table and order numbers, times, the "HABIS" tag) and the logo. Sentences, labels and headings stay in the sans; in a sentence with a number, only the number is mono (the C-05 countdown).
 
-**The Medium Mono Rule.** Mono figures are medium (500), never bold, so they read as the logo's lettering rather than a terminal. The `display` and `amount` tokens default to 800 for sans use; mono numbers must set medium explicitly. The amber cart count is the one bold exception. The wordmark alone uses light (300) and italic.
+**The Medium Mono Rule.** Mono figures are medium (500), never bold, so they read as the logo's lettering rather than a terminal. The `display` and `amount` tokens default to 800 for sans use; mono numbers must set medium explicitly. Two exceptions are bold (700): the amber cart count, and the queue board's numbers (TV only, read from 5 m). The wordmark alone uses light (300) and italic.
 
 **The Tabular Rule.** `font-mono` always sets tabular figures, so totals align and numbers change in place without jitter.
 
@@ -302,7 +302,7 @@ Gently rounded throughout: inputs 8 px, cards and buttons 12 px, PIN keys and la
 
 ### The Motif
 
-The `motif` utility prints the 0}0 mark as a half-drop repeat (96 × 80 px tile) at 8 % of the field's text colour, behind content and ignored by assistive technology.
+The `motif` utility prints the 0}0 mark as a half-drop repeat (96 × 80 px tile) at 8 % of the field's text colour, behind content and ignored by assistive technology. The board sets `--motif-size: 192px 160px` and `--motif-opacity: 0.05`, so the marks read as stamps at 5 m rather than speckle.
 
 **The Indigo Field Rule.** The motif goes only on `brand-dark` or `brand` fields (header bands, the cart bar, the order-number field, the logo band, the board), at most once per region. Never behind cards, body text, inputs or the QR. It never carries meaning.
 
@@ -362,6 +362,10 @@ A floating Batik Indigo bar with the motif and the Sheet shadow: amber count dis
 
 The C-06 headline: a Batik Indigo field with the motif, the order number in mono Display, its label in a fixed-height cell beneath so nothing reflows. The Counter's S-04 success uses the same field: "Pembayaran berhasil" over the new number, amber and stamped once, then the instruction on white below. At Ready the number and the "Pesanan siap diambil!" heading turn amber in place, and the number is stamped once (`stamp`, 400 ms, scale 1.04 to 1 and opacity 0.6 to 1, motion-safe only), with vibration and chime after the first touch.
 
+### Queue Board
+
+T-01 on the TV: the board ground (`board-bg`) with the board-scale motif behind the header and the Preparing numbers only (never behind the footer hint, and off on the empty screen). Numbers are mono bold at 112 px (Preparing, light blue on Board Tiles) and 150 px (Ready, amber in a 20 px panel with an amber edge); tiles have the 16 px key radius. A number entering Ready turns its tile amber with an indigo number for 5 s and is stamped once. The clock is mono medium; "+3 lagi" sets only the count in mono. Empty: the full lock-up at board scale (`BrandWordmark size="xl"`) on the plain ground, then "Belum ada pesanan".
+
 ### Order Tracker
 
 Three steps (Diterima, Disiapkan, Siap diambil): 36 px circles with mono step numbers; done and current steps in Logo Blue, the Ready step in Amber Wash with an Amber Ink border. Row when there is room, stacked at large text.
@@ -384,14 +388,14 @@ Sheets slide in over 200 ms ease-out, fades take 150 ms, the PIN error shakes fo
 - **Do** keep the payment QR `ink` on white with its quiet zone.
 - **Do** pair every status colour with text and an icon.
 - **Do** use only the colour tokens in `src/app/globals.css`, and check new screens at 360 px with 200 % text and with axe.
-- **Do** carry this system to the board and owner surfaces when they are redesigned (R-04, R-05), as the Counter does (R-03).
+- **Do** carry this system to the owner surfaces when they are redesigned (R-05), as the Counter (R-03) and the board (R-04) do.
 - **Do** set only the figure in mono when a number sits inside a sentence ("Bayar • **Rp 39.900**", "Berlaku **10:00**"); `FigureText` does the split.
 
 ### Don't:
 
 - **Don't** use amber for anything but an order's own moment, and never as text on white.
 - **Don't** put the motif behind cards, body text, inputs or the QR, or on any field other than indigo or blue.
-- **Don't** set sentences, labels or headings in monospace, or set mono numbers in bold (the cart count is the one exception).
+- **Don't** set sentences, labels or headings in monospace, or set mono numbers in bold (the cart count and the board numbers are the exceptions).
 - **Don't** drift toward the café default (cream, brown, serif) or the code default (black, green mono).
 - **Don't** add shadow steps or use shadow for emphasis; use an indigo field.
 - **Don't** recolour, stretch or put the logo badge on amber.
