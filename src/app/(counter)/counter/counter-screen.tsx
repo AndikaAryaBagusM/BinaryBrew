@@ -13,7 +13,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { BrandWordmark } from "@/components/brand-wordmark";
 import { Button } from "@/components/button";
 import { OrderCard } from "@/components/order-card";
@@ -469,6 +469,7 @@ function StaffMenu({
   onKitchen: () => void;
 }) {
   const container = useRef<HTMLDivElement>(null);
+  const countdownId = useId();
 
   useEffect(() => {
     if (!open) return;
@@ -496,7 +497,9 @@ function StaffMenu({
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`${t("counter.staffMenu")}: ${name}`}
+        // Named by its content, "Menu staf: {name}" (WCAG 2.5.3 label in
+        // name); the ticking countdown is a description, not the name.
+        aria-describedby={remainingMs !== null ? countdownId : undefined}
         onClick={() => onOpenChange(!open)}
         className="focus-ring flex h-14 cursor-pointer items-center gap-3 rounded-full border border-line bg-surface py-1 pr-4 pl-1"
       >
@@ -507,9 +510,16 @@ function StaffMenu({
           {initials(name)}
         </span>
         <span className="flex flex-col items-start">
-          <span className="text-counter-label text-ink">{name}</span>
+          <span className="text-counter-label text-ink">
+            <span className="sr-only">{`${t("counter.staffMenu")}: `}</span>
+            {name}
+          </span>
           {remainingMs !== null && (
-            <span className="text-caption text-ink-muted tabular-nums">
+            <span
+              id={countdownId}
+              aria-hidden="true"
+              className="text-caption text-ink-muted tabular-nums"
+            >
               {t("counter.lockIn", { time: formatLockCountdown(remainingMs) })}
             </span>
           )}

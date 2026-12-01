@@ -3,10 +3,12 @@ import postgres from "postgres";
 import { formatBoardNumber } from "@/lib/board";
 import { formatQueueNumber } from "@/lib/order-display";
 import { e2eTestDatabaseUrl } from "../integration/databases";
+import { expectNoSeriousIssues } from "./axe";
 
 // P1-12 acceptance (T-01, FR-QF-04, D19): Preparing and Ready numbers appear
 // and move on a second browser window while the Counter moves the order; no
-// personal data on screen.
+// personal data on screen. P3-08 (Design §10): T-01 passes axe, empty and
+// with a number.
 
 const deviceToken = process.env.E2E_DEVICE_TOKEN!;
 const STAFF_PIN = "1470"; // global-setup.ts
@@ -30,6 +32,7 @@ test("numbers appear and move on the board as the Counter moves the order", asyn
     where status in ('paid', 'preparing', 'ready')`;
   await board.goto("/board");
   await expect(board.getByText("Belum ada pesanan")).toBeVisible();
+  await expectNoSeriousIssues(board, "T-01 empty");
 
   // A second window: the Counter takes a walk-in order, paid via mock.
   // (Self-orders are rate limited per IP, and earlier specs use that up.)
@@ -78,6 +81,7 @@ test("numbers appear and move on the board as the Counter moves the order", asyn
   // It glows for 5 s after entering Ready.
   await expect(tile).toHaveClass(/border-board-ready/);
   await expect(tile).not.toHaveClass(/border-board-ready/, { timeout: 8_000 });
+  await expectNoSeriousIssues(board, "T-01 with a ready number");
 
   // No personal data: no items, staff or tokens on the board.
   const text = await board.locator("body").innerText();

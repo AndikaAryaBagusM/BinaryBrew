@@ -22,7 +22,7 @@ export function OrderTracker({ step }: { step: number }) {
           <li
             key={label}
             aria-current={current ? "step" : undefined}
-            className="flex flex-1 flex-col items-center gap-1.5 text-center"
+            className="flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center break-words"
           >
             <span
               className={cn(
