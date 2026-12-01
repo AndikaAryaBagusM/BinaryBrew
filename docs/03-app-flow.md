@@ -130,11 +130,15 @@ flowchart TD
   D --> E{"PIN correct and not locked?"}
   E -- "no" --> F["Show error, count attempt; lock for 5 min after 5"]
   F --> D
-  E -- "yes" --> G["S-02 Counter screen"]
+  E -- "yes" --> R{"Barista?"}
+  R -- "yes" --> K["S-10 Kitchen display (no idle lock; Keluar signs out)"]
+  R -- "no" --> G["S-02 Counter screen"]
   G --> H{"3 minutes idle?"}
   H -- "yes" --> I["Lock overlay: shows waiting-order count; chime keeps playing for new orders"]
   I --> D
 ```
+
+A barista always works on S-10 (P3-06, FR-QF-06): `/counter` sends them to `/counter/kitchen`. Staff and the owner can open S-10 from the S-02 user menu ("Tampilan dapur") and go back with "Kembali ke kasir". The kitchen display does not lock after 3 idle minutes (owner's decision, P3-06): it stays signed in until "Keluar", so status taps there are attributed to whoever signed in on it.
 
 ### 5.2 Handling the queue
 

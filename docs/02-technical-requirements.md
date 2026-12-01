@@ -325,7 +325,7 @@ export interface PaymentProvider {
 - Opaque random 256-bit tokens in `HttpOnly`, `SameSite=Lax` (`Secure` when served over HTTPS) cookies: `bb_session` (12 hours) and `bb_device` (400 days, the browser maximum). Only a keyed hash (HMAC with `TOKEN_HASH_PEPPER`) is stored in `sessions.token_hash` / `devices.token_hash`.
 - **Owner:** email + password (argon2id); rate limit 5 failures per 15 minutes per account and per IP.
 - **Staff / barista:** the counter device must be registered (device cookie matched to `devices`); the user taps their name, enters a 4–6 digit PIN. 5 wrong PINs lock that user for 5 minutes. PIN login is rejected on unregistered browsers.
-- **Auto-lock:** the client locks after 3 idle minutes (PIN again, same session); the server expires sessions after 12 hours or 8 hours of inactivity.
+- **Auto-lock:** the client locks after 3 idle minutes (PIN again, same session); the server expires sessions after 12 hours or 8 hours of inactivity. The S-10 kitchen display (`/counter/kitchen`, P3-06) does not lock: it has only the queue and status moves, and stays signed in until "Keluar". A barista is sent there from `/counter`; the Counter API itself does not yet refuse a barista on POS routes (UI-only restriction, owner's choice in P3-06).
 - **Role checks:** a `requireRole(...)` guard in every staff/owner route handler *and* in every service function that changes data (defence in depth).
 
 ### Elevation (owner PIN for sensitive actions)
