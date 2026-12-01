@@ -244,6 +244,13 @@ export function CartView({
       return;
     }
     const error = body?.error;
+    // Switched off since the page loaded (E9, P3-07): the server render
+    // shows C-08 instead of the cart; the cart stays in the browser.
+    if (error?.code === "ORDERING_CLOSED") {
+      setCheckout({ kind: "idle" });
+      router.refresh();
+      return;
+    }
     if (error?.code === "ITEM_SOLD_OUT") {
       setCheckout({ kind: "soldOut", items: error.details.items });
       return;

@@ -234,7 +234,7 @@ Left navigation, starting with RINGKASAN › Dasbor (on phones, a bottom tab bar
 | Variant | Title | Action |
 |---|---|---|
 | QR invalid or rotated | "Kode QR sudah tidak berlaku" | "Silakan scan kode di kasir" |
-| Ordering off | "Pemesanan sedang ditutup" | Shows opening hours if set |
+| Ordering off | "Pemesanan sedang ditutup" | Door-closed icon (Figma 13:1102) and "Kamu tetap bisa pesan langsung di kasir"; no opening hours (DQ5). Shown on the menu and the cart, and in place of the cart when "Bayar" is refused because ordering was switched off meanwhile (P3-07). Staff see a muted "Pesanan QR ditutup" badge in the S-02 and S-10 header while it is off. |
 | Item sold out at checkout | "Maaf, ada menu yang habis" | Lists items; button "Perbarui keranjang" |
 | Price changed | "Harga diperbarui" | Shows new total; button "Lanjut" |
 | Payment expired | "Waktu pembayaran habis" | "Pesan lagi" |
@@ -444,6 +444,7 @@ Tone: friendly, short, polite but not stiff. Use "kamu" for customers, "Anda" in
 | `counter.kitchenEmpty` | Tidak ada pesanan. |
 | `counter.backToCounter` | Kembali ke kasir |
 | `counter.signOut` | Keluar |
+| `counter.qrClosed` | Pesanan QR ditutup |
 | `counter.newOrderBadge` | Pesanan baru! |
 | `counter.newOrderTitle` | Pesanan baru {number} |
 | `counter.newOrderMeta` | {n} item · dibayar {time} |

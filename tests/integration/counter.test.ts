@@ -380,6 +380,33 @@ describe("GET /api/counter/orders", () => {
     expect(typeof mine.paidAt).toBe("string");
   });
 
+  it("tells whether QR self-ordering is on (P3-07, E9)", async () => {
+    const { token } = await staffLogin();
+    const get = async () =>
+      (
+        await (
+          await counterOrdersGet(
+            request("/api/counter/orders", { method: "GET", session: token }),
+          )
+        ).json()
+      ).data.orderingEnabled;
+    expect(await get()).toBe(true);
+    const ordering = eq(schema.settings.key, "ordering_enabled");
+    try {
+      await getDb()
+        .insert(schema.settings)
+        .values({ key: "ordering_enabled", value: false })
+        .onConflictDoUpdate({
+          target: schema.settings.key,
+          set: { value: false },
+        });
+      expect(await get()).toBe(false);
+    } finally {
+      await getDb().delete(schema.settings).where(ordering);
+    }
+    expect(await get()).toBe(true);
+  });
+
   it("answers 401 without a session", async () => {
     const response = await counterOrdersGet(
       request("/api/counter/orders", { method: "GET" }),

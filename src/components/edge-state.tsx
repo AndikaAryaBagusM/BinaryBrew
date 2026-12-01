@@ -1,8 +1,8 @@
 import {
   CircleAlert,
+  DoorClosed,
   QrCode,
   SearchX,
-  Store,
   Timer,
   type LucideIcon,
 } from "lucide-react";
@@ -23,7 +23,11 @@ const variants: Record<
     title: "edge.qrInvalid.title",
     text: "edge.qrInvalid.text",
   },
-  closed: { icon: Store, title: "edge.closed.title", text: "edge.closed.text" },
+  closed: {
+    icon: DoorClosed,
+    title: "edge.closed.title",
+    text: "edge.closed.text",
+  },
   orderNotFound: {
     icon: SearchX,
     title: "edge.orderNotFound.title",

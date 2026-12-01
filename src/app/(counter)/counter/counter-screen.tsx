@@ -43,12 +43,14 @@ import {
   type CounterOrderData,
   muteStore,
   QUEUE_KEY,
+  type CounterQueueData,
   useCounterQueue,
   useNow,
 } from "./use-counter-queue";
 import { lockStore, useIdleLock } from "./use-idle-lock";
+import { QrClosedBadge } from "./qr-closed-badge";
 
-export type { CounterOrderData } from "./use-counter-queue";
+export type { CounterOrderData, CounterQueueData } from "./use-counter-queue";
 
 // S-02 Counter (Figma 14:4, 14:577; Design §6.2, Flow §5): the POS on the
 // left (with S-03, S-04, S-05, S-07 and the S-08 sold-out panel) and the
@@ -79,7 +81,7 @@ export function CounterScreen({
     canRestock: boolean;
     canVoid: boolean;
   };
-  initial: CounterOrderData[];
+  initial: CounterQueueData;
   initialMenu: CounterMenuData;
   mockPay: boolean;
 }) {
@@ -122,18 +124,20 @@ export function CounterScreen({
     router.replace("/counter/login");
   }
 
-  const { orders, fresh, busy, alert, advance } = useCounterQueue({
-    initial,
-    onSignedOut: goToLogin,
-    onArrived: (added) => {
-      const last = added.at(-1)!;
-      setToast(last);
-      later(
-        () => setToast((current) => (current?.id === last.id ? null : current)),
-        HIGHLIGHT_MS,
-      );
-    },
-  });
+  const { orders, orderingEnabled, fresh, busy, alert, advance } =
+    useCounterQueue({
+      initial,
+      onSignedOut: goToLogin,
+      onArrived: (added) => {
+        const last = added.at(-1)!;
+        setToast(last);
+        later(
+          () =>
+            setToast((current) => (current?.id === last.id ? null : current)),
+          HIGHLIGHT_MS,
+        );
+      },
+    });
   // Prices and availability: the server's on every fetch, never cached
   // across requests; S-08 and a sold-out refusal refetch at once.
   const { data: menu } = useQuery({
@@ -153,8 +157,8 @@ export function CounterScreen({
   // The step button in S-06: the same optimistic move as on the card.
   async function advanceFromDetail(orderId: string) {
     const order = queryClient
-      .getQueryData<CounterOrderData[]>(QUEUE_KEY)
-      ?.find((each) => each.id === orderId);
+      .getQueryData<CounterQueueData>(QUEUE_KEY)
+      ?.orders.find((each) => each.id === orderId);
     if (order) await advance(order);
     await queryClient.invalidateQueries({ queryKey: counterOrderKey(orderId) });
   }
@@ -203,6 +207,7 @@ export function CounterScreen({
             onKitchen={() => router.push("/counter/kitchen")}
           />
           <span className="flex-1" />
+          {!orderingEnabled && <QrClosedBadge />}
           <button
             type="button"
             onClick={() => setAvailabilityOpen(true)}

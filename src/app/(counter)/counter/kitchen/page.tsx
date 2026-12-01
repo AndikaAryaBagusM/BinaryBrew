@@ -3,8 +3,8 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { QueryProvider } from "@/components/query-provider";
 import { sessionFromCookies } from "@/modules/auth/server";
-import { listCounterQueue } from "@/modules/orders/service";
-import type { CounterOrderData } from "../use-counter-queue";
+import { getCounterQueue } from "@/modules/orders/service";
+import type { CounterQueueData } from "../use-counter-queue";
 import { KitchenScreen } from "./kitchen-screen";
 
 export const metadata: Metadata = {
@@ -25,14 +25,14 @@ async function Kitchen() {
   const session = await sessionFromCookies();
   if (!session) redirect("/counter/login");
   // Same JSON shape as GET /api/counter/orders.
-  const orders = JSON.parse(
-    JSON.stringify(await listCounterQueue(session)),
-  ) as CounterOrderData[];
+  const queue = JSON.parse(
+    JSON.stringify(await getCounterQueue(session)),
+  ) as CounterQueueData;
   return (
     <QueryProvider>
       <KitchenScreen
         user={{ name: session.name, role: session.role }}
-        initial={orders}
+        initial={queue}
       />
     </QueryProvider>
   );

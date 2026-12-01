@@ -204,7 +204,7 @@ Auth column: **Public** (no login), **Token** (random link token), **Staff** (an
 
 | Method and path | Auth | Purpose |
 |---|---|---|
-| `GET /api/counter/orders?status=` | Staff | Paid queue (`paid`, `preparing`, `ready`), oldest payment first, never cached. The `status` filter for recent orders is not built yet. |
+| `GET /api/counter/orders?status=` | Staff | Paid queue (`paid`, `preparing`, `ready`), oldest payment first, never cached, as `{orders, orderingEnabled}`: `orderingEnabled` is the `ordering_enabled` setting, so S-02 and S-10 can show that QR ordering is off (P3-07, E9). The `status` filter for recent orders is not built yet. |
 | `GET /api/counter/menu` | Staff | Menu for the POS grid and S-08: categories, items with modifier groups, availability, who marked an item sold out by hand (`soldOut` `{byName, at}`) and the ingredients that cannot cover one serving (`stockShort`, names; P2-03), pricing settings and whether manual confirmation needs the owner PIN. Never cached; ignores `ordering_enabled`. |
 | `POST /api/counter/orders` | Staff | Create a walk-in order (same service as self-order, channel `counter`, `created_by` the staff user) and its QRIS charge. `Idempotency-Key` header; 201 for a new order, 200 for a repeat. No open-order cap (BR-11 is per customer device). Optional `recommendationEventIds[]`, as for self-order. The same `ITEM_SOLD_OUT` and `NOT_ENOUGH_STOCK` refusals. |
 | `POST /api/counter/recommendations` | Staff | S-02 suggestion row: the same body and service as `POST /api/public/recommendations`, top suggestion only. Answers go to `POST /api/public/recommendations/events`. |

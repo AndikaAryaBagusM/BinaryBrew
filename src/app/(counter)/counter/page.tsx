@@ -6,9 +6,9 @@ import { getEnv } from "@/lib/env";
 import { sessionFromCookies } from "@/modules/auth/server";
 import { RESTOCK_ROLES } from "@/modules/inventory/service";
 import { getCounterMenu } from "@/modules/menu/service";
-import { listCounterQueue, VOID_ROLES } from "@/modules/orders/service";
+import { getCounterQueue, VOID_ROLES } from "@/modules/orders/service";
 import type { CounterMenuData } from "./api";
-import { type CounterOrderData, CounterScreen } from "./counter-screen";
+import { type CounterQueueData, CounterScreen } from "./counter-screen";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -29,12 +29,12 @@ async function Counter() {
   if (!session) redirect("/counter/login");
   // A barista sees only the queue (FR-QF-06, PRD §4): S-10.
   if (session.role === "barista") redirect("/counter/kitchen");
-  const [orders, menu] = await Promise.all([
-    listCounterQueue(session),
+  const [queue, menu] = await Promise.all([
+    getCounterQueue(session),
     getCounterMenu(session),
   ]);
   // Same JSON shapes as GET /api/counter/orders and /api/counter/menu.
-  const initial = JSON.parse(JSON.stringify(orders)) as CounterOrderData[];
+  const initial = JSON.parse(JSON.stringify(queue)) as CounterQueueData;
   const initialMenu = JSON.parse(JSON.stringify(menu)) as CounterMenuData;
   return (
     <QueryProvider>
