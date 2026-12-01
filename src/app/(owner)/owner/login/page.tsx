@@ -11,7 +11,9 @@ export const metadata: Metadata = {
 // O-01 (FR-OW-01, Figma 18:3 and 18:45): email and password.
 export default function OwnerLoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-bg" />}>
+    <Suspense
+      fallback={<div className="motif min-h-dvh bg-brand-dark text-on-brand" />}
+    >
       <SignIn />
     </Suspense>
   );

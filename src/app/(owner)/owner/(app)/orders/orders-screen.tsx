@@ -186,7 +186,7 @@ export function OrdersScreen({
           onSelect={() => setTab("orders")}
           label={t("owner.ordersTabOrders")}
           count={
-            <span className="rounded-full bg-surface-sunken px-2 py-0.5 text-caption text-ink-muted tabular-nums">
+            <span className="rounded-full bg-surface-sunken px-2 py-0.5 text-caption text-ink-muted font-mono font-medium">
               {orderRows.length}
             </span>
           }
@@ -198,7 +198,7 @@ export function OrdersScreen({
           label={t("owner.ordersTabRefunds")}
           count={
             openCount > 0 && (
-              <span className="flex size-6 items-center justify-center rounded-full bg-danger text-caption font-semibold text-on-brand tabular-nums">
+              <span className="flex size-6 items-center justify-center rounded-full bg-danger text-caption font-medium text-on-brand font-mono">
                 <span aria-hidden="true">{openCount}</span>
                 <span className="sr-only">
                   {t("owner.refundOpenCount", { n: openCount })}
@@ -338,7 +338,7 @@ function OrdersTable({
                     event.stopPropagation();
                     onSelect(row.id);
                   }}
-                  className="focus-ring cursor-pointer rounded-sm tabular-nums"
+                  className="focus-ring cursor-pointer rounded-sm font-mono font-medium"
                 >
                   {row.queueNumber === null
                     ? "—"
@@ -346,11 +346,11 @@ function OrdersTable({
                   <span className="sr-only"> {t("owner.ordersOpen")}</span>
                 </button>
               </td>
-              <td className={`${tdClass} tabular-nums`}>
+              <td className={`${tdClass} font-mono font-medium`}>
                 {formatTime(new Date(row.createdAt))}
               </td>
               <td className={`${tdClass} truncate`}>{channelText(row)}</td>
-              <td className={`${tdClass} text-right tabular-nums`}>
+              <td className={`${tdClass} text-right font-mono font-medium`}>
                 {formatRupiah(row.total)}
               </td>
               <td className={tdClass}>
@@ -425,7 +425,7 @@ function RefundsTable({
                     event.stopPropagation();
                     onSelect(row.id);
                   }}
-                  className="focus-ring cursor-pointer rounded-sm tabular-nums"
+                  className="focus-ring cursor-pointer rounded-sm font-mono font-medium"
                 >
                   {row.queueNumber === null
                     ? "—"
@@ -433,11 +433,13 @@ function RefundsTable({
                   <span className="sr-only"> {t("owner.refundOpen")}</span>
                 </button>
               </td>
-              <td className={`${tdClass} whitespace-nowrap tabular-nums`}>
+              <td
+                className={`${tdClass} whitespace-nowrap font-mono font-medium`}
+              >
                 {formatDate(at)}, {formatTime(at)}
               </td>
               <td className={`${tdClass} truncate`}>{refundReason(row)}</td>
-              <td className={`${tdClass} text-right tabular-nums`}>
+              <td className={`${tdClass} text-right font-mono font-medium`}>
                 {formatRupiah(row.amount)}
               </td>
               <td className={tdClass}>

@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Button } from "@/components/button";
 import { SelectField, TextField } from "@/components/field";
+import { FigureText } from "@/components/figure-text";
 import { PinPad } from "@/components/pin-pad";
 import { StatusChip, type OrderChipStatus } from "@/components/status-chip";
 import { Switch } from "@/components/switch";
@@ -153,6 +154,35 @@ describe("Field", () => {
     expect(markup).toContain('<label for="expiry"');
     expect(markup).toContain(
       '<option value="10" selected="">10 menit</option>',
+    );
+  });
+});
+
+describe("FigureText", () => {
+  it("sets only the named figures in mono (Design §4.3)", () => {
+    const markup = html(
+      <FigureText
+        id="owner.statSelfOrderLine"
+        figure={["a", "n", "target"]}
+        params={{ a: 3, n: 12, target: 60 }}
+      />,
+    );
+    const mono = '<span class="font-mono font-medium">';
+    expect(markup).toBe(
+      `${mono}3</span> dari ${mono}12</span> pesanan · target ${mono}60</span>%`,
+    );
+  });
+
+  it("keeps a placeholder that is not a figure in the sans", () => {
+    const markup = html(
+      <FigureText
+        id="owner.statBestSellerLine"
+        figure="n"
+        params={{ n: 4, period: "hari ini" }}
+      />,
+    );
+    expect(markup).toBe(
+      '<span class="font-mono font-medium">4</span> terjual hari ini',
     );
   });
 });

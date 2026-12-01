@@ -168,11 +168,13 @@ export function MenuScreen({ initial }: { initial: OwnerMenuData }) {
                   {item.name}
                 </th>
                 <td className={tdClass}>{category?.name}</td>
-                <td className={`${tdClass} text-right whitespace-nowrap`}>
+                <td
+                  className={`${tdClass} text-right font-mono font-medium whitespace-nowrap`}
+                >
                   {formatRupiah(item.price)}
                 </td>
                 <td
-                  className={`${tdClass} text-right whitespace-nowrap tabular-nums`}
+                  className={`${tdClass} text-right whitespace-nowrap font-mono font-medium`}
                 >
                   {item.cost.hpp === null ? (
                     <>
@@ -307,5 +309,5 @@ function ItemStatus({
       </span>
     );
   }
-  return <Tag tone="ready">{t("counter.available")}</Tag>;
+  return <Tag tone="success">{t("counter.available")}</Tag>;
 }

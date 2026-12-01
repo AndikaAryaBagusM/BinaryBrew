@@ -244,13 +244,16 @@ export function StockCountScreen({
                       <td
                         className={cn(
                           cell,
-                          "text-right whitespace-nowrap text-ink-muted tabular-nums",
+                          "text-right whitespace-nowrap text-ink-muted",
                         )}
                       >
                         <span className={phoneLabel}>
                           {t("owner.colSystemStock")}{" "}
                         </span>
-                        {formatQuantity(row.systemMilli)} {ingredient.unit}
+                        <span className="font-mono font-medium">
+                          {formatQuantity(row.systemMilli)}
+                        </span>{" "}
+                        {ingredient.unit}
                       </td>
                       <td className={cn(cell, "py-2 max-md:col-span-2")}>
                         <div className="relative">
@@ -271,7 +274,7 @@ export function StockCountScreen({
                             }
                             className={cn(
                               cellInput,
-                              "pr-12 tabular-nums",
+                              "pr-12 font-mono",
                               border(row.invalid),
                             )}
                           />
@@ -294,7 +297,7 @@ export function StockCountScreen({
                       <td
                         className={cn(
                           cell,
-                          "text-right whitespace-nowrap tabular-nums max-md:col-span-2 max-md:text-left",
+                          "text-right whitespace-nowrap max-md:col-span-2 max-md:text-left",
                           row.differenceMilli === null && "max-md:hidden",
                           row.differenceMilli === null ||
                             row.differenceMilli === 0
@@ -307,11 +310,18 @@ export function StockCountScreen({
                         <span className={phoneLabel}>
                           {t("owner.colDifference")}{" "}
                         </span>
-                        {row.differenceMilli === null
-                          ? "—"
-                          : row.differenceMilli === 0
-                            ? "0"
-                            : `${formatQuantityDelta(row.differenceMilli)} ${ingredient.unit}`}
+                        {row.differenceMilli === null ? (
+                          "—"
+                        ) : row.differenceMilli === 0 ? (
+                          <span className="font-mono font-medium">0</span>
+                        ) : (
+                          <>
+                            <span className="font-mono font-medium">
+                              {formatQuantityDelta(row.differenceMilli)}
+                            </span>{" "}
+                            {ingredient.unit}
+                          </>
+                        )}
                       </td>
                       <td
                         className={cn(

@@ -43,10 +43,10 @@ export function LoginForm() {
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-bg px-4 py-10">
+    <main className="motif flex min-h-dvh items-center justify-center bg-brand-dark px-4 py-10 text-on-brand">
       <form
         onSubmit={(event) => void submit(event)}
-        className="flex w-110 max-w-full flex-col gap-4.5 rounded-sheet bg-surface p-6 shadow-dialog sm:p-9"
+        className="flex w-110 max-w-full flex-col gap-4.5 rounded-sheet bg-surface p-6 text-ink shadow-dialog sm:p-9"
       >
         <BrandWordmark size="l" />
         <h1 className="text-h1 text-ink">{t("owner.loginTitle")}</h1>

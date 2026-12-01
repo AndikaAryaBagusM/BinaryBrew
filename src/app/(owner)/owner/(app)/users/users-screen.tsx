@@ -181,7 +181,7 @@ export function UsersScreen({
               </td>
               <td className={tdClass}>
                 {user.isActive ? (
-                  <Tag tone="ready">{t("owner.active")}</Tag>
+                  <Tag tone="success">{t("owner.active")}</Tag>
                 ) : (
                   <Tag tone="expired">{t("owner.inactive")}</Tag>
                 )}

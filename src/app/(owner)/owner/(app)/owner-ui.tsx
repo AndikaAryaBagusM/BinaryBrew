@@ -72,10 +72,12 @@ export const thClass =
 export const tdClass = "h-14 border-t border-line px-4";
 
 export type TagTone =
-  "ready" | "expired" | "waiting" | "danger" | "alert" | "info";
+  "success" | "expired" | "waiting" | "danger" | "alert" | "info";
 
 const tagTone: Record<TagTone, string> = {
-  ready: "bg-status-ready-bg text-status-ready-fg",
+  // Positive states (Tersedia, Aktif). Not amber: amber is an order's own
+  // moment (Design §4.2).
+  success: "bg-success-soft text-success",
   expired: "bg-status-expired-bg text-status-expired-fg",
   waiting: "bg-status-waiting-bg text-status-waiting-fg",
   danger: "bg-status-voided-bg text-status-voided-fg",

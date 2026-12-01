@@ -336,7 +336,9 @@ function GroupDetail({
                     </span>
                   )}
                 </th>
-                <td className={`${tdClass} text-right whitespace-nowrap`}>
+                <td
+                  className={`${tdClass} text-right font-mono font-medium whitespace-nowrap`}
+                >
                   {formatPriceDelta(option.priceDelta) || "—"}
                 </td>
                 <td className={tdClass}>

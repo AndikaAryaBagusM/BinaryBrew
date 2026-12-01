@@ -3,6 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PackagePlus, Plus, Trash2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
+import { FigureText } from "@/components/figure-text";
 import { Button } from "@/components/button";
 import { type MessageKey, t } from "@/i18n";
 import { api, type Json } from "@/lib/api-client";
@@ -296,7 +297,7 @@ export function RestockScreen({
                           }
                           className={cn(
                             cellInput,
-                            "pr-10 tabular-nums",
+                            "pr-10 font-mono",
                             border(bad.has("quantity")),
                           )}
                         />
@@ -327,7 +328,7 @@ export function RestockScreen({
                           }
                           className={cn(
                             cellInput,
-                            "pl-10 tabular-nums",
+                            "pl-10 font-mono",
                             border(bad.has("total")),
                           )}
                         />
@@ -373,11 +374,15 @@ export function RestockScreen({
                     <td className={`${tdClass} py-2`}>
                       {preview && ingredient ? (
                         <>
-                          <p className="font-semibold whitespace-nowrap tabular-nums">
-                            {t("owner.restockCost", {
-                              cost: formatUnitCost(preview.avgCostAfter),
-                              unit: ingredient.unit,
-                            })}
+                          <p className="whitespace-nowrap">
+                            <FigureText
+                              id="owner.restockCost"
+                              figure="cost"
+                              params={{
+                                cost: formatUnitCost(preview.avgCostAfter),
+                                unit: ingredient.unit,
+                              }}
+                            />
                           </p>
                           <p className="text-caption whitespace-nowrap text-ink-muted">
                             {change(
@@ -431,7 +436,7 @@ export function RestockScreen({
               <p className="text-caption text-ink-muted">
                 {t("owner.restockTotal")}
               </p>
-              <p className="text-h1 text-ink tabular-nums">
+              <p className="text-h1 text-ink font-mono font-medium">
                 {formatRupiah(purchaseTotal)}
               </p>
             </div>

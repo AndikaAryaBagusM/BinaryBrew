@@ -196,7 +196,7 @@ The logo's white 0}0 line mark is stamped like a batik cap onto deep indigo clot
 
 Density is calm and mobile-first: one 480 px column, 44 px touch targets, one primary action per screen. Colour carries meaning sparingly. Blue says "act here", indigo says "this is the shop" or "this is your number", and amber says "this is your order's moment" and nothing else. On the status screen the order number is the only headline, huge in mono on indigo, and it changes state in place.
 
-The prose spec is `docs/04-design-brief.md` §4 to §8; it holds the full token tables and every contrast ratio. The customer surfaces (C-01 to C-08, redesign R-02) are the first built expression, the Counter tablet (S-01 to S-10, R-03) the second, at its own density (targets 56 px and up), and the queue board (T-01, R-04) the third, read from 5 m. The owner pages (R-05) are not redesigned yet; they will inherit this system as written here.
+The prose spec is `docs/04-design-brief.md` §4 to §8; it holds the full token tables and every contrast ratio. The customer surfaces (C-01 to C-08, redesign R-02) are the first built expression, the Counter tablet (S-01 to S-10, R-03) the second, at its own density (targets 56 px and up), the queue board (T-01, R-04) the third, read from 5 m, and the owner pages (O-01 to O-16, R-05) the fourth, at laptop density with long tables.
 
 **Key Characteristics:**
 
@@ -261,6 +261,7 @@ A cool indigo-and-blue palette on a blue-white ground, with one warm amber reser
 - **Label** (600, 16 px, 1.25): buttons, item names, category pills, the cart bar text.
 - **Caption** (400, 13 px, 1.38): metadata only, never critical information.
 - **Figure** (mono 500, 16 px): prices, totals, quantities, times and the table number.
+- **Owner stat** (28 px on a laptop, Headline below it): the O-02 stat-card values, mono medium when they are figures. A figure too wide for a phone card at 24 px (the "Jam tersibuk" range) drops to Title on a phone.
 
 ### Named Rules
 
@@ -322,11 +323,12 @@ Confident and plain: one primary per screen.
 
 ### Focus
 
-A 3 px Logo Blue outline, offset 2 px, with a 2 px white band, so it reads on white cards and indigo fields alike. Every interactive element uses it.
+A 3 px Logo Blue outline, offset 2 px, with a 2 px white band, so it reads on white cards and indigo fields alike. Every interactive element uses it. The owner sidebar and phone top bar hold white controls, including the white current-page pill, so they set `--focus-color` to white and `--focus-gap` to Batik Indigo: a white ring with an indigo gap (13:1 against the indigo).
 
 ### Chips
 
 - **Status chip:** pill, icon plus text always (never colour alone), sizes S (caption) and L (body). Ready is Amber Wash with Amber Ink; other statuses use their own token pairs.
+- **Owner tag:** a caption pill. Positive states (Tersedia, Aktif, stock Aman) use `success-soft` with `success` text, never amber: on the owner pages there is no order moment to mark.
 - **Rekomendasi tag:** Selection Wash pill with a small sparkle icon and blue caption, next to the price; hidden when sold out.
 - **HABIS tag:** mono caption, uppercase, 0.12em tracking, Control Edge border, 8 px radius.
 
@@ -362,6 +364,10 @@ A floating Batik Indigo bar with the motif and the Sheet shadow: amber count dis
 
 The C-06 headline: a Batik Indigo field with the motif, the order number in mono Display, its label in a fixed-height cell beneath so nothing reflows. The Counter's S-04 success uses the same field: "Pembayaran berhasil" over the new number, amber and stamped once, then the instruction on white below. At Ready the number and the "Pesanan siap diambil!" heading turn amber in place, and the number is stamped once (`stamp`, 400 ms, scale 1.04 to 1 and opacity 0.6 to 1, motion-safe only), with vibration and chime after the first touch.
 
+### Owner Sidebar
+
+O-02 to O-16 on a laptop: a 264 px Batik Indigo column with the motif at 5 % opacity, the white wordmark, section labels in caption caps (Mist, 0.08em tracking), links in Mist that turn white on Logo Blue on hover, and the current page as a white 12 px pill with indigo text. The low-stock badge on Dasbor stays `danger` with a mono count. The owner's name and logout sit at the foot above a faint Mist rule. On a phone the sidebar becomes a 56 px indigo top bar (wordmark and logout) and the bottom tab bar stays white with the current tab in indigo. Tables, forms, charts and panels stay on the Blue-White Ground; every number in a table cell, stat card or chart axis is mono medium. O-01 is the white card on the indigo motif field, as S-01 is for the Counter.
+
 ### Queue Board
 
 T-01 on the TV: the board ground (`board-bg`) with the board-scale motif behind the header and the Preparing numbers only (never behind the footer hint, and off on the empty screen). Numbers are mono bold at 112 px (Preparing, light blue on Board Tiles) and 150 px (Ready, amber in a 20 px panel with an amber edge); tiles have the 16 px key radius. A number entering Ready turns its tile amber with an indigo number for 5 s and is stamped once. The clock is mono medium; "+3 lagi" sets only the count in mono. Empty: the full lock-up at board scale (`BrandWordmark size="xl"`) on the plain ground, then "Belum ada pesanan".
@@ -388,7 +394,7 @@ Sheets slide in over 200 ms ease-out, fades take 150 ms, the PIN error shakes fo
 - **Do** keep the payment QR `ink` on white with its quiet zone.
 - **Do** pair every status colour with text and an icon.
 - **Do** use only the colour tokens in `src/app/globals.css`, and check new screens at 360 px with 200 % text and with axe.
-- **Do** carry this system to the owner surfaces when they are redesigned (R-05), as the Counter (R-03) and the board (R-04) do.
+- **Do** give each surface one indigo region and keep its working area light: the customer header band, the Counter header, the board ground, the owner sidebar.
 - **Do** set only the figure in mono when a number sits inside a sentence ("Bayar • **Rp 39.900**", "Berlaku **10:00**"); `FigureText` does the split.
 
 ### Don't:
