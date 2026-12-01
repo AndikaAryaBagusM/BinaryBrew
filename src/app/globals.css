@@ -91,12 +91,12 @@
   /* TV board (Figma 17:2): sized to the screen width, exact at 1920 px */
   --text-board-number: clamp(5rem, 7.8vw, 9.375rem); /* 150 px */
   --text-board-number--line-height: 1;
-  --text-board-number--letter-spacing: -0.02em;
-  --text-board-number--font-weight: 800;
+  --text-board-number--letter-spacing: 0;
+  --text-board-number--font-weight: 700; /* mono bold, TV only (R-04) */
   --text-board-number-s: clamp(3.75rem, 5.83vw, 7rem); /* 112 px */
   --text-board-number-s--line-height: 1;
-  --text-board-number-s--letter-spacing: -0.02em;
-  --text-board-number-s--font-weight: 800;
+  --text-board-number-s--letter-spacing: 0;
+  --text-board-number-s--font-weight: 700;
   --text-board-title: clamp(2.5rem, 3.33vw, 4rem); /* 64 px */
   --text-board-title--line-height: 1.2;
   --text-board-title--font-weight: 700;
@@ -221,9 +221,10 @@
     z-index: -1;
     pointer-events: none;
     background-color: currentColor;
-    opacity: 0.08;
+    opacity: var(--motif-opacity, 0.08);
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='80'%3E%3Cg fill='none' stroke='black' stroke-width='7'%3E%3Cg transform='translate(6 8) scale(.28)'%3E%3Cellipse cx='24.6' cy='34.2' rx='18.1' ry='28.5'/%3E%3Cellipse cx='117.9' cy='34.2' rx='17.3' ry='28.5'/%3E%3Cpath d='M42 33.4L73 24.4V55L79.2 59.6L73 64V90.5L64.5 95'/%3E%3C/g%3E%3Cg transform='translate(54 46) scale(.28)'%3E%3Cellipse cx='24.6' cy='34.2' rx='18.1' ry='28.5'/%3E%3Cellipse cx='117.9' cy='34.2' rx='17.3' ry='28.5'/%3E%3Cpath d='M42 33.4L73 24.4V55L79.2 59.6L73 64V90.5L64.5 95'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-    mask-size: 96px 80px;
+    /* The board sets a larger tile, so the marks read as stamps at 5 m. */
+    mask-size: var(--motif-size, 96px 80px);
   }
 }
 

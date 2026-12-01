@@ -133,7 +133,7 @@ Dark mode for customer and owner screens is optional (Phase 3); the Counter and 
 | Style | Size / weight | Where |
 |---|---|---|
 | Display | 56–96 px; mono medium (500) on C-06 (the token still defaults to 800 for screens not yet redesigned) | Order number on C-06, S-04 |
-| Board number | Ready 150 px, Preparing 112 px / 800 (at 1920 px wide; scales with the screen) | T-01 |
+| Board number | Ready 150 px, Preparing 112 px, mono bold 700, no tracking (at 1920 px wide; scales with the screen) | T-01 |
 | H1 | 24 px / 700 | Screen titles |
 | H2 | 18 px / 700 | Section titles |
 | Body | 16 px / 400 | Default (never below 16 px on customer inputs, to prevent iOS zoom) |
@@ -146,7 +146,7 @@ Dark mode for customer and owner screens is optional (Phase 3); the Counter and 
 | Counter number | 32 px / 800 | Queue numbers on order cards, PIN keys |
 | Owner body | 14 px / 400 | Owner tables (laptop); customer screens stay at 16 px |
 
-Numbers in mono use medium weight (500), never bold, so they read as the logo's lettering rather than a terminal; the amber cart count is the one bold exception. R-02 moved the customer screens to mono; R-03 to R-05 move the others.
+Numbers in mono use medium weight (500), never bold, so they read as the logo's lettering rather than a terminal; the amber cart count and the board numbers (TV only, read from 5 m; owner decision in R-04) are the bold exceptions. R-02 to R-04 moved the customer, Counter and board screens to mono; R-05 moves the owner pages.
 
 ### 4.4 Shape, spacing, depth
 
@@ -162,7 +162,7 @@ Menu photos optional per item. When missing, show a `select` tile with the first
 
 ### 4.6 The motif
 
-The `motif` utility prints the 0}0 mark as a faint half-drop repeat (96 × 80 px tile, 8 % of the field's text colour) behind an element's content, like a batik cap stamp on cloth. Use it only on `brand-dark` or `brand` fields (headers, the cart bar, the order-number field, the board), never behind cards, body text or inputs, and at most once per screen region. It is decoration: it never carries meaning and assistive technology ignores it.
+The `motif` utility prints the 0}0 mark as a faint half-drop repeat (96 × 80 px tile, 8 % of the field's text colour) behind an element's content, like a batik cap stamp on cloth. On the TV board the tile doubles (192 × 160 px) at 5 %, so it reads as stamps from across the room. Use it only on `brand-dark` or `brand` fields (headers, the cart bar, the order-number field, the board), never behind cards, body text or inputs, and at most once per screen region. It is decoration: it never carries meaning and assistive technology ignores it.
 
 ## 5. Components
 
@@ -282,7 +282,7 @@ Left navigation, starting with RINGKASAN › Dasbor (on phones, a bottom tab bar
 
 ### Queue board
 
-**T-01.** As in §6.3. If there are no orders: "Belum ada pesanan" on a calm screen with the shop name. If the connection drops: a small "Menyambung ulang…" indicator in the corner, numbers stay visible.
+**T-01.** As in §6.3, on the board ground with the board-scale motif (R-04). Numbers in mono bold; a number entering Ready turns its tile amber with an indigo number for 5 s and is stamped once. If there are no orders: "Belum ada pesanan" on a calm screen (no motif) under the full logo lock-up at board scale. If the connection drops: a small "Menyambung ulang…" indicator in the corner, numbers stay visible.
 
 ### Owner
 

@@ -78,9 +78,11 @@ test("numbers appear and move on the board as the Counter moves the order", asyn
   const tile = ready.getByText(shown, { exact: true });
   await expect(tile).toBeVisible();
   await expect(preparing.getByText(shown, { exact: true })).toHaveCount(0);
-  // It glows for 5 s after entering Ready.
-  await expect(tile).toHaveClass(/border-board-ready/);
-  await expect(tile).not.toHaveClass(/border-board-ready/, { timeout: 8_000 });
+  // Its tile turns amber for 5 s after entering Ready (bg-board-ready, not
+  // the resting bg-board-ready-tile).
+  const amber = /(^|\s)bg-board-ready(\s|$)/;
+  await expect(tile).toHaveClass(amber);
+  await expect(tile).not.toHaveClass(amber, { timeout: 8_000 });
   await expectNoSeriousIssues(board, "T-01 with a ready number");
 
   // No personal data: no items, staff or tokens on the board.
