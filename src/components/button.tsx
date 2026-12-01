@@ -4,7 +4,9 @@ import { cn } from "@/lib/cn";
 
 // Figma "Button" (4:188): one primary per screen; disabled = 40 % opacity;
 // loading keeps the label (Design §8).
-export type ButtonVariant = "primary" | "secondary" | "destructive" | "ghost";
+// inverse: a white outline for indigo fields (the Counter header, R-03).
+export type ButtonVariant =
+  "primary" | "secondary" | "destructive" | "ghost" | "inverse";
 export type ButtonSize = "customer" | "counter";
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -23,6 +25,8 @@ const variantClass: Record<ButtonVariant, string> = {
   destructive:
     "bg-danger text-on-brand active:bg-danger-pressed data-pressed:bg-danger-pressed",
   ghost: "text-brand active:bg-select data-pressed:bg-select",
+  inverse:
+    "border-[1.5px] border-on-brand-muted/50 text-on-brand active:bg-brand data-pressed:bg-brand",
 };
 
 // Customer 48 px, Counter 60 px (Design §5).
@@ -43,7 +47,9 @@ export function Button({
   ...props
 }: ButtonProps) {
   const spinnerTone =
-    variant === "primary" || variant === "destructive" ? "on-brand" : "brand";
+    variant === "primary" || variant === "destructive" || variant === "inverse"
+      ? "on-brand"
+      : "brand";
   const spinnerSize = size === "counter" ? 24 : 20;
 
   return (

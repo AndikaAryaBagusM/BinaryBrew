@@ -196,7 +196,7 @@ The logo's white 0}0 line mark is stamped like a batik cap onto deep indigo clot
 
 Density is calm and mobile-first: one 480 px column, 44 px touch targets, one primary action per screen. Colour carries meaning sparingly. Blue says "act here", indigo says "this is the shop" or "this is your number", and amber says "this is your order's moment" and nothing else. On the status screen the order number is the only headline, huge in mono on indigo, and it changes state in place.
 
-The prose spec is `docs/04-design-brief.md` §4 to §8; it holds the full token tables and every contrast ratio. The customer surfaces (C-01 to C-08, redesign R-02) are the first built expression. The Counter (R-03), the queue board (R-04) and the owner pages (R-05) are not redesigned yet; they will inherit this system as written here, with their own sizes (Counter targets 56 px and up, board numbers scaled to the screen).
+The prose spec is `docs/04-design-brief.md` §4 to §8; it holds the full token tables and every contrast ratio. The customer surfaces (C-01 to C-08, redesign R-02) are the first built expression, and the Counter tablet (S-01 to S-10, R-03) the second, at its own density (targets 56 px and up). The queue board (R-04) and the owner pages (R-05) are not redesigned yet; they will inherit this system as written here.
 
 **Key Characteristics:**
 
@@ -316,6 +316,7 @@ Confident and plain: one primary per screen.
 - **Primary:** Logo Blue fill, white label; pressed is Pressed Blue.
 - **Secondary:** white with a 1.5 px Control Edge border and blue label; pressed is Sunken Wash.
 - **Ghost:** blue label only; pressed is Selection Wash. **Destructive:** `danger` fill.
+- **Inverse:** for indigo fields (the Counter header, S-01): white label with a 1.5 px half-transparent Mist border; pressed is Logo Blue.
 - **States:** disabled is 40 % opacity; loading keeps the label and adds a spinner; focus is the shared focus ring.
 - **Add button:** a 44 px Logo Blue circle with a plus icon on every menu card.
 
@@ -345,13 +346,21 @@ Letter tile or photo (88 × 66 px, 8 px radius), item name in label weight, two-
 
 - **Category rail:** sticky Logo Blue band of pills, scrolling horizontally. Idle pills are white text with a 1.5 px half-transparent Mist border; the active pill lifts to white with indigo text. Pressed is Pressed Blue. Pills are plain anchor links.
 
+### Counter Header
+
+The S-02 and S-10 header: a 64 px Batik Indigo band with the motif, the white wordmark, the staff chip (initials on Logo Blue, the lock countdown in mono) and the actions as inverse pills (Habis, Restock, sound, Keluar). A new order replaces the sound pill with the amber "Pesanan baru!" pill. "Pesanan QR ditutup" is a muted status line on the band, not a pill. The menu and queue below stay on the light ground: they are read all day, so the indigo stays in the band.
+
+### Counter Tiles and Queue
+
+Menu tiles are white cards (Card elevation, no border) with the mono letter tile, the item name and the mono price; sold out is Sunken Wash with the HABIS tag. Selected category and queue-filter pills are Batik Indigo; every pill is 56 px. Order cards carry the mono number (medium), the status chip, the age and one step button; a new order has a 3 px amber border for 5 s (other cards keep a transparent border of the same width, so nothing shifts).
+
 ### Cart Bar (signature)
 
 A floating Batik Indigo bar with the motif and the Sheet shadow: amber count disc (mono, bold, indigo digits), "Lihat keranjang", the mono total and a chevron. It grows rather than overflows at large text. It is the primary action on C-01.
 
 ### Order-Number Field (signature)
 
-The C-06 headline: a Batik Indigo field with the motif, the order number in mono Display, its label in a fixed-height cell beneath so nothing reflows. At Ready the number and the "Pesanan siap diambil!" heading turn amber in place, and the number is stamped once (`stamp`, 400 ms, scale 1.04 to 1 and opacity 0.6 to 1, motion-safe only), with vibration and chime after the first touch.
+The C-06 headline: a Batik Indigo field with the motif, the order number in mono Display, its label in a fixed-height cell beneath so nothing reflows. The Counter's S-04 success uses the same field: "Pembayaran berhasil" over the new number, amber and stamped once, then the instruction on white below. At Ready the number and the "Pesanan siap diambil!" heading turn amber in place, and the number is stamped once (`stamp`, 400 ms, scale 1.04 to 1 and opacity 0.6 to 1, motion-safe only), with vibration and chime after the first touch.
 
 ### Order Tracker
 
@@ -375,7 +384,8 @@ Sheets slide in over 200 ms ease-out, fades take 150 ms, the PIN error shakes fo
 - **Do** keep the payment QR `ink` on white with its quiet zone.
 - **Do** pair every status colour with text and an icon.
 - **Do** use only the colour tokens in `src/app/globals.css`, and check new screens at 360 px with 200 % text and with axe.
-- **Do** carry this system to the Counter, board and owner surfaces when they are redesigned (R-03 to R-05).
+- **Do** carry this system to the board and owner surfaces when they are redesigned (R-04, R-05), as the Counter does (R-03).
+- **Do** set only the figure in mono when a number sits inside a sentence ("Bayar • **Rp 39.900**", "Berlaku **10:00**"); `FigureText` does the split.
 
 ### Don't:
 

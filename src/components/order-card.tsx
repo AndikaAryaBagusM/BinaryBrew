@@ -39,8 +39,8 @@ export function OrderCard({
     <article
       aria-label={t("counter.orderLabel", { number })}
       className={cn(
-        "relative flex flex-col gap-3 rounded-[14px] bg-surface p-4 shadow-card",
-        isNew ? "border-3 border-signal" : "border border-line",
+        "relative flex flex-col gap-3 rounded-card bg-surface p-4 shadow-card",
+        isNew ? "border-3 border-signal" : "border-3 border-transparent",
       )}
     >
       {onOpen && (
@@ -48,11 +48,13 @@ export function OrderCard({
           type="button"
           aria-label={t("counter.openDetail", { number })}
           onClick={onOpen}
-          className="focus-ring absolute inset-0 cursor-pointer rounded-[14px]"
+          className="focus-ring absolute inset-0 cursor-pointer rounded-card"
         />
       )}
       <div className="flex items-center gap-3">
-        <p className="text-counter-number text-ink tabular-nums">{number}</p>
+        <p className="font-mono text-counter-number font-medium text-ink">
+          {number}
+        </p>
         <StatusChip status={status} size="l" />
         <span className="flex-1" />
         {ageMinutes !== null && (

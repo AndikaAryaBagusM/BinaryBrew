@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { Ban, ReceiptText } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Button } from "@/components/button";
 import { Modal } from "@/components/modal";
 import { StatusChip } from "@/components/status-chip";
@@ -118,7 +118,9 @@ export function OrderDetail({
       onClose={onClose}
       title={
         <span className="flex items-center gap-3">
-          <span className="text-counter-number tabular-nums">{number}</span>
+          <span className="font-mono text-counter-number font-medium">
+            {number}
+          </span>
           <StatusChip status={order.status} size="l" />
         </span>
       }
@@ -129,13 +131,24 @@ export function OrderDetail({
           {order.payment?.paidAt && (
             <Row
               label={t("counter.detailPaid")}
-              value={`${time(order.payment.paidAt)} · ${t(methodLabel[order.payment.method])}`}
+              value={
+                <>
+                  <span className="font-mono font-medium">
+                    {time(order.payment.paidAt)}
+                  </span>
+                  {` · ${t(methodLabel[order.payment.method])}`}
+                </>
+              }
             />
           )}
           {order.payment?.reference && (
             <Row
               label={t("counter.detailRef")}
-              value={order.payment.reference}
+              value={
+                <span className="font-mono font-medium break-all">
+                  {order.payment.reference}
+                </span>
+              }
             />
           )}
         </dl>
@@ -165,17 +178,19 @@ export function OrderDetail({
                   </p>
                 )}
               </div>
-              <p className="text-counter-body text-ink tabular-nums">
+              <p className="font-mono text-counter-body text-ink">
                 {formatRupiah(item.lineTotal)}
               </p>
             </li>
           ))}
         </ul>
-        <div className="flex border-t border-line pt-3 text-label text-ink">
-          <span className="flex-1 font-normal text-ink-muted">
+        <div className="flex items-baseline border-t border-line pt-3 text-counter-title text-ink">
+          <span className="flex-1 text-counter-body text-ink-muted">
             {t("counter.total")}
           </span>
-          <span className="tabular-nums">{formatRupiah(order.total)}</span>
+          <span className="font-mono font-medium">
+            {formatRupiah(order.total)}
+          </span>
         </div>
 
         <ol className="grid grid-cols-4 gap-2">
@@ -190,7 +205,9 @@ export function OrderDetail({
                 )}
               >
                 <span className="text-caption">{t(step.label)}</span>
-                <span className="text-label tabular-nums">{time(at)}</span>
+                <span className="font-mono text-label font-medium">
+                  {time(at)}
+                </span>
               </li>
             );
           })}
@@ -235,7 +252,7 @@ export function OrderDetail({
   );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+function Row({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex gap-3">
       <dt className="text-ink-muted">{label}</dt>

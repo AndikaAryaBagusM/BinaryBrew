@@ -27,7 +27,7 @@ export type PinPadProps = {
 };
 
 const keyClass =
-  "focus-ring flex h-18 w-20 cursor-pointer items-center justify-center rounded-key border border-line bg-surface transition-colors duration-100 active:border-brand active:bg-select active:ring-1 active:ring-brand active:ring-inset disabled:cursor-not-allowed disabled:opacity-40";
+  "focus-ring flex h-18 w-20 cursor-pointer items-center justify-center rounded-key border transition-colors duration-100 active:border-brand active:bg-select active:ring-1 active:ring-brand active:ring-inset disabled:cursor-not-allowed disabled:opacity-40";
 
 function isTypingTarget(target: EventTarget | null): boolean {
   return (
@@ -160,7 +160,7 @@ export function PinPad({
             onClick={() => press(digit)}
             className={cn(
               keyClass,
-              "text-counter-number text-ink tabular-nums",
+              "border-line bg-surface font-mono text-counter-number font-medium text-ink",
             )}
           >
             {digit}
@@ -183,7 +183,10 @@ export function PinPad({
           aria-label="0"
           disabled={disabled}
           onClick={() => press("0")}
-          className={cn(keyClass, "text-counter-number text-ink tabular-nums")}
+          className={cn(
+            keyClass,
+            "border-line bg-surface font-mono text-counter-number font-medium text-ink",
+          )}
         >
           0
         </button>
@@ -194,7 +197,7 @@ export function PinPad({
           onClick={remove}
           className={cn(
             keyClass,
-            "gap-0.5 text-caption font-medium tracking-[0.2px] text-ink-muted",
+            "gap-0.5 border-line bg-surface text-caption font-medium tracking-[0.2px] text-ink-muted",
           )}
         >
           <ChevronLeft aria-hidden="true" size={28} className="text-ink" />

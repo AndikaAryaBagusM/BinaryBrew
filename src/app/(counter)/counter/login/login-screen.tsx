@@ -14,7 +14,9 @@ import type { UserRole } from "@/modules/auth/service";
 import { roleLabel } from "@/lib/role-label";
 
 // S-01 (Figma 14:1010, 14:1041, 14:1127, 14:1201): choose your name, then
-// the PIN; 5 wrong PINs lock that user for 5 minutes (PRD A4).
+// the PIN; 5 wrong PINs lock that user for 5 minutes (PRD A4). R-03: the
+// names sit on the indigo motif field (the shop's own world, like the
+// customer header band); on the PIN step only the name side keeps it.
 
 type PinUser = { id: string; name: string; role: UserRole };
 
@@ -32,9 +34,9 @@ export function LoginScreen({
   const [selected, setSelected] = useState<PinUser | null>(null);
   if (!selected) {
     return (
-      <main className="flex min-h-dvh flex-col items-center gap-8 bg-bg px-4 pt-24">
-        <BrandWordmark size="l" />
-        <h1 className="text-center text-display-m text-ink">
+      <main className="motif flex min-h-dvh flex-col items-center justify-center gap-8 bg-brand-dark px-4 pb-12 text-on-brand">
+        <BrandWordmark size="l" theme="dark" />
+        <h1 className="text-center text-display-m font-bold">
           {t("counter.chooseName")}
         </h1>
         <div className="flex flex-wrap justify-center gap-5">
@@ -46,7 +48,7 @@ export function LoginScreen({
             />
           ))}
         </div>
-        <p className="flex items-center gap-2 text-body text-ink-muted">
+        <p className="flex items-center gap-2 text-body text-on-brand-muted">
           <Tablet aria-hidden="true" size={20} />
           {t("counter.deviceLine", { device: deviceName })}
         </p>
@@ -104,11 +106,11 @@ function PinStep({ user, onBack }: { user: PinUser; onBack: () => void }) {
 
   return (
     <main className="flex min-h-dvh bg-bg">
-      <section className="flex w-[44%] flex-col items-center justify-center gap-5 bg-surface px-4">
-        <BrandWordmark />
+      <section className="motif flex w-[44%] flex-col items-center justify-center gap-5 bg-brand-dark px-4 text-on-brand">
+        <BrandWordmark theme="dark" />
         <StaffTile user={user} selected />
         <Button
-          variant="ghost"
+          variant="inverse"
           size="counter"
           icon={<Users aria-hidden="true" />}
           onClick={onBack}
@@ -125,7 +127,9 @@ function PinStep({ user, onBack }: { user: PinUser; onBack: () => void }) {
           />
         ) : (
           <>
-            <h1 className="text-display-m text-ink">{t("counter.enterPin")}</h1>
+            <h1 className="text-display-m font-bold text-ink">
+              {t("counter.enterPin")}
+            </h1>
             <PinPad
               onComplete={(pin) => void check(pin)}
               error={failure !== null}
@@ -153,7 +157,7 @@ function Locked({
       <span className="flex size-24 items-center justify-center rounded-full bg-danger-soft">
         <Lock aria-hidden="true" size={44} className="text-danger" />
       </span>
-      <h1 className="text-display-m text-ink">
+      <h1 className="text-display-m font-bold text-ink">
         {t("counter.locked", { minutes })}
       </h1>
       <p className="max-w-md text-counter-body text-ink-muted">
@@ -200,8 +204,8 @@ function StaffTile({
   const tileClass = cn(
     "flex h-46 w-50 flex-col items-center justify-center gap-2 rounded-key",
     selected
-      ? "border-3 border-brand bg-select"
-      : "border border-line bg-surface",
+      ? "border-3 border-brand bg-surface shadow-dialog"
+      : "border border-line bg-surface shadow-card",
   );
   if (!onClick) return <div className={tileClass}>{content}</div>;
   return (

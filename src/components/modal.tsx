@@ -57,7 +57,7 @@ export function Modal({
             drawer
               ? "inset-y-0 right-0 w-140 max-w-full"
               : cn(
-                  "top-1/2 left-1/2 max-h-[calc(100dvh-48px)] max-w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 rounded-[24px]",
+                  "top-1/2 left-1/2 max-h-[calc(100dvh-48px)] max-w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 rounded-sheet",
                   width,
                 ),
             className,

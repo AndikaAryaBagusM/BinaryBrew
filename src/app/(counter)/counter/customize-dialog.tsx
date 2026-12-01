@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { Button } from "@/components/button";
+import { FigureText } from "@/components/figure-text";
 import { Modal } from "@/components/modal";
 import { ModifierGroup } from "@/components/modifier-group";
 import { QuantityStepper } from "@/components/quantity-stepper";
-import { t } from "@/i18n";
+import { cn } from "@/lib/cn";
 import { formatRupiah } from "@/lib/money";
 import {
   type CartLine,
@@ -68,10 +69,15 @@ export function CustomizeDialog({
 
   return (
     <Modal title={item.name} width="w-205" onClose={onClose}>
-      <p className="-mt-1 px-6 text-label text-price">
+      <p className="-mt-1 px-6 font-mono text-label font-medium text-price">
         {formatRupiah(item.price)}
       </p>
-      <div className="grid grid-cols-2 gap-x-6 gap-y-5 px-6 pt-5 pb-2">
+      <div
+        className={cn(
+          "grid gap-x-6 gap-y-5 px-6 pt-5 pb-2",
+          item.modifierGroups.length > 1 && "grid-cols-2",
+        )}
+      >
         {item.modifierGroups.map((group) => (
           <ModifierGroup
             key={group.id}
@@ -90,9 +96,17 @@ export function CustomizeDialog({
           onChange={setQuantity}
         />
         <Button size="counter" className="flex-1" onClick={add}>
-          {t("counter.addToOrder", {
-            price: formatRupiah(previewLineTotal(item, optionIds, quantity)),
-          })}
+          <span>
+            <FigureText
+              id="counter.addToOrder"
+              figure="price"
+              params={{
+                price: formatRupiah(
+                  previewLineTotal(item, optionIds, quantity),
+                ),
+              }}
+            />
+          </span>
         </Button>
       </div>
     </Modal>

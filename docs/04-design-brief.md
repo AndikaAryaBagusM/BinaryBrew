@@ -214,6 +214,8 @@ The `motif` utility prints the 0}0 mark as a faint half-drop repeat (96 × 80 px
 └──────────────────────────────┴────────────────────────────────────────────┘
 ```
 
+- The header is an indigo band with the motif (R-03): white wordmark, the staff chip (lock countdown in mono), and Habis, Restock and the sound toggle as white outlines. A new order turns the sound toggle into the amber "Pesanan baru!" button. The menu and the queue below stay light, so they scan fast all day.
+- Selected category and queue-filter pills are indigo. Menu tiles use the mono letter tile, mono prices and the mono HABIS tag of the customer menu card. Queue numbers, counts, cart prices and the S-06 times are mono, medium weight.
 - The queue column is always visible; the barista never opens a different screen to see waiting orders.
 - Orders are ordered oldest first; the oldest unfinished order is visually emphasised.
 - Primary action on each card is the next status step. Destructive or rare actions (void) sit behind the card's detail view (S-06).
@@ -258,13 +260,13 @@ Left navigation, starting with RINGKASAN › Dasbor (on phones, a bottom tab bar
 
 ### Counter
 
-**S-01 Staff select and PIN.** Grid of name tiles (large), then a PIN pad. Lock overlay re-uses the pad and also shows the count of waiting orders and a muted chime indicator. Errors: "PIN salah. Sisa percobaan: 3" and "Akun terkunci 5 menit".
+**S-01 Staff select and PIN.** Grid of name tiles (large, white on the indigo motif field), then a PIN pad (mono digits; on this step only the name side stays indigo). Lock overlay re-uses the pad and also shows the count of waiting orders and a muted chime indicator. Errors: "PIN salah. Sisa percobaan: 3" and "Akun terkunci 5 menit".
 
 **S-02 Counter.** See §6.2. Interactions: tap item to add (or open S-03 if it has modifiers); cart shows lines and total; "Bayar" opens S-04. Queue cards: new orders pulse once and chime; "Mulai" and "Siap" and "Diambil" are the primary actions; tapping the card body opens S-06. The header shows "Habis" (S-08) for now: "Restock" arrives with S-09 (Phase 2) and "Pesanan hari ini" with the recent-orders filter of `GET /api/counter/orders`. When an S-04 charge expires, "Buat QR baru" charges the same cart again. Under the cart lines, the top suggestion for the cart (Figma 14:4): "Tawarkan {name} · {price}", "Sering dibeli bersama {items}" (or "Menu rekomendasi" for the promoted fallback) and "Tambah"; there is no dismiss button, and "Bayar" logs a suggestion that was not added as rejected.
 
 **S-03 POS customization.** Same content as C-02 in a centred dialog with larger targets.
 
-**S-04 Charge.** Full-screen dialog: large QR, amount, countdown, "Batalkan" (secondary) and "Pelanggan bayar lewat QR kios" (opens S-05). On success: big queue number "#014" for 3 seconds with the text "Sebutkan nomor ini ke pelanggan".
+**S-04 Charge.** Dialog: large QR on a white card on the indigo motif half (as on C-05), mono amount, countdown (only the time in mono), "Batalkan" (secondary) and "Pelanggan bayar lewat QR kios" (opens S-05). On success: big queue number "#014" for 3 seconds with the text "Sebutkan nomor ini ke pelanggan"; the number is mono and amber on an indigo band, stamped once (the order's own moment, as on C-06 at Ready).
 
 **S-05 Manual payment.** Fields: reference (required), note (optional). Short helper "Cek mutasi di aplikasi bank atau e-wallet sebelum konfirmasi". Primary "Konfirmasi dibayar". Triggers S-07 when required.
 
@@ -276,7 +278,7 @@ Left navigation, starting with RINGKASAN › Dasbor (on phones, a bottom tab bar
 
 **S-09 Quick restock.** "Restock" in the Counter header (staff and owner; hidden for baristas) opens a drawer: ingredient picker ("Susu UHT (ml)"), quantity, total price, optional supplier. An info box previews the new weighted-average cost, the previous one and the stock it leaves before saving; after saving, a confirmation shows the stored average and the Counter menu refetches (a restock can end an automatic sold-out).
 
-**S-10 Kitchen display.** Only the queue column of S-02 at larger type, no menu or cart. P3-06 (Figma 16:3205): header with the wordmark, "Dapur", "{name} · {role}", "Kembali ke kasir" (staff and owner only), "Suara aktif" and "Keluar". Three columns, oldest first, each headed with its count: "Baru", "Disiapkan", "Siap diambil" ("Tidak ada pesanan." when empty), with the S-02 order cards (amber signal border and chime for a new order, "Paling lama", one step button: Mulai, Siap, Diambil). No order detail, menu, cart, Habis or Restock, and no idle lock. A barista always lands here; staff and the owner open it from the S-02 user menu ("Tampilan dapur").
+**S-10 Kitchen display.** Only the queue column of S-02 at larger type, no menu or cart. P3-06 (Figma 16:3205): the indigo Counter header with the wordmark, "Dapur", "{name} · {role}", "Kembali ke kasir" (staff and owner only), "Suara aktif" and "Keluar". Three columns, oldest first, each headed with its count: "Baru", "Disiapkan", "Siap diambil" ("Tidak ada pesanan." when empty), with the S-02 order cards (amber signal border and chime for a new order, "Paling lama", one step button: Mulai, Siap, Diambil). No order detail, menu, cart, Habis or Restock, and no idle lock. A barista always lands here; staff and the owner open it from the S-02 user menu ("Tampilan dapur").
 
 ### Queue board
 
