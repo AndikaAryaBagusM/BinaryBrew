@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useEffect, useEffectEvent, useState } from "react";
 import { Button } from "@/components/button";
+import { FigureText } from "@/components/figure-text";
 import { Modal } from "@/components/modal";
 import { PinPad } from "@/components/pin-pad";
 import { QrCode } from "@/components/qr-code";
@@ -211,14 +212,16 @@ function QrView({
     setBusy(null);
   }
 
+  // R-03: the QR half is the indigo motif field, like C-05; the code itself
+  // stays dark on its white card, so it scans.
   return (
     <Modal title={t("counter.chargeTitle")} hideTitle width="w-225">
       <div className="flex">
-        <div className="flex w-[48%] flex-col items-center justify-center gap-4 rounded-l-[24px] bg-bg p-8">
-          <span className="rounded-control border border-ink px-1.5 text-caption font-semibold text-ink">
+        <div className="motif flex w-[48%] flex-col items-center justify-center gap-4 rounded-l-sheet bg-brand-dark p-8 text-on-brand">
+          <span className="rounded-control border border-on-brand-muted px-1.5 text-caption font-semibold">
             QRIS
           </span>
-          <div className="w-full max-w-80 rounded-[16px] bg-surface p-4">
+          <div className="relative z-1 w-full max-w-80 rounded-key bg-surface p-4 shadow-dialog">
             {charge.payment?.qrString && (
               <QrCode
                 value={charge.payment.qrString}
@@ -226,7 +229,7 @@ function QrView({
               />
             )}
           </div>
-          <p className="text-body text-ink-muted">
+          <p className="text-body text-on-brand-muted">
             {t("counter.showCustomer")}
           </p>
         </div>
@@ -236,20 +239,31 @@ function QrView({
           </p>
           <div>
             <p className="text-body text-ink-muted">{t("counter.total")}</p>
-            <p data-testid="charge-amount" className="text-display-m text-ink">
+            <p
+              data-testid="charge-amount"
+              className="font-mono text-display-m font-medium text-ink"
+            >
               {formatRupiah(charge.total)}
             </p>
             <p className="text-counter-body text-ink-muted">{charge.summary}</p>
           </div>
           <p
             role="timer"
-            className="flex w-fit items-center gap-2 rounded-full bg-status-waiting-bg px-3 py-1.5 text-label text-status-waiting-fg tabular-nums"
+            className="flex w-fit items-center gap-2 rounded-full bg-status-waiting-bg px-3 py-1.5 text-label text-status-waiting-fg"
           >
             <Timer aria-hidden="true" size={18} />
-            {t("counter.validFor", {
-              time:
-                remainingMs === null ? "--:--" : formatCountdown(remainingMs),
-            })}
+            <span>
+              <FigureText
+                id="counter.validFor"
+                figure="time"
+                params={{
+                  time:
+                    remainingMs === null
+                      ? "--:--"
+                      : formatCountdown(remainingMs),
+                }}
+              />
+            </span>
           </p>
           <p
             role="status"
@@ -316,14 +330,21 @@ function PaidView({
       width="w-140"
       onClose={onClose}
     >
-      <div className="flex flex-col items-center gap-3 p-8 text-center">
-        <span className="flex size-16 items-center justify-center rounded-full bg-success-soft">
-          <CircleCheck aria-hidden="true" size={32} className="text-success" />
-        </span>
-        <p className="text-counter-title text-ink">{t("counter.paidTitle")}</p>
-        <p data-testid="paid-number" className="text-display text-ink">
+      {/* The order's own moment (Design §4.2): the new number in amber on
+          the indigo field, stamped once, as on C-06 at Ready. */}
+      <div className="motif flex flex-col items-center gap-2 rounded-t-sheet bg-brand-dark px-8 pt-8 pb-9 text-center text-on-brand">
+        <p className="flex items-center gap-2 text-counter-title">
+          <CircleCheck aria-hidden="true" size={26} />
+          {t("counter.paidTitle")}
+        </p>
+        <p
+          data-testid="paid-number"
+          className="font-mono text-display font-medium text-signal motion-safe:animate-stamp"
+        >
           {formatQueueNumber(number)}
         </p>
+      </div>
+      <div className="flex flex-col items-center gap-3 px-8 pt-6 pb-8 text-center">
         <p className="text-counter-body text-ink">{t("counter.tellNumber")}</p>
         <p className="text-body text-ink-muted">
           {t("counter.paidAutoClose", { n: PAID_CLOSE_MS / 1000 })}
@@ -417,9 +438,11 @@ function ManualPayment({
           <div>
             <p className="text-label">{t("counter.manualCheckTitle")}</p>
             <p className="text-caption">
-              {t("counter.manualCheckBody", {
-                amount: formatRupiah(charge.total),
-              })}
+              <FigureText
+                id="counter.manualCheckBody"
+                figure="amount"
+                params={{ amount: formatRupiah(charge.total) }}
+              />
             </p>
           </div>
         </div>
@@ -430,7 +453,7 @@ function ManualPayment({
               {charge.summary}
             </p>
           </div>
-          <p className="text-counter-title text-ink">
+          <p className="font-mono text-counter-title font-medium text-ink">
             {formatRupiah(charge.total)}
           </p>
         </div>

@@ -17,6 +17,8 @@ type FieldFrameProps = {
   helper?: ReactNode;
   error?: string | null;
   className?: string;
+  // Counter drawers (S-09): 56 px controls, like the rest of the Counter.
+  counter?: boolean;
 };
 
 const boxClass =
@@ -75,6 +77,7 @@ export function TextField({
   helper,
   error,
   className,
+  counter = false,
   prefix,
   suffix,
   id: givenId,
@@ -109,7 +112,7 @@ export function TextField({
           className={cn(
             boxClass,
             border,
-            "h-12",
+            counter ? "h-14" : "h-12",
             prefix ? "pl-10" : null,
             suffix ? "pr-10" : null,
           )}
@@ -164,6 +167,7 @@ export function SelectField({
   helper,
   error,
   className,
+  counter = false,
   options,
   id: givenId,
   ...props
@@ -188,7 +192,8 @@ export function SelectField({
           className={cn(
             boxClass,
             border,
-            "h-12 cursor-pointer appearance-none pr-10",
+            counter ? "h-14" : "h-12",
+            "cursor-pointer appearance-none pr-10",
           )}
           {...aria}
           {...props}

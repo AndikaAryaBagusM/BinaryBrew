@@ -146,6 +146,7 @@ export function RestockPanel({
           </p>
         )}
         <SelectField
+          counter
           label={t("counter.restockIngredient")}
           value={ingredientId}
           disabled={!options}
@@ -166,6 +167,7 @@ export function RestockPanel({
           }}
         />
         <TextField
+          counter
           label={t("counter.restockQuantity")}
           inputMode="decimal"
           autoComplete="off"
@@ -175,6 +177,7 @@ export function RestockPanel({
           onChange={(event) => setQuantity(event.target.value)}
         />
         <TextField
+          counter
           label={t("counter.restockTotal")}
           prefix="Rp"
           inputMode="numeric"
@@ -184,6 +187,7 @@ export function RestockPanel({
           onChange={(event) => setTotal(event.target.value)}
         />
         <SelectField
+          counter
           label={t("counter.restockSupplier")}
           value={supplierId}
           disabled={!options}

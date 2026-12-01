@@ -14,8 +14,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { BrandWordmark } from "@/components/brand-wordmark";
-import { Button } from "@/components/button";
+import { FigureText } from "@/components/figure-text";
 import { OrderCard } from "@/components/order-card";
 import { t, type MessageKey } from "@/i18n";
 import { cn } from "@/lib/cn";
@@ -35,6 +34,7 @@ import { AvailabilityPanel } from "./availability-panel";
 import { RestockPanel } from "./restock-panel";
 import { type Charge, ChargeDialog, counterOrderKey } from "./charge-dialog";
 import { clearCounterCart } from "./counter-cart";
+import { CounterHeader, headerButton } from "./counter-header";
 import { CustomizeDialog } from "./customize-dialog";
 import { LockOverlay } from "./lock-overlay";
 import { OrderDetail } from "./order-detail";
@@ -192,8 +192,7 @@ export function CounterScreen({
   return (
     <>
       <div inert={locked} className="flex h-dvh flex-col bg-bg">
-        <header className="flex h-18 shrink-0 items-center gap-4 border-b border-line bg-surface px-6">
-          <BrandWordmark />
+        <CounterHeader>
           <StaffMenu
             name={user.name}
             remainingMs={remainingMs}
@@ -211,7 +210,7 @@ export function CounterScreen({
           <button
             type="button"
             onClick={() => setAvailabilityOpen(true)}
-            className="focus-ring flex h-14 cursor-pointer items-center gap-2 rounded-full border border-line bg-surface px-5 text-counter-label text-ink active:bg-select"
+            className={headerButton}
           >
             <Ban aria-hidden="true" size={22} />
             {t("counter.soldOutButton")}
@@ -221,38 +220,37 @@ export function CounterScreen({
             <button
               type="button"
               onClick={() => setRestockOpen(true)}
-              className="focus-ring flex h-14 cursor-pointer items-center gap-2 rounded-full border border-line bg-surface px-5 text-counter-label text-ink active:bg-select"
+              className={headerButton}
             >
               <PackagePlus aria-hidden="true" size={22} />
               {t("counter.restockButton")}
             </button>
           )}
+          {/* Amber: a new order's own moment (Design §4.2). */}
           {newest ? (
             <button
               type="button"
               onClick={() => show(newest.id)}
-              className="focus-ring flex h-12 cursor-pointer items-center gap-2 rounded-full bg-signal px-4 text-counter-label text-ink"
+              className="focus-ring flex h-14 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-signal px-5 text-counter-label text-brand-dark"
             >
               <BellRing aria-hidden="true" size={22} />
               {t("counter.newOrderBadge")}
             </button>
           ) : (
-            <Button
-              variant="ghost"
-              size="counter"
-              icon={
-                muted ? (
-                  <VolumeX aria-hidden="true" />
-                ) : (
-                  <Volume2 aria-hidden="true" />
-                )
-              }
+            <button
+              type="button"
               onClick={() => muteStore.set(muted ? null : "1")}
+              className={headerButton}
             >
+              {muted ? (
+                <VolumeX aria-hidden="true" size={22} />
+              ) : (
+                <Volume2 aria-hidden="true" size={22} />
+              )}
               {t(muted ? "counter.soundOff" : "counter.soundOn")}
-            </Button>
+            </button>
           )}
-        </header>
+        </CounterHeader>
 
         <div className="flex min-h-0 flex-1">
           <PosPanel
@@ -273,7 +271,11 @@ export function CounterScreen({
                 {t("counter.queue")}
               </h2>
               <p className="text-body text-ink-muted">
-                {t("counter.queueMeta", { n: orders.length })}
+                <FigureText
+                  id="counter.queueMeta"
+                  figure="n"
+                  params={{ n: orders.length }}
+                />
               </p>
             </div>
             <div
@@ -288,14 +290,14 @@ export function CounterScreen({
                   aria-pressed={filter === value}
                   onClick={() => setFilter(value)}
                   className={cn(
-                    "focus-ring flex h-12 cursor-pointer items-center gap-2 rounded-full border px-4 text-counter-label transition-colors duration-100",
+                    "focus-ring flex h-14 cursor-pointer items-center gap-2 rounded-full border-[1.5px] px-4.5 text-counter-label transition-colors duration-100",
                     filter === value
-                      ? "border-brand bg-brand text-on-brand"
+                      ? "border-brand-dark bg-brand-dark text-on-brand"
                       : "border-line bg-surface text-ink",
                   )}
                 >
                   {t(label)}
-                  <span className="tabular-nums">
+                  <span className="font-mono font-medium">
                     {value === "all" ? orders.length : counts[value]}
                   </span>
                 </button>
@@ -324,7 +326,7 @@ export function CounterScreen({
                     key={order.id}
                     id={`order-${order.id}`}
                     tabIndex={-1}
-                    className="rounded-[14px] outline-none"
+                    className="rounded-card outline-none"
                   >
                     <OrderCard
                       queueNumber={order.queueNumber}
@@ -346,7 +348,7 @@ export function CounterScreen({
             {toast && (
               <div
                 role="status"
-                className="absolute inset-x-5 bottom-5 flex items-center gap-4 rounded-[14px] bg-ink p-4 text-on-brand shadow-dialog"
+                className="absolute inset-x-5 bottom-5 flex items-center gap-4 rounded-card bg-ink p-4 text-on-brand shadow-dialog"
               >
                 <BellRing
                   aria-hidden="true"
@@ -360,13 +362,17 @@ export function CounterScreen({
                     })}
                   </p>
                   <p className="text-body">
-                    {t("counter.newOrderMeta", {
-                      n: toast.items.reduce(
-                        (sum, item) => sum + item.quantity,
-                        0,
-                      ),
-                      time: formatTime(new Date(toast.paidAt)),
-                    })}
+                    <FigureText
+                      id="counter.newOrderMeta"
+                      figure="time"
+                      params={{
+                        n: toast.items.reduce(
+                          (sum, item) => sum + item.quantity,
+                          0,
+                        ),
+                        time: formatTime(new Date(toast.paidAt)),
+                      }}
+                    />
                   </p>
                 </div>
                 <button
@@ -501,16 +507,16 @@ function StaffMenu({
         // name); the ticking countdown is a description, not the name.
         aria-describedby={remainingMs !== null ? countdownId : undefined}
         onClick={() => onOpenChange(!open)}
-        className="focus-ring flex h-14 cursor-pointer items-center gap-3 rounded-full border border-line bg-surface py-1 pr-4 pl-1"
+        className="focus-ring flex h-14 cursor-pointer items-center gap-3 rounded-full border-[1.5px] border-on-brand-muted/50 py-1 pr-4 pl-1 text-on-brand transition-colors duration-100 active:bg-brand"
       >
         <span
           aria-hidden="true"
-          className="flex size-11 items-center justify-center rounded-full bg-select text-counter-label text-brand"
+          className="flex size-11 items-center justify-center rounded-full bg-brand text-counter-label text-on-brand"
         >
           {initials(name)}
         </span>
         <span className="flex flex-col items-start">
-          <span className="text-counter-label text-ink">
+          <span className="text-counter-label">
             <span className="sr-only">{`${t("counter.staffMenu")}: `}</span>
             {name}
           </span>
@@ -518,13 +524,21 @@ function StaffMenu({
             <span
               id={countdownId}
               aria-hidden="true"
-              className="text-caption text-ink-muted tabular-nums"
+              className="text-caption text-on-brand-muted"
             >
-              {t("counter.lockIn", { time: formatLockCountdown(remainingMs) })}
+              <FigureText
+                id="counter.lockIn"
+                figure="time"
+                params={{ time: formatLockCountdown(remainingMs) }}
+              />
             </span>
           )}
         </span>
-        <ChevronDown aria-hidden="true" size={20} className="text-ink-muted" />
+        <ChevronDown
+          aria-hidden="true"
+          size={20}
+          className="text-on-brand-muted"
+        />
       </button>
       {open && (
         <div

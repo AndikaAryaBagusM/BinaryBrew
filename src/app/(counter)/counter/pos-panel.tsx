@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Ban, Plus, QrCode, SlidersHorizontal, Sparkles } from "lucide-react";
+import { Plus, QrCode, SlidersHorizontal, Sparkles } from "lucide-react";
 import {
   type Ref,
   useEffect,
@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import { Button } from "@/components/button";
+import { FigureText } from "@/components/figure-text";
 import { QuantityStepper } from "@/components/quantity-stepper";
 import { t } from "@/i18n";
 import {
@@ -223,9 +224,9 @@ export function PosPanel({
               aria-pressed={category === each.id}
               onClick={() => setCategory(each.id)}
               className={cn(
-                "focus-ring h-14 shrink-0 cursor-pointer rounded-full border px-5.5 text-counter-body whitespace-nowrap transition-colors duration-100",
+                "focus-ring h-14 shrink-0 cursor-pointer rounded-full border-[1.5px] px-5.5 text-counter-body whitespace-nowrap transition-colors duration-100",
                 category === each.id
-                  ? "border-brand bg-brand text-on-brand"
+                  ? "border-brand-dark bg-brand-dark text-on-brand"
                   : "border-line bg-surface text-ink active:bg-select",
               )}
             >
@@ -245,7 +246,7 @@ export function PosPanel({
 
       <section
         aria-labelledby="cart-title"
-        className="flex shrink-0 flex-col gap-3 rounded-[16px] bg-surface p-4 shadow-card"
+        className="flex shrink-0 flex-col gap-3 rounded-key bg-surface p-4 shadow-card"
       >
         <div className="flex items-center">
           <h2 id="cart-title" className="flex-1 text-counter-title text-ink">
@@ -297,9 +298,13 @@ export function PosPanel({
           loading={sending}
           onClick={() => void charge()}
         >
-          {order
-            ? t("counter.charge", { price: formatRupiah(order.total) })
-            : t("counter.charge", { price: formatRupiah(0) })}
+          <span>
+            <FigureText
+              id="counter.charge"
+              figure="price"
+              params={{ price: formatRupiah(order ? order.total : 0) }}
+            />
+          </span>
         </Button>
       </section>
     </main>
@@ -356,24 +361,25 @@ function MenuTile({
       disabled={soldOut}
       onClick={onTap}
       className={cn(
-        "focus-ring flex size-full cursor-pointer flex-col items-start gap-2 rounded-card border border-line p-3.5 text-left transition-colors duration-100 disabled:cursor-not-allowed",
-        soldOut ? "bg-surface-sunken" : "bg-surface active:bg-select",
+        "focus-ring flex size-full cursor-pointer flex-col items-start gap-2 rounded-card p-3.5 text-left transition-colors duration-100 disabled:cursor-not-allowed",
+        soldOut
+          ? "bg-surface-sunken"
+          : "bg-surface shadow-card active:bg-select",
       )}
     >
       <span className="flex w-full items-center gap-2">
         <span
           aria-hidden="true"
           className={cn(
-            "flex size-10 items-center justify-center rounded-control text-counter-title",
-            soldOut ? "bg-line text-ink-muted" : "bg-select text-brand",
+            "flex size-10 items-center justify-center rounded-control font-mono text-counter-title font-medium",
+            soldOut ? "bg-line text-ink-muted" : "bg-select text-price",
           )}
         >
           {item.name.trim().charAt(0).toUpperCase()}
         </span>
         <span className="flex-1" />
         {soldOut ? (
-          <span className="flex items-center gap-1 rounded-full bg-status-expired-bg px-2 py-1 text-caption font-medium text-status-expired-fg">
-            <Ban aria-hidden="true" size={14} />
+          <span className="rounded-control border border-border-strong px-2 py-0.5 font-mono text-caption font-medium tracking-[0.12em] text-ink-muted uppercase">
             {t("menu.soldOut")}
           </span>
         ) : (
@@ -395,7 +401,7 @@ function MenuTile({
       </span>
       <span
         className={cn(
-          "mt-auto text-label",
+          "mt-auto font-mono text-label font-medium",
           soldOut ? "text-ink-muted" : "text-price",
         )}
       >
@@ -455,7 +461,7 @@ function CartRow({
           )
         }
       />
-      <p className="w-28 shrink-0 text-right text-counter-body text-price tabular-nums">
+      <p className="w-28 shrink-0 text-right font-mono text-counter-body font-medium text-price">
         {formatRupiah(Math.max(0, unit) * entry.quantity)}
       </p>
     </li>

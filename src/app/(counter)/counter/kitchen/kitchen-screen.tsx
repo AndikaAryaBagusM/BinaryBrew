@@ -4,8 +4,6 @@ import { ArrowLeft, LogOut, Volume2, VolumeX } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useId } from "react";
-import { BrandWordmark } from "@/components/brand-wordmark";
-import { Button } from "@/components/button";
 import { OrderCard } from "@/components/order-card";
 import { type MessageKey, t } from "@/i18n";
 import { orderAgeMinutes, type QueueStatus } from "@/lib/counter-queue";
@@ -21,6 +19,7 @@ import {
   useNow,
 } from "../use-counter-queue";
 import { lockStore } from "../use-idle-lock";
+import { CounterHeader, headerButton } from "../counter-header";
 import { QrClosedBadge } from "../qr-closed-badge";
 
 // S-10 Kitchen display (P3-06, FR-QF-06; Figma 16:3205, Design §6.2): only
@@ -71,12 +70,9 @@ export function KitchenScreen({
 
   return (
     <div className="flex h-dvh flex-col bg-bg">
-      <header className="flex h-18 shrink-0 items-center gap-4 border-b border-line bg-surface px-6">
-        <BrandWordmark />
-        <h1 className="text-counter-title text-ink">
-          {t("counter.kitchenTitle")}
-        </h1>
-        <p className="text-body text-ink-muted">
+      <CounterHeader>
+        <h1 className="text-counter-title">{t("counter.kitchenTitle")}</h1>
+        <p className="text-body text-on-brand-muted">
           {t("counter.kitchenUser", {
             name: user.name,
             role: t(roleLabel[user.role]),
@@ -85,37 +81,32 @@ export function KitchenScreen({
         <span className="flex-1" />
         {!orderingEnabled && <QrClosedBadge />}
         {user.role !== "barista" && (
-          <Link
-            href="/counter"
-            className="focus-ring flex h-14 items-center gap-2 rounded-full border border-line bg-surface px-5 text-counter-label text-ink active:bg-select"
-          >
+          <Link href="/counter" className={headerButton}>
             <ArrowLeft aria-hidden="true" size={22} />
             {t("counter.backToCounter")}
           </Link>
         )}
-        <Button
-          variant="secondary"
-          size="counter"
-          icon={
-            muted ? (
-              <VolumeX aria-hidden="true" />
-            ) : (
-              <Volume2 aria-hidden="true" />
-            )
-          }
+        <button
+          type="button"
           onClick={() => muteStore.set(muted ? null : "1")}
+          className={headerButton}
         >
+          {muted ? (
+            <VolumeX aria-hidden="true" size={22} />
+          ) : (
+            <Volume2 aria-hidden="true" size={22} />
+          )}
           {t(muted ? "counter.soundOff" : "counter.soundOn")}
-        </Button>
-        <Button
-          variant="ghost"
-          size="counter"
-          icon={<LogOut aria-hidden="true" />}
+        </button>
+        <button
+          type="button"
           onClick={() => void signOut()}
+          className={headerButton}
         >
+          <LogOut aria-hidden="true" size={22} />
           {t("counter.signOut")}
-        </Button>
-      </header>
+        </button>
+      </CounterHeader>
 
       {alert && (
         <p
@@ -167,7 +158,9 @@ function Column({
     <section aria-labelledby={id} className="flex min-h-0 flex-col gap-3">
       <h2 id={id} className="flex items-baseline gap-2 text-counter-title">
         <span className="text-ink">{title}</span>
-        <span className="text-ink-muted tabular-nums">{orders.length}</span>
+        <span className="font-mono font-medium text-ink-muted">
+          {orders.length}
+        </span>
       </h2>
       {orders.length === 0 ? (
         <p className="py-6 text-counter-body text-ink-muted">
