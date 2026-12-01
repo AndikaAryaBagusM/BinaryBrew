@@ -5,8 +5,8 @@ import { formatRupiah } from "@/lib/money";
 import type { PublicMenuItem } from "@/modules/menu/service";
 
 // Menu card (Design §5, C-01): name, short description, price and a "+"
-// button. Sold-out items stay visible, greyed, with "Habis" and a disabled
-// button. Without a photo, a tinted tile shows the first letter (§4.5).
+// button. Sold-out items stay visible with a muted price, a greyed tile, a
+// mono "HABIS" tag and a disabled button. Without a photo, a tinted tile shows the first letter (§4.5).
 // A promoted item shows a small "Rekomendasi" tag next to the price (Figma
 // "Menu card" 5:67), not when it is sold out.
 export type MenuItemCardProps = {
@@ -33,7 +33,7 @@ export function MenuItemCard({ item, onAdd }: MenuItemCardProps) {
         ) : (
           <div
             aria-hidden="true"
-            className="flex h-[66px] w-[88px] items-center justify-center rounded-control bg-select text-h1 text-price"
+            className="flex h-[66px] w-[88px] items-center justify-center rounded-control bg-select font-mono text-h1 font-medium text-price"
           >
             {item.name.charAt(0).toUpperCase()}
           </div>
@@ -51,8 +51,8 @@ export function MenuItemCard({ item, onAdd }: MenuItemCardProps) {
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
             <span
               className={cn(
-                "text-label",
-                soldOut ? "text-ink-muted line-through" : "text-price",
+                "font-mono text-label font-medium",
+                soldOut ? "text-ink-muted" : "text-price",
               )}
             >
               {formatRupiah(item.price)}
@@ -66,7 +66,7 @@ export function MenuItemCard({ item, onAdd }: MenuItemCardProps) {
           </div>
           <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
             {soldOut && (
-              <span className="rounded-full bg-surface-sunken px-2 py-0.5 text-caption font-semibold text-ink-muted">
+              <span className="rounded-control border border-border-strong px-2 py-0.5 font-mono text-caption font-medium tracking-[0.12em] text-ink-muted uppercase">
                 {t("menu.soldOut")}
               </span>
             )}

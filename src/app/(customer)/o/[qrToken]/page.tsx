@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { BrandBadge } from "@/components/brand-mark";
+import { t } from "@/i18n";
 import { CategoryTabs } from "./category-tabs";
 import { loadMenu } from "./load-menu";
 import { MenuSections } from "./menu-sections";
@@ -28,20 +30,28 @@ async function Menu({ qrToken }: { qrToken: string }) {
   if ("edgeState" in result) return result.edgeState;
   const { menu } = result;
 
+  // The indigo band and the blue category rail run edge to edge (Design §6.1);
+  // the band scrolls away and the rail sticks.
   return (
-    <div className="mx-auto flex w-full max-w-120 flex-1 flex-col">
-      <div className="sticky top-0 z-10 bg-bg">
-        <header className="flex items-center gap-2 px-4 pt-3 pb-1">
+    <div className="flex w-full flex-1 flex-col">
+      <header className="motif bg-brand-dark px-4 pt-4 pb-6 text-on-brand">
+        <div className="mx-auto flex max-w-112 items-center gap-3">
+          <BrandBadge className="size-11" />
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-h1 text-ink">{menu.shopName}</h1>
-            <p className="truncate text-caption text-ink-muted">{menu.table}</p>
+            <h1 className="truncate text-h2">{menu.shopName}</h1>
+            <p className="truncate font-mono text-caption tracking-[0.12em] text-on-brand-muted uppercase">
+              {menu.table}
+            </p>
           </div>
           <MyOrders />
-        </header>
-        <CategoryTabs
-          categories={menu.categories.map(({ id, name }) => ({ id, name }))}
-        />
-      </div>
+        </div>
+        <p className="mx-auto mt-5 max-w-112 text-h1 text-balance">
+          {t("menu.greeting")}
+        </p>
+      </header>
+      <CategoryTabs
+        categories={menu.categories.map(({ id, name }) => ({ id, name }))}
+      />
       <MenuSections menu={menu} qrToken={qrToken} />
     </div>
   );

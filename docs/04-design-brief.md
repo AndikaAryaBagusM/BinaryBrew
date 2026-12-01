@@ -132,7 +132,7 @@ Dark mode for customer and owner screens is optional (Phase 3); the Counter and 
 
 | Style | Size / weight | Where |
 |---|---|---|
-| Display | 56–96 px / 800 (700 in mono) | Order number on C-06, S-04 |
+| Display | 56–96 px; mono medium (500) on C-06 (the token still defaults to 800 for screens not yet redesigned) | Order number on C-06, S-04 |
 | Board number | Ready 150 px, Preparing 112 px / 800 (at 1920 px wide; scales with the screen) | T-01 |
 | H1 | 24 px / 700 | Screen titles |
 | H2 | 18 px / 700 | Section titles |
@@ -140,13 +140,13 @@ Dark mode for customer and owner screens is optional (Phase 3); the Counter and 
 | Caption | 13 px / 400 | Metadata, never for critical information |
 | Counter body | 18 px / 500 | Tablet text |
 | Display M | 40 px / 800 | Secondary large numbers |
-| Amount | 40 px / 800 (token `text-amount`); at large text sizes it grows only until the digits would overflow a 360 px phone (P3-08) | C-05 amount |
+| Amount | 40 px, mono medium (token `text-amount`); at large text sizes it grows only until the digits would overflow a 360 px phone (P3-08; floor lowered for mono digits in R-02) | C-05 amount |
 | Button label | 16 px / 600; Counter 18 px / 600 | Button text |
 | Counter title | 22 px / 700 | Counter section titles, menu tiles |
 | Counter number | 32 px / 800 | Queue numbers on order cards, PIN keys |
 | Owner body | 14 px / 400 | Owner tables (laptop); customer screens stay at 16 px |
 
-The surface tasks R-02 to R-05 move the number styles to `font-mono`.
+Numbers in mono use medium weight (500), never bold, so they read as the logo's lettering rather than a terminal; the amber cart count is the one bold exception. R-02 moved the customer screens to mono; R-03 to R-05 move the others.
 
 ### 4.4 Shape, spacing, depth
 
@@ -162,19 +162,20 @@ Menu photos optional per item. When missing, show a `select` tile with the first
 
 ### 4.6 The motif
 
-The `motif` utility prints the 0}0 mark as a faint half-drop repeat (96 × 80 px tile, 10 % of the field's text colour) behind an element's content, like a batik cap stamp on cloth. Use it only on `brand-dark` or `brand` fields (headers, the cart bar, the order-number field, the board), never behind cards, body text or inputs, and at most once per screen region. It is decoration: it never carries meaning and assistive technology ignores it.
+The `motif` utility prints the 0}0 mark as a faint half-drop repeat (96 × 80 px tile, 8 % of the field's text colour) behind an element's content, like a batik cap stamp on cloth. Use it only on `brand-dark` or `brand` fields (headers, the cart bar, the order-number field, the board), never behind cards, body text or inputs, and at most once per screen region. It is decoration: it never carries meaning and assistive technology ignores it.
 
 ## 5. Components
 
 | Component | Variants and states |
 |---|---|
 | Button | Primary, secondary, destructive, ghost; default, pressed, disabled, loading. Sizes: customer 48 px high, Counter 56–64 px |
-| Menu card | With photo, without photo, sold out (greyed, label "Habis"), promoted (small "Rekomendasi" tag) |
-| Category tabs | Sticky, horizontal scroll, selected state with a `brand` underline |
+| Menu card | With photo, without photo (letter tile), sold out (greyed tile, muted price, mono "HABIS" tag, disabled button), promoted (small "Rekomendasi" tag). Prices in mono |
+| Category rail | Sticky logo-blue band of pills, horizontal scroll; the selected pill lifts to white with indigo text |
 | Quantity stepper | − / count / +; minimum 44 px targets |
 | Modifier group | Radio list (max 1) or checkbox list (max > 1); shows "Wajib pilih" when min ≥ 1; price delta on the right |
 | Bottom sheet | Drag handle, title, content, sticky action bar |
-| Cart bar | Sticky bottom bar with item count and total |
+| Cart bar | Indigo bar floating at the bottom with the motif: the amber item count (the customer's own order), "Lihat keranjang", the mono total and a chevron |
+| Logo band | Compact indigo band with the wordmark, on customer screens without another header (C-08, empty cart) |
 | Status chip | Waiting, Paid ("Baru"), Preparing, Ready, Completed, Expired, Voided; sizes S and L |
 | Order card (Counter) | New (highlight pulse for 5 s), preparing, ready; shows number, items, age in minutes, one primary action |
 | Queue number tile (board) | Preparing and Ready variants |
@@ -189,7 +190,9 @@ The `motif` utility prints the 0}0 mark as a faint half-drop repeat (96 × 80 px
 ### 6.1 Customer (portrait)
 
 - Single column, 16 px side gutters, content max width 480 px centred on larger screens.
-- Sticky header (shop name, "Pesanan saya") and sticky category tabs; sticky bottom cart bar once the cart has items.
+- Indigo bands and the category rail run edge to edge; the content column stays 480 px wide.
+- C-01: an indigo header band with the motif (logo badge, shop name, table in mono, "Pesanan saya", the greeting "Mau pesan apa hari ini?") scrolls away; the logo-blue category rail sticks; the indigo cart bar floats at the bottom once the cart has items.
+- C-03 has a compact sticky indigo band with the back link and title; C-05 an indigo band with the title, amount and countdown, the QR card overlapping it.
 - Safe-area padding at the bottom for iPhone home indicator.
 
 ### 6.2 Counter (landscape, 1280×800)
@@ -227,7 +230,7 @@ Left navigation, starting with RINGKASAN › Dasbor (on phones, a bottom tab bar
 
 ### Customer
 
-**C-01 Menu.** Header with shop name and a "Pesanan saya" link (appears only if the browser holds recent orders). Category tabs. Item cards: name, short description, price, "+" button. Sold-out cards show "Habis" and are disabled. Cart bar appears after the first item. *States:* loading skeleton; invalid QR (C-08); ordering off (C-08); empty category.
+**C-01 Menu.** Indigo header band (R-02) with the logo badge, the shop name, the table in mono, a "Pesanan saya" link (appears only if the browser holds recent orders) and the greeting "Mau pesan apa hari ini?". Category rail. Item cards: name, short description, price, "+" button. Sold-out cards show "Habis" and are disabled. Cart bar appears after the first item. *States:* loading skeleton; invalid QR (C-08); ordering off (C-08); empty category.
 
 **C-02 Customization sheet.** Item name and price at the top; modifier groups in order; quantity stepper; sticky button "Tambah • Rp 25.000" with the live price. Required groups block the button and highlight the group with "Wajib pilih". Defaults are pre-selected.
 
@@ -235,13 +238,13 @@ Left navigation, starting with RINGKASAN › Dasbor (on phones, a bottom tab bar
 
 **C-04 Recommendation sheet.** Appears once, after tapping Pay, before the payment is created. Title "Sering dipesan bersama". Up to 2 cards with name, price and "Tambah". Buttons: "Tambah" per card; "Lanjut bayar" as the primary action; there is no way to get stuck. If nothing to suggest, skip the sheet. Never show it more than once per checkout. Confidence percentages are **not** shown to customers. The line "Pelanggan lain sering menambahkan ini…" shows only for suggestions from rules, not for the promoted fallback. "Tambah" turns the card into "Ditambahkan" and the button into "Lanjut bayar • {total}"; an item whose required option has no default opens C-02 first. Closing the sheet also goes on to payment.
 
-**C-05 Payment.** Large QR, amount in display style ("Rp 40.000"), countdown ("Bayar dalam 09:41"), short instruction ("Buka aplikasi bank atau e-wallet, scan, lalu bayar"). Nothing to tap while waiting except "Kembali ke keranjang" (cancels the pending charge only if unpaid). On success the screen transitions to C-06 automatically. *Mock provider only:* a clearly marked "Simulasi bayar" button appears in development builds.
+**C-05 Payment.** Large QR on a white card (dark on white, for scanning), amount in mono display style ("Rp 40.000"), countdown ("Bayar dalam 09:41", only the time in mono), short instruction ("Buka aplikasi bank atau e-wallet, scan, lalu bayar"). Nothing to tap while waiting except "Kembali ke keranjang" (cancels the pending charge only if unpaid). On success the screen transitions to C-06 automatically. *Mock provider only:* a clearly marked "Simulasi bayar" button appears in development builds.
 
-**C-06 Status.** Order number in Display style ("#014"). A three-step tracker: Diterima → Disiapkan → Siap diambil. Text under it: "Pesananmu sedang disiapkan". Items summary and a link to the receipt. At Ready: the tracker turns to the Ready colour, the heading becomes "Pesanan siap diambil!", the phone vibrates and plays a short sound (only after the first user interaction, as browsers require). A small note: "Layar ini otomatis diperbarui".
+**C-06 Status.** The order number in Display style ("#014", mono, medium weight) is the only headline, on an indigo motif field with "Nomor pesananmu" below it; the heading element holds both. A three-step tracker: Diterima → Disiapkan → Siap diambil. Text under it: "Pesananmu sedang disiapkan". Items summary and a link to the receipt. At Ready: the number and the line under it turn amber (`signal`) in place, the number is stamped once (scale and fade, 400 ms, reduced motion skips it), the tracker turns to the Ready colour, the line becomes "Pesanan siap diambil!", the phone vibrates and plays a short sound (only after the first user interaction, as browsers require). A small note: "Layar ini otomatis diperbarui".
 
 **C-07 Receipt.** Shop name, date and time, order number, items with options, subtotal, service charge (if any), total, tax included (if any), payment method, "Terima kasih". Print-friendly CSS.
 
-**C-08 Edge states.** One layout (icon, title, one sentence, one button) with these variants:
+**C-08 Edge states.** The logo band, then one layout (icon, title, one sentence, one button) with these variants:
 
 | Variant | Title | Action |
 |---|---|---|
@@ -323,6 +326,7 @@ Tone: friendly, short, polite but not stiff. Use "kamu" for customers, "Anda" in
 | `menu.soldOut` | Habis |
 | `menu.recommended` | Rekomendasi |
 | `menu.myOrders` | Pesanan saya |
+| `menu.greeting` | Mau pesan apa hari ini? |
 | `menu.addItem` | Tambah {name} |
 | `menu.categoriesLabel` | Kategori menu |
 | `menu.emptyCategory` | Belum ada menu di kategori ini |

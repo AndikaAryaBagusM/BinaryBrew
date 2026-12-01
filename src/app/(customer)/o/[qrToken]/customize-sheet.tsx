@@ -87,7 +87,9 @@ export function CustomizeSheet({
     >
       <div className="flex flex-col gap-5">
         <div>
-          <p className="text-label text-price">{formatRupiah(item.price)}</p>
+          <p className="font-mono text-label font-medium text-price">
+            {formatRupiah(item.price)}
+          </p>
           {item.description && (
             <p className="mt-1 text-body text-ink-muted">{item.description}</p>
           )}

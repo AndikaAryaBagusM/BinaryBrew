@@ -39,7 +39,10 @@ export function SuggestionSheet({
             <span className="text-body text-ink-muted">
               {t("reco.totalNow")}
             </span>
-            <span data-testid="reco-total" className="text-label text-ink">
+            <span
+              data-testid="reco-total"
+              className="font-mono text-label font-medium text-ink"
+            >
               {formatRupiah(total)}
             </span>
           </div>
@@ -70,7 +73,7 @@ export function SuggestionSheet({
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-label text-ink">{suggestion.name}</p>
-                <p className="text-label text-price">
+                <p className="font-mono text-label font-medium text-price">
                   {formatRupiah(suggestion.price)}
                 </p>
               </div>

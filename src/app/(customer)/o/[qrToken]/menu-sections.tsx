@@ -54,8 +54,8 @@ export function MenuSections({
       <main
         className={
           count > 0
-            ? "flex flex-col gap-6 px-4 pt-4 pb-28"
-            : "flex flex-col gap-6 px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
+            ? "mx-auto flex w-full max-w-120 flex-col gap-6 px-4 pt-5 pb-32"
+            : "mx-auto flex w-full max-w-120 flex-col gap-6 px-4 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
         }
       >
         {menu.categories.map((category) => (
@@ -63,9 +63,9 @@ export function MenuSections({
             key={category.id}
             id={`kategori-${category.id}`}
             aria-labelledby={`judul-${category.id}`}
-            // scroll-mt clears the sticky header and tabs; the last section
+            // scroll-mt clears the sticky category rail; the last section
             // is tall enough to scroll under them, so its tab can be current.
-            className="scroll-mt-28 last:min-h-[calc(100dvh-7rem)]"
+            className="scroll-mt-20 last:min-h-[calc(100dvh-5rem)]"
           >
             <h2 id={`judul-${category.id}`} className="mb-3 text-h2 text-ink">
               {category.name}

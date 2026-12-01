@@ -108,8 +108,8 @@ export function ModifierGroup({
             <span
               className={
                 counter
-                  ? "text-caption font-medium text-price"
-                  : "text-body text-ink-muted"
+                  ? "font-mono text-caption font-medium text-price"
+                  : "font-mono text-body text-ink-muted"
               }
             >
               {formatPriceDelta(option.priceDelta)}
