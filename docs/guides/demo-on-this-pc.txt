@@ -1,0 +1,178 @@
+BINARY BREW: RUNNING THE DEMO ON THIS PC
+========================================
+
+How to run the 8-minute demo (docs/06 §6) on this Windows PC with demo
+data. The PC runs everything: the database in Docker Desktop, the app and the
+worker. A phone, a tablet and a TV (or extra browser windows) open it over
+the shop Wi-Fi. Screenshots of every screen are in docs/screenshots/.
+
+Commands go in a terminal opened in C:\Users\andik\BinaryBrew (PowerShell
+or Git Bash). Type them one line at a time.
+
+
+1. WHAT YOU NEED
+----------------
+
+  - This PC, plugged in, with Docker Desktop installed.
+  - A phone (the customer). It must be on the SAME Wi-Fi as the PC.
+  - The Counter: a tablet on the same Wi-Fi, or a second browser window on
+    the PC.
+  - The queue board: a TV or monitor with a browser, or a third browser
+    window.
+  - The owner's screens: a browser window on the PC.
+
+  No phone? In Chrome on the PC press F12, then Ctrl+Shift+M (device
+  toolbar) and pick a phone. Use the "Meja 1" link from step 4.
+
+  Wi-Fi warning: guest and campus Wi-Fi often stop devices from seeing each
+  other. If the phone cannot open the PC's address, turn on the phone's
+  hotspot, connect the PC to it, and use the PC's new address (step 2).
+
+
+2. ONE-TIME SETUP (already done on this PC; check before the demo day)
+----------------------------------------------------------------------
+
+  a) .env exists, with PAYMENT_PROVIDER=mock and every SEED_* line filled.
+     The owner email, password and PIN, and the staff PIN, are the values in
+     .env. Never show this file on the projector.
+  b) The recommendation job's Python setup:  npm run reco:setup
+  c) The PC's Wi-Fi address. Run  ipconfig  and take the IPv4 address of the
+     Wi-Fi adapter (e.g. 192.168.1.20), not a "vEthernet", VirtualBox or
+     Hyper-V one. In .env set:
+         APP_BASE_URL=http://192.168.1.20:3000
+     This address changes when you join another network: check it again on
+     the demo day, at the place of the demo.
+  d) The first time Node.js asks, allow it through the Windows firewall for
+     PRIVATE networks.
+
+
+3. BEFORE THE AUDIENCE ARRIVES (about 20 minutes)
+------------------------------------------------
+
+ 1. Start Docker Desktop and wait until it says "Engine running". Then:
+        npm run db:up
+
+ 2. Load fresh demo data. This DELETES everything in the local development
+    database (only that one; it refuses any other):
+        npm run db:reset -- --yes
+        npm run db:seed
+        npm run seed:orders
+        npm run reco:run
+    db:seed prints the table QR links ("Meja 1 http://.../o/..."). They are
+    new after every reset, so scan or print them again after each reset.
+    reco:run prints the top rules (support, confidence, lift). Keep that
+    window visible: you will explain it in demo step 2.
+
+ 3. Start the app and the worker, each in its own terminal, and leave both
+    open:
+        npm run dev
+        npm run worker
+    (The worker expires unpaid orders and clears collected ones every 30 s.)
+
+ 4. Open the screens (192.168.1.20 stands for your address from step 2c):
+    - Counter (tablet or window 2):
+        http://192.168.1.20:3000/api/dev/counter-device
+      This makes that browser the Counter tablet. Tap "Rina" and enter the
+      staff PIN (SEED_STAFF_PIN). The header pill should say "Suara aktif"
+      (tapping it turns the sound off). Browsers allow sound only after a
+      first tap on the page; typing the PIN counts.
+    - Board (TV or window 3):  http://192.168.1.20:3000/board , then F11
+      for full screen.
+    - Owner (window 4):  http://192.168.1.20:3000/owner/login , sign in with
+      SEED_OWNER_EMAIL and SEED_OWNER_PASSWORD. Open "Kode QR" to show the
+      Meja 1 code on screen, or have the link from step 2 ready.
+    - Phone: scan the Meja 1 QR. The menu should open.
+
+ 5. Warm up. The development server builds each page the first time it is
+    opened, which can take 10-30 seconds. Click through every page you will
+    show once (menu, cart, payment, status, the owner pages), then do one
+    full test order, so nothing is slow in front of the audience. The test
+    order is fine to leave: it is just one more order.
+
+ 6. In the owner's Pengaturan, set "Batas waktu pembayaran" to 1 minute
+    (needed for demo step 7). Remember to set it back afterwards.
+
+
+4. THE DEMO SCRIPT (about 8 minutes, docs/06 §6)
+------------------------------------------------
+
+ 1. Introduce the setup: phone = customer at Meja 1, tablet = Counter, TV =
+    queue board, laptop = owner. Payments are a mock for the demo.
+
+ 2. Recommendations (owner > Rekomendasi, or the reco:run output). Say that
+    the order history is SEEDED: about 2,000 generated orders over 60 days
+    with planted pairings, and the job must find them again. Explain with
+    Kopi Susu Gula Aren -> Croissant:
+      - support ~0.11: about 11 % of all orders contain both;
+      - confidence ~0.35: of the orders with Kopi Susu, ~35 % also have a
+        Croissant;
+      - lift ~2.1: a Croissant is about twice as likely with Kopi Susu as in
+        an average order, so the pairing is real, not chance.
+    Do the same for one more rule (e.g. Americano -> Brownie, lift ~2.95).
+
+ 3. Phone: menu > Kopi Susu Gula Aren > pick options > Tambah > cart >
+    "Bayar dengan QRIS". The sheet "Sering dipesan bersama" suggests
+    Croissant: that comes from the rule just shown. Tap Tambah, then
+    "Lanjut bayar".
+
+ 4. Phone: "Simulasi bayar" stands in for the customer's banking app. The
+    phone shows the queue number; the Counter chimes and the order appears.
+
+ 5. Counter: "Mulai" (the board shows the number under "Sedang disiapkan"),
+    then "Siap": the phone vibrates and shows "Pesanan siap diambil!", and
+    the board moves the number to "Siap diambil" with an amber flash. Then
+    "Diambil": it leaves the board.
+
+ 6. Walk-in at the Counter: tap a few items > Bayar > "Pelanggan bayar lewat
+    QR kios" > type a reference (e.g. 4821) > "Konfirmasi dibayar" > the
+    owner enters the owner PIN. Then owner > Log audit: the row
+    payment.manual_confirm shows who confirmed it, on which device, with the
+    reference.
+
+ 7. Expiry: on the phone, order again and stop at the payment screen. Wait
+    a little over a minute: the worker expires it, the phone shows "Waktu
+    pembayaran habis", and no queue number was used (the next paid order
+    gets the next number).
+
+ 8. Webhook replay: place one more order and stop at the payment screen.
+    Copy the code at the end of its address (the part after /s/) and run:
+        npm run demo:replay-webhook -- <that code>
+    The first send says "paid", the second "duplicate": a payment is
+    processed exactly once, even when the bank sends the same message twice.
+
+  If there is time: Bahan & stok (the sale deducted ingredients), HPP &
+  margin, the Dasbor, the kitchen display (/counter/kitchen) and the "Habis"
+  panel on the Counter.
+
+
+5. AFTERWARDS
+-------------
+
+  - Set "Batas waktu pembayaran" back to its old value (default 10 minutes).
+  - Stop the app and the worker with Ctrl+C in their terminals. Docker
+    Desktop can stay open or be closed; the data stays.
+  - Before the next rehearsal, repeat section 3 step 2 for clean data.
+
+
+6. IF SOMETHING GOES WRONG
+--------------------------
+
+  - Phone cannot open the page: same Wi-Fi? Right address in APP_BASE_URL
+    (ipconfig again)? Firewall allowed for private networks? Guest Wi-Fi?
+    Use the phone hotspot (section 1). After changing .env, restart
+    npm run dev.
+  - "Kode QR sudah tidak berlaku": the QR is from before the last reset.
+    Scan the new one from owner > Kode QR.
+  - npm run db:up fails: Docker Desktop is not running yet.
+  - "Port 3000 is in use": another npm run dev is still open; close it (or
+    the Playwright tests are running: never run test:e2e during a demo).
+  - No suggestion sheet in step 3: reco:run was not run after the reset, or
+    the cart already has the suggested item.
+  - No chime on the Counter: the pill must say "Suara aktif"; the page
+    must have been tapped once since it was opened (signing in counts);
+    check the tablet's volume.
+  - The Counter shows "ask the owner to register this device": open
+    /api/dev/counter-device on it again (works only with npm run dev).
+  - Everything is slow: pages were not warmed up (section 3 step 5).
+  - Last resort: the screenshots in docs/screenshots/ show every screen, in
+    the same order as the script.

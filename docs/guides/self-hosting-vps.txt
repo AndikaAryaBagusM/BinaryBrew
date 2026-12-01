@@ -1,0 +1,374 @@
+BINARY BREW: SELF-HOSTING ON YOUR OWN VPS (TRIAL SERVER)
+========================================================
+
+This puts the app on a rented Linux server with a domain and HTTPS, so the
+owner and staff can try it from the shop and from home. It follows the
+"Host online" path in docs/02 §14, but on one self-managed VPS instead of a
+managed host. Versions are not repeated here: use the ones in
+docs/versions.md.
+
+Commands are for Ubuntu Server 24.04 LTS. Replace:
+    order.example.com   your (sub)domain
+    deploy              the Linux user that runs the app
+
+
+0. READ THIS FIRST: IT IS A TRIAL SERVER, NOT FOR REAL MONEY YET
+-----------------------------------------------------------------
+
+Payments are still the mock (PAYMENT_PROVIDER=mock; a real gateway adapter
+is Phase 4, docs/06 §11). On a public server that means:
+
+  - Anyone who can open the site can press "Simulasi bayar" (or call
+    /api/dev/mock-pay) and get a paid order with a queue number, without
+    paying.
+  - A customer's real QRIS payment cannot be confirmed by the app, except
+    by staff through the manual "Konfirmasi dibayar" path.
+
+So until the payment adapter exists, this guide keeps the WHOLE site behind
+a password at the web server (section 7). Phones that scan a table QR get a
+login prompt first, which is fine for a trial with the owner and staff. Do
+not print QR codes for real customers or remove the password before Phase 4.
+
+Other limits: the shop needs internet to use it (accepted risk D6: phone
+hotspot plus the paper fallback). The app is built for one app process (rate
+limits live in memory, docs/02 §9), so run one copy only.
+
+
+1. WHAT YOU NEED
+----------------
+
+  - A VPS with Ubuntu Server 24.04 LTS, at least 2 vCPU, 2 GB RAM (4 GB is
+    more comfortable for `npm run build`) and 20 GB disk. A provider with a
+    Jakarta or Singapore region keeps it fast for the shop.
+  - A domain or subdomain whose DNS you control. Create an A record
+    order.example.com -> the VPS's IPv4 address (and AAAA for IPv6 if any).
+  - An SSH key on your PC (`ssh-keygen -t ed25519` if you have none).
+  - Access to the GitHub repository from the server (section 4).
+
+
+2. PREPARE THE SERVER (as root, once)
+-------------------------------------
+
+    adduser deploy
+    usermod -aG sudo deploy
+    mkdir -p /home/deploy/.ssh
+    cp ~/.ssh/authorized_keys /home/deploy/.ssh/
+    chown -R deploy:deploy /home/deploy/.ssh && chmod 700 /home/deploy/.ssh
+
+    # Sign-in with keys only; no root login.
+    sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication no/;
+            s/^#\?PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config
+    systemctl restart ssh
+
+    # Firewall: only SSH and the web.
+    ufw allow OpenSSH && ufw allow 80,443/tcp && ufw enable
+
+    # Security updates on their own; Jakarta time.
+    apt update && apt -y upgrade && apt -y install unattended-upgrades git
+    timedatectl set-timezone Asia/Jakarta
+
+    # 2 GB swap, so the build does not run out of memory on a small VPS.
+    fallocate -l 2G /swapfile && chmod 600 /swapfile
+    mkswap /swapfile && swapon /swapfile
+    echo '/swapfile none swap sw 0 0' >> /etc/fstab
+
+Open a second SSH window as deploy and check it works BEFORE closing the root
+one. From here on, work as deploy.
+
+
+3. INSTALL THE TOOLS
+--------------------
+
+Docker (for PostgreSQL only, as on the PC): follow "Install using the apt
+repository" at https://docs.docker.com/engine/install/ubuntu/ , then:
+
+    sudo usermod -aG docker deploy      # sign out and in again
+
+Node.js: the major version in docs/versions.md, from NodeSource
+(https://github.com/nodesource/distributions), e.g. for major 24:
+
+    curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
+    sudo apt -y install nodejs build-essential
+    node --version                      # must match docs/versions.md
+
+Python for the recommendation job (`reco.ts` calls `python3.13`; Ubuntu
+24.04 ships 3.12, so take 3.13 from the deadsnakes PPA):
+
+    sudo add-apt-repository -y ppa:deadsnakes/ppa
+    sudo apt -y install python3.13 python3.13-venv
+
+Caddy (web server with automatic HTTPS): follow "Debian, Ubuntu, Raspbian"
+at https://caddyserver.com/docs/install .
+
+
+4. GET THE CODE
+---------------
+
+The repository is private. Give the server read-only access with a deploy
+key:
+
+    ssh-keygen -t ed25519 -f ~/.ssh/github_deploy -N ""
+    cat ~/.ssh/github_deploy.pub
+    # GitHub > repository > Settings > Deploy keys > Add (read only)
+    printf 'Host github.com\n  IdentityFile ~/.ssh/github_deploy\n' >> ~/.ssh/config
+
+    sudo mkdir -p /srv/binarybrew && sudo chown deploy:deploy /srv/binarybrew
+    git clone git@github.com:AndikaAryaBagusM/BinaryBrew.git /srv/binarybrew/app
+    cd /srv/binarybrew/app
+    npm ci          # dev tools are needed too: drizzle-kit, tsx, the worker
+
+
+5. DATABASE
+-----------
+
+Do NOT use the repository's docker-compose.yml on the server: it has the
+development password and publishes port 5432 on every network interface,
+and Docker opens published ports past ufw. Make a server-only compose file
+outside the repository instead:
+
+    mkdir -p /srv/binarybrew/db && cd /srv/binarybrew/db
+    openssl rand -hex 24          # the database password; keep it safe
+
+/srv/binarybrew/db/compose.yml (the image line must be the same as in the
+repository's docker-compose.yml):
+
+    name: binarybrew-prod
+    services:
+      db:
+        image: postgres:<same tag as docker-compose.yml>
+        restart: unless-stopped
+        environment:
+          POSTGRES_USER: binarybrew
+          POSTGRES_PASSWORD: <the password from above>
+          POSTGRES_DB: binarybrew
+        ports: ["127.0.0.1:5432:5432"]     # this machine only
+        volumes: ["pgdata:/var/lib/postgresql/data"]
+        healthcheck:
+          test: ["CMD-SHELL", "pg_isready -U binarybrew -d binarybrew"]
+          interval: 5s
+          retries: 10
+    volumes:
+      pgdata:
+
+    chmod 600 compose.yml
+    docker compose up -d --wait
+
+
+6. CONFIGURE AND BUILD THE APP
+------------------------------
+
+    cd /srv/binarybrew/app
+    cp .env.example .env && chmod 600 .env
+
+Fill in .env (new secrets for the server, never the ones from your PC):
+
+    DATABASE_URL=postgres://binarybrew:<db password>@localhost:5432/binarybrew
+    APP_BASE_URL=https://order.example.com
+    TOKEN_HASH_PEPPER=<node -e "console.log(require('crypto').randomBytes(32).toString('hex'))">
+    PAYMENT_PROVIDER=mock
+    PAYMENT_WEBHOOK_SECRET=<another one like the pepper>
+    TZ=Asia/Jakarta
+    # First run only (section 6 step 2), then delete these lines:
+    SEED_OWNER_EMAIL=<the owner's email>
+    SEED_OWNER_PASSWORD=<12+ characters>
+    SEED_OWNER_PIN=<4-6 digits>
+    SEED_STAFF_PIN=<4-6 digits>
+    SEED_COUNTER_DEVICE_TOKEN=<node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))">
+    # Leave TEST_DATABASE_URL out: tests never run on the server.
+
+APP_BASE_URL must be the final https address: QR codes and receipt links use
+it, and an https address turns on Secure cookies. Changing the domain later
+means reprinting every QR code.
+
+Then:
+
+    npm run db:migrate
+    npm run db:seed        # creates the owner; also the demo menu (see below)
+    npm run reco:setup     # Python venv for the nightly recommendation job
+    npm run build
+
+About db:seed: it always loads the demo shop with the owner account. That
+is fine for a trial. Before real use, read docs/guides/real-data-setup.txt
+part 4. Never run `npm run seed:orders`, `npm run load:test` or the tests on
+the server. After the first run, delete the SEED_* lines from .env.
+
+
+7. RUN IT ALL THE TIME (systemd)
+--------------------------------
+
+The app listens only on 127.0.0.1, so it can be reached only through Caddy.
+Caddy sets the real client address that the rate limits use (a client
+cannot fake it).
+
+/etc/systemd/system/binarybrew-web.service
+
+    [Unit]
+    Description=Binary Brew web app
+    After=network-online.target docker.service
+    Wants=network-online.target
+
+    [Service]
+    User=deploy
+    WorkingDirectory=/srv/binarybrew/app
+    Environment=NODE_ENV=production
+    ExecStart=/usr/bin/npm run start -- -H 127.0.0.1 -p 3000
+    Restart=always
+    RestartSec=5
+
+    [Install]
+    WantedBy=multi-user.target
+
+/etc/systemd/system/binarybrew-worker.service: the same, except
+Description=Binary Brew worker and ExecStart=/usr/bin/npm run worker. The
+worker expires unpaid orders, completes uncollected Ready orders every 30 s,
+and starts the Apriori job between 03:00 and 04:00.
+
+    sudo systemctl daemon-reload
+    sudo systemctl enable --now binarybrew-web binarybrew-worker
+    curl -s http://127.0.0.1:3000/api/health   # {"data":{"status":"ok",...}}
+
+Caddy, /etc/caddy/Caddyfile. Make the password hash with
+`caddy hash-password` and type the password when asked:
+
+    order.example.com {
+        # No "encode" line: Next.js already compresses its responses and
+        # must not have the live-update stream (SSE) compressed or buffered.
+
+        # Trial: the whole site needs a password (section 0). The health
+        # check stays open for an uptime monitor.
+        @private not path /api/health
+        basic_auth @private {
+            tamu <hash from caddy hash-password>
+        }
+
+        reverse_proxy 127.0.0.1:3000
+    }
+
+    sudo systemctl reload caddy
+
+(Older Caddy versions spell it `basicauth`.) Caddy gets and renews the HTTPS
+certificate by itself once DNS points at the server. Live updates (SSE) work
+through Caddy without extra settings.
+
+Open https://order.example.com/owner/login, enter the trial password, then
+the owner's email and password.
+
+
+8. FIRST USE
+------------
+
+  - Counter tablet: /api/dev/counter-device works in development only. On
+    the tablet, open /owner/login, sign in as the owner, go to Pengguna &
+    perangkat, press "Daftarkan perangkat ini", sign out, then staff sign in
+    at /counter with their PIN.
+  - Queue board: open https://order.example.com/board on the TV's browser.
+  - Owner: change the seeded PINs and add the real staff in Pengguna &
+    perangkat.
+  - Each browser asks for the trial password and usually remembers it
+    until it is closed. On the tablet and the TV, tick "remember" if the
+    browser offers it.
+
+
+9. BACKUPS (do this on day one)
+-------------------------------
+
+The database is the only thing that matters; the code is in GitHub.
+
+/srv/binarybrew/backup.sh
+
+    #!/bin/sh
+    set -eu
+    dir=/srv/binarybrew/backups
+    mkdir -p "$dir"
+    file="$dir/binarybrew-$(date +%Y%m%d-%H%M).sql.gz"
+    docker compose -f /srv/binarybrew/db/compose.yml exec -T db \
+      pg_dump -U binarybrew --no-owner binarybrew | gzip > "$file"
+    find "$dir" -name 'binarybrew-*.sql.gz' -mtime +14 -delete
+
+    chmod 700 /srv/binarybrew/backup.sh
+    crontab -e      # add:  30 2 * * * /srv/binarybrew/backup.sh
+
+A backup that stays on the VPS dies with the VPS. Copy it off the machine
+too, e.g. pull it to your PC each week:
+
+    scp deploy@order.example.com:/srv/binarybrew/backups/*.sql.gz D:\backups\binarybrew\
+
+or use rclone to cloud storage. The dumps contain staff password and PIN
+hashes and the audit log, so keep them private.
+
+Test a restore once a month: create an empty database next to the real one
+and load the latest dump into it:
+
+    cd /srv/binarybrew/db
+    docker compose exec -T db createdb -U binarybrew restore_test
+    gunzip -c ../backups/<latest>.sql.gz | docker compose exec -T db psql -U binarybrew -d restore_test -q
+    docker compose exec -T db psql -U binarybrew -d restore_test -c "select count(*) from orders"
+    docker compose exec -T db dropdb -U binarybrew restore_test
+
+
+10. UPDATING TO A NEW VERSION
+-----------------------------
+
+After a PR is merged into main:
+
+    /srv/binarybrew/backup.sh
+    cd /srv/binarybrew/app
+    git pull
+    npm ci
+    npm run db:migrate          # forward-only migrations
+    npm run build
+    sudo systemctl restart binarybrew-web binarybrew-worker
+    curl -s http://127.0.0.1:3000/api/health
+
+If requirements.txt in jobs/apriori changed, run `npm run reco:setup` again.
+The site is down for about a minute during the restart; update outside
+opening hours (07.00-22.00).
+
+If something breaks: `git checkout <previous commit>`, `npm ci`,
+`npm run build`, restart. A migration cannot be undone, so if the problem is
+in the database, restore the backup taken just before the update.
+
+
+11. WATCHING IT
+---------------
+
+  - Logs:        journalctl -u binarybrew-web -f   (and -u binarybrew-worker)
+  - Status:      systemctl status binarybrew-web binarybrew-worker caddy
+  - Uptime:      a free monitor (e.g. UptimeRobot) on
+                 https://order.example.com/api/health; it answers 503 when
+                 the database is down.
+  - Disk:        df -h every few weeks (backups and Docker grow).
+  - Security:    run `npm audit` before each update.
+
+
+12. TROUBLESHOOTING
+-------------------
+
+  - "Invalid environment variables" in the log: a line in .env is missing or
+    wrong; the message names it. Secrets must be 64+ hex characters.
+  - Owner login does not stick: APP_BASE_URL must be the https address the
+    browser uses.
+  - Counter or board stops updating live: check that Caddy, not the browser,
+    talks to port 3000, and that no other proxy (e.g. Cloudflare) buffers
+    responses. The pages also poll, so they catch up within a minute.
+  - 403 on every button press: the site was opened under a different host
+    name than the one Caddy serves (the app checks that requests come from
+    its own address).
+  - Build killed: not enough memory; check the swap from section 2.
+  - Nightly recommendations never run: `journalctl -u binarybrew-worker`
+    around 03:00, and `npm run reco:run` by hand to see the error.
+
+
+13. BEFORE REAL CUSTOMERS (PHASE 4)
+-----------------------------------
+
+The full list is docs/06 §11. For this server in particular:
+
+  [ ] A real payment adapter (PAYMENT_PROVIDER no longer mock), its webhook
+      path (/api/webhooks/payments) excluded from the password, sandbox and one
+      small real payment tested.
+  [ ] Only then remove basic_auth from the Caddyfile.
+  [ ] Real data loaded on a clean database (real-data-setup.txt).
+  [ ] Least-privilege database role for the app (not the superuser).
+  [ ] Backups copied off the machine and a restore tested.
+  [ ] Owner and staff trained; paper fallback written down.

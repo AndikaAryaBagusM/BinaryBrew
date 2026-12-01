@@ -1,0 +1,241 @@
+BINARY BREW: LOADING THE SHOP'S REAL DATA
+=========================================
+
+Use this when the owner hands over the real menu and sales history. It covers
+what to collect, the order to load it in, how to check it, and (part 6) a
+prompt for Claude Code that does the parts needing code.
+
+Status today (2026-12-02): every screen and import path below works. The app
+runs on seeded demo data (docs/06 D22). Real payments are still a mock
+(Phase 4), so real data can be loaded and checked before the shop sells
+through the app.
+
+
+1. WHAT TO COLLECT FROM THE OWNER
+---------------------------------
+
+Ask for everything below in one go, ideally as a spreadsheet with one tab per
+part. Parts A to F are needed before going live; G is optional but makes the
+recommendations real.
+
+A. Shop settings
+   - Tax rate (PB1/PPN) and service charge, confirmed with the accountant
+     (PRD Q5). If the shop charges neither, write down that it is 0.
+   - Opening hours.
+
+B. Menu
+   - Categories in the order they should appear (e.g. Kopi, Non-kopi,
+     Makanan, Camilan).
+   - Per item: name, category, price in whole rupiah, a short description
+     (at most 200 characters, optional), and whether it should be promoted
+     (offered more often by the recommendation sheet).
+
+C. Options (modifiers)
+   - Groups such as Ukuran, Gula, Es, Tambahan: for each group, single or
+     multiple choice, required or not, the options, each option's extra price
+     (0 if free), the default option, and which menu items offer the group.
+
+D. Ingredients, stock and cost (needed for stock tracking and HPP)
+   - Per ingredient: name, unit (only g, ml or pcs: convert kg to g, litre to
+     ml, pack to pcs), minimum stock (the low-stock warning level), current
+     stock on the shelf, and the price paid for that stock.
+   - Item kind: "bahan baku" (raw, used in recipes) or "jual jadi" (bought
+     ready and resold as is, e.g. a packaged croissant).
+   - Suppliers (name and contact), optional.
+
+E. Recipes
+   - For each menu item: which ingredients and how much of each, in the
+     ingredient's unit (e.g. Kopi Susu Gula Aren: 18 g biji kopi, 150 ml
+     susu, 30 ml gula aren cair, 1 pcs cup + tutup).
+   - For options that change ingredients: e.g. Large adds 6 g kopi and 50 ml
+     susu, Tanpa gula removes 30 ml gula aren.
+
+F. People, devices and tables
+   - Staff names and roles (staff at the Counter, or barista on the kitchen
+     display). Each person chooses a 4-6 digit PIN when you set them up; never
+     collect PINs in the spreadsheet.
+   - The tablet that will be the Counter, and a screen for the queue board.
+   - Table labels for the QR codes (e.g. Meja 1 to Meja 8, Bar, Teras).
+
+G. Sales history from the old POS (optional, for recommendations)
+   - An export of past orders, as many months as possible. The Apriori job
+     needs at least 300 orders (reco_min_orders); a few thousand is better.
+   - It must say which items were bought together in each order. Daily totals
+     alone are not enough.
+   - No customer names or phone numbers (D19). If the export has them, delete
+     those columns before the file is copied anywhere.
+
+
+2. FILE FORMATS
+---------------
+
+Sales history (G): `npm run import:orders` reads this format. Full rules are
+in docs/02 §10 ("Order history"). CSV, UTF-8, comma separated, one row per
+order line:
+
+    order_ref,paid_at,item_name,quantity,unit_price
+    INV-0001,2026-09-01 08:12,Kopi Susu Gula Aren,2,22000
+    INV-0001,2026-09-01 08:12,Croissant,1,18000
+    INV-0002,2026-09-01 08:30,Americano,1,
+
+    - order_ref: the old POS number. Rows with the same ref are one order and
+      must share paid_at.
+    - paid_at: YYYY-MM-DD HH:MM[:SS] in Asia/Jakarta time (or ISO 8601 with an
+      offset). Not in the future.
+    - item_name must match a menu item in the app, ignoring case and extra
+      spaces. So the menu (part B) must be loaded first, including old items
+      that are no longer sold; add those and switch them off.
+    - quantity: 1-20. unit_price: optional whole rupiah; empty means today's
+      menu price.
+    - Other columns are ignored. At most 30 lines per order.
+
+    If the old POS export looks different (other column names, one row per
+    order with items in one cell, item names that differ from the menu), it
+    has to be converted first. That is a job for the prompt in part 6.
+
+Menu, options, ingredients and recipes (B to E) have no importer yet. They
+are typed in through the owner screens (part 3); for a small menu (about 15
+items) that takes an hour or two. For a large menu, ask Claude for an
+importer (part 6, task 2). Suggested spreadsheet columns, so the data comes
+in a shape either way can use:
+
+    menu:        category, name, price, description, promoted (yes/no),
+                 active (yes/no)
+    options:     group, choice (single/multiple), required (yes/no), option,
+                 extra_price, default (yes/no), offered_on (item names)
+    ingredients: name, kind (raw/resale), unit (g/ml/pcs), min_stock,
+                 current_stock, total_price_paid, supplier
+    recipes:     menu_item, ingredient, quantity   (option deltas: option,
+                 ingredient, quantity, with a minus sign for "less")
+
+
+3. LOADING ORDER (OWNER SCREENS, NO CODE)
+-----------------------------------------
+
+Sign in at /owner/login and go in this order, because each step needs the
+one before it:
+
+ 1. Pengaturan: tax and service charge, payment time limit.
+ 2. Menu > Kategori: categories, in display order.
+ 3. Pilihan menu: option groups and options (part C).
+ 4. Menu > Tambah menu: items with price and category; in the item panel,
+    the Pilihan tab picks the option groups it offers.
+ 5. Bahan & stok > Pemasok, then Tambah bahan: suppliers and ingredients
+    (unit, kind, minimum). A new ingredient starts at 0 stock.
+ 6. Restock: one row per ingredient with the current stock as "Jumlah" and
+    what was paid for it as "Total harga". This sets the opening stock AND the
+    average cost that HPP uses. Do not enter opening stock through Stock
+    opname: that records it as a variance with no cost.
+ 7. Menu > (item) > Resep: recipe lines per item. Option deltas (Large adds
+    kopi, Tanpa gula removes gula aren) are set per option under Pilihan
+    menu > (option).
+ 8. Laporan > HPP & margin: every item should have an HPP and a sensible
+    margin. "Resep belum lengkap" or a margin far below 30 % usually means a
+    wrong unit (kg typed as g) or a missing restock cost.
+ 9. Pengguna & perangkat: add staff (each enters their own PIN). On the
+    Counter tablet itself: sign in as the owner, open this page and press
+    "Daftarkan perangkat ini". Then sign out; staff sign in at /counter.
+10. Kode QR: "Tambah kode QR" per table, download the PNGs, print them.
+    APP_BASE_URL must already be the final address (see the VPS guide):
+    QR codes point to it, and moving to another address means reprinting.
+11. Sales history (if any), on the machine that runs the app:
+        npm run import:orders -- path/to/history.csv --dry-run
+        npm run import:orders -- path/to/history.csv
+        npm run reco:run
+    The dry run lists every problem with its line number and imports
+    nothing. Fix the file, repeat, then import for real. Re-running the same
+    file is safe: orders already imported are skipped. reco:run prints the
+    basket count and the top rules; with fewer than 300 orders it skips.
+
+
+4. THE DEMO DATA PROBLEM (READ BEFORE GOING LIVE)
+-------------------------------------------------
+
+`npm run db:seed` always loads the demo shop as well as the owner account:
+12 demo items, options, 16 ingredients with fake stock, staff Rina and Dimas,
+Meja 1-6, and the e2e tests rely on it. `npm run seed:orders` adds about 2,000
+fake orders. Real data must not be mixed with this demo data:
+
+  - Demo orders would count in reports and train the recommendations.
+  - Demo stock would hide real low-stock warnings.
+  - The app never deletes menu items, ingredients or users (history points
+    at them), so demo rows can only be switched off, never removed.
+
+Two ways to start clean:
+
+  a) Today, without code: on the production database, run db:seed once (it
+     is the only way to create the owner account), never run seed:orders,
+     then switch off every demo item, option, ingredient and the users Rina
+     and Dimas, and reuse or rename the Meja QR codes. It works, but the demo
+     rows stay in the lists as inactive.
+
+  b) Recommended, one small task: a production first-run command that
+     creates only the settings and the owner account (no demo menu, staff,
+     stock or tables). Part 6, task 1 asks Claude for exactly that.
+
+Never run `npm run seed:orders`, `npm run load:test` or the e2e tests against
+the production database. `db:reset` refuses any database that is not on
+localhost, so it cannot wipe the server by accident.
+
+
+5. CHECKS AFTER LOADING
+-----------------------
+
+  [ ] Customer menu (scan a QR): every item, price, description and option is
+      right and in the right order; a sold-out test toggle works.
+  [ ] A test order at the Counter shows the right total with tax and service
+      charge (all money is computed on the server).
+  [ ] Bahan & stok: stock levels match the shelf; Dasbor shows no
+      unexpected "Stok menipis" items.
+  [ ] HPP & margin: no "Resep belum lengkap"; margins look plausible.
+  [ ] Rekomendasi: after reco:run, the top rules make sense to the owner.
+  [ ] The test order is voided (owner PIN) so it does not count in reports.
+
+
+6. PROMPT FOR CLAUDE CODE
+-------------------------
+
+Open Claude Code in the project folder, put the owner's files in a folder
+OUTSIDE the repository (e.g. C:\Users\andik\binarybrew-data\), and paste the
+text between the lines. Replace the file names first. Claude works one task
+at a time and stops for approval, as in every earlier task.
+
+--------------------------------------------------------------------------------
+The owner of Binary Brew has sent the shop's real data. The files are in
+C:\Users\andik\binarybrew-data\ (outside the repo; never copy them into it or
+commit them): <list the files, e.g. menu.xlsx, history.csv>.
+
+Read CLAUDE.md, docs/guides/real-data-setup.txt and docs/02 §10 ("Order
+history") first. Then, one task at a time, plan, ask me anything unclear with
+AskUserQuestion, wait for my "go", implement, and stop at the acceptance test
+as usual (verify, tests, docs, ask before committing, one PR per task):
+
+Task 1 - Production first run. Today `npm run db:seed` always loads the demo
+shop. Propose a command (e.g. `npm run db:bootstrap`) that creates only the
+settings and the owner account (email, password, PIN from environment
+variables, never printed), is safe to run twice, refuses to run if menu items
+or orders already exist, and leaves db:seed and the e2e tests unchanged. Add
+it as a task row in docs/06 before writing code.
+
+Task 2 - Menu import, only if the menu is too big to type in (more than
+about 30 items) or I ask for it. Look at the owner's menu file and propose
+the smallest importer for categories, items, options, ingredients, opening
+stock and recipes that reuses the existing services in src/modules/*
+(opening stock must go through the restock path so the average cost is set;
+stock_movements stay append-only). Dry-run mode first, all-or-nothing, every
+problem listed with its line number, like import:orders.
+
+Task 3 - Sales history. Inspect the old POS export (only its header and a
+few rows; do not print customer data if there is any, D19) and tell me
+whether it already matches the import:orders format. If not, write a
+one-off conversion script OUTSIDE src/ (e.g. in the data folder, not
+committed) that produces a CSV in the docs/02 §10 format, list every item
+name that does not match the menu, and ask me how to map each one. Then run
+`npm run import:orders -- <file> --dry-run` and report the result. Do not
+run the real import or reco:run until I say so.
+
+Rules: prices, totals and stock are computed on the server; never edit
+audit_logs or stock_movements; no customer personal data; UI text in
+src/i18n/id.json; ask before adding any dependency. Never run seed:orders,
+load:test or the e2e tests against the production database.
+--------------------------------------------------------------------------------
