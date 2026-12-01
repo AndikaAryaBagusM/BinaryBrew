@@ -5,6 +5,7 @@ import {
   Ban,
   BellRing,
   ChevronDown,
+  ChefHat,
   Lock,
   PackagePlus,
   Users,
@@ -12,26 +13,23 @@ import {
   VolumeX,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BrandWordmark } from "@/components/brand-wordmark";
 import { Button } from "@/components/button";
 import { OrderCard } from "@/components/order-card";
 import { t, type MessageKey } from "@/i18n";
-import { playChime } from "@/lib/chime";
 import { cn } from "@/lib/cn";
 import {
   formatLockCountdown,
-  nextStatus,
   orderAgeMinutes,
   queueCounts,
   type QueueStatus,
   waitingCount,
 } from "@/lib/counter-queue";
 import { initials } from "@/lib/initials";
-import { createLocalStore, useLocalStore } from "@/lib/local-store";
+import { useLocalStore } from "@/lib/local-store";
 import { formatQueueNumber } from "@/lib/order-display";
 import { formatTime } from "@/lib/time";
-import { useEventStream } from "@/lib/use-event-stream";
 import { api, type CounterMenuData, type CounterMenuItemData } from "./api";
 import { AvailabilityPanel } from "./availability-panel";
 import { RestockPanel } from "./restock-panel";
@@ -41,26 +39,22 @@ import { CustomizeDialog } from "./customize-dialog";
 import { LockOverlay } from "./lock-overlay";
 import { OrderDetail } from "./order-detail";
 import { PosPanel, type PosPanelHandle } from "./pos-panel";
+import {
+  type CounterOrderData,
+  muteStore,
+  QUEUE_KEY,
+  useCounterQueue,
+  useNow,
+} from "./use-counter-queue";
 import { lockStore, useIdleLock } from "./use-idle-lock";
+
+export type { CounterOrderData } from "./use-counter-queue";
 
 // S-02 Counter (Figma 14:4, 14:577; Design §6.2, Flow §5): the POS on the
 // left (with S-03, S-04, S-05, S-07 and the S-08 sold-out panel) and the
-// queue column, which updates over SSE with a 10 s poll as the safety net. A
-// new paid order chimes, gets an accent border for 5 s and a toast. Status
-// buttons move an order one step at once and roll back if the server says
-// no; tapping a card opens S-06.
-
-// GET /api/counter/orders, as JSON.
-export type CounterOrderData = {
-  id: string;
-  queueNumber: number;
-  status: QueueStatus;
-  channel: "self_order" | "counter";
-  paidAt: string;
-  preparingAt: string | null;
-  readyAt: string | null;
-  items: { name: string; quantity: number; options: string[] }[];
-};
+// queue column (use-counter-queue.ts, shared with S-10). A new paid order
+// chimes, gets an accent border for 5 s and a toast; tapping a card opens
+// S-06.
 
 type Filter = "all" | QueueStatus;
 const filters: { value: Filter; label: MessageKey }[] = [
@@ -70,41 +64,8 @@ const filters: { value: Filter; label: MessageKey }[] = [
   { value: "ready", label: "counter.filterReady" },
 ];
 
-const QUEUE_KEY = ["counter-queue"];
 const MENU_KEY = ["counter-menu"];
 const HIGHLIGHT_MS = 5_000;
-const ALERT_MS = 4_000;
-
-const muteStore = createLocalStore("bb.counterMuted");
-
-// Wall clock for the order ages; null on the server and before mounting, so
-// hydration never sees a different minute.
-let clockNow = 0;
-const subscribeClock = (onTick: () => void) => {
-  const tick = () => {
-    clockNow = Date.now();
-    onTick();
-  };
-  tick();
-  const id = setInterval(tick, 15_000);
-  return () => clearInterval(id);
-};
-function useNow(): number | null {
-  return useSyncExternalStore(
-    subscribeClock,
-    () => clockNow || null,
-    () => null,
-  );
-}
-
-class SignedOut extends Error {}
-
-async function fetchQueue(): Promise<CounterOrderData[]> {
-  const response = await fetch("/api/counter/orders", { cache: "no-store" });
-  if (response.status === 401) throw new SignedOut();
-  if (!response.ok) throw new Error(`queue: ${response.status}`);
-  return (await response.json()).data.orders;
-}
 
 export function CounterScreen({
   user,
@@ -129,10 +90,7 @@ export function CounterScreen({
   const now = useNow();
 
   const [filter, setFilter] = useState<Filter>("all");
-  const [fresh, setFresh] = useState<ReadonlySet<string>>(new Set());
   const [toast, setToast] = useState<CounterOrderData | null>(null);
-  const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
-  const [alert, setAlert] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [customizing, setCustomizing] = useState<CounterMenuItemData | null>(
     null,
@@ -143,8 +101,6 @@ export function CounterScreen({
   const [restockOpen, setRestockOpen] = useState(false);
   const pos = useRef<PosPanelHandle>(null);
 
-  // Orders already on screen; anything else in a fetch is an arrival.
-  const seen = useRef(new Set(initial.map((order) => order.id)));
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   useEffect(() => {
     const pending = timers.current;
@@ -166,41 +122,17 @@ export function CounterScreen({
     router.replace("/counter/login");
   }
 
-  function arrived(orders: CounterOrderData[]) {
-    const ids = new Set(orders.map((order) => order.id));
-    setFresh((current) => new Set([...current, ...ids]));
-    setToast(orders.at(-1)!);
-    later(() => {
-      setFresh((current) => {
-        const next = new Set(current);
-        for (const id of ids) next.delete(id);
-        return next;
-      });
-      setToast((current) => (current && ids.has(current.id) ? null : current));
-    }, HIGHLIGHT_MS);
-    // Also while locked (E11). Browsers allow sound after the first touch.
-    if (muteStore.get() !== "1" && navigator.userActivation?.hasBeenActive) {
-      playChime();
-    }
-  }
-
-  const { data: orders } = useQuery({
-    queryKey: QUEUE_KEY,
-    queryFn: async () => {
-      let orders: CounterOrderData[];
-      try {
-        orders = await fetchQueue();
-      } catch (error) {
-        if (error instanceof SignedOut) goToLogin();
-        throw error;
-      }
-      const added = orders.filter((order) => !seen.current.has(order.id));
-      for (const order of orders) seen.current.add(order.id);
-      if (added.length > 0) arrived(added);
-      return orders;
+  const { orders, fresh, busy, alert, advance } = useCounterQueue({
+    initial,
+    onSignedOut: goToLogin,
+    onArrived: (added) => {
+      const last = added.at(-1)!;
+      setToast(last);
+      later(
+        () => setToast((current) => (current?.id === last.id ? null : current)),
+        HIGHLIGHT_MS,
+      );
     },
-    initialData: initial,
-    refetchInterval: 10_000,
   });
   // Prices and availability: the server's on every fetch, never cached
   // across requests; S-08 and a sold-out refusal refetch at once.
@@ -217,59 +149,6 @@ export function CounterScreen({
   });
   const refreshMenu = () =>
     queryClient.invalidateQueries({ queryKey: MENU_KEY });
-
-  useEventStream("/api/stream/counter", ["order", "sync"], () => {
-    void queryClient.invalidateQueries({ queryKey: QUEUE_KEY });
-    void queryClient.invalidateQueries({ queryKey: ["counter-order"] });
-  });
-
-  function showAlert(message: string) {
-    setAlert(message);
-    later(
-      () => setAlert((current) => (current === message ? null : current)),
-      ALERT_MS,
-    );
-  }
-
-  async function advance(order: CounterOrderData) {
-    const step = nextStatus(order.status);
-    setBusy((current) => new Set(current).add(order.id));
-    await queryClient.cancelQueries({ queryKey: QUEUE_KEY });
-    const previous = queryClient.getQueryData<CounterOrderData[]>(QUEUE_KEY);
-    queryClient.setQueryData<CounterOrderData[]>(QUEUE_KEY, (current = []) =>
-      step.status === "completed"
-        ? current.filter((each) => each.id !== order.id)
-        : current.map((each) =>
-            each.id === order.id ? { ...each, status: step.status } : each,
-          ),
-    );
-    try {
-      const response = await fetch(`/api/counter/orders/${order.id}/status`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ status: step.status }),
-      });
-      if (response.status === 401) {
-        goToLogin();
-        return;
-      }
-      if (!response.ok) {
-        const error = (await response.json().catch(() => null))?.error;
-        queryClient.setQueryData(QUEUE_KEY, previous);
-        showAlert(error?.message ?? t("error.generic"));
-      }
-    } catch {
-      queryClient.setQueryData(QUEUE_KEY, previous);
-      showAlert(t("error.generic"));
-    } finally {
-      setBusy((current) => {
-        const next = new Set(current);
-        next.delete(order.id);
-        return next;
-      });
-      void queryClient.invalidateQueries({ queryKey: QUEUE_KEY });
-    }
-  }
 
   // The step button in S-06: the same optimistic move as on the card.
   async function advanceFromDetail(orderId: string) {
@@ -321,6 +200,7 @@ export function CounterScreen({
               lock();
             }}
             onSwitchUser={() => void switchUser()}
+            onKitchen={() => router.push("/counter/kitchen")}
           />
           <span className="flex-1" />
           <button
@@ -573,6 +453,7 @@ function StaffMenu({
   onOpenChange,
   onLock,
   onSwitchUser,
+  onKitchen,
 }: {
   name: string;
   remainingMs: number | null;
@@ -580,6 +461,7 @@ function StaffMenu({
   onOpenChange: (open: boolean) => void;
   onLock: () => void;
   onSwitchUser: () => void;
+  onKitchen: () => void;
 }) {
   const container = useRef<HTMLDivElement>(null);
 
@@ -651,6 +533,16 @@ function StaffMenu({
           >
             <Users aria-hidden="true" size={22} />
             {t("counter.switchUser")}
+          </button>
+          {/* S-10 on this tablet (P3-06), e.g. as a second screen. */}
+          <button
+            type="button"
+            role="menuitem"
+            className={itemClass}
+            onClick={onKitchen}
+          >
+            <ChefHat aria-hidden="true" size={22} />
+            {t("counter.kitchenView")}
           </button>
         </div>
       )}

@@ -26,8 +26,9 @@ export default function CounterPage() {
 
 async function Counter() {
   const session = await sessionFromCookies();
-  // Every role may use the Counter (owner, staff, barista).
   if (!session) redirect("/counter/login");
+  // A barista sees only the queue (FR-QF-06, PRD §4): S-10.
+  if (session.role === "barista") redirect("/counter/kitchen");
   const [orders, menu] = await Promise.all([
     listCounterQueue(session),
     getCounterMenu(session),

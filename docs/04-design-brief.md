@@ -261,7 +261,7 @@ Left navigation, starting with RINGKASAN › Dasbor (on phones, a bottom tab bar
 
 **S-09 Quick restock.** "Restock" in the Counter header (staff and owner; hidden for baristas) opens a drawer: ingredient picker ("Susu UHT (ml)"), quantity, total price, optional supplier. An info box previews the new weighted-average cost, the previous one and the stock it leaves before saving; after saving, a confirmation shows the stored average and the Counter menu refetches (a restock can end an automatic sold-out).
 
-**S-10 Kitchen display.** Only the queue column of S-02 at larger type, no menu or cart.
+**S-10 Kitchen display.** Only the queue column of S-02 at larger type, no menu or cart. P3-06 (Figma 16:3205): header with the wordmark, "Dapur", "{name} · {role}", "Kembali ke kasir" (staff and owner only), "Suara aktif" and "Keluar". Three columns, oldest first, each headed with its count: "Baru", "Disiapkan", "Siap diambil" ("Tidak ada pesanan." when empty), with the S-02 order cards (accent border and chime for a new order, "Paling lama", one step button: Mulai, Siap, Diambil). No order detail, menu, cart, Habis or Restock, and no idle lock. A barista always lands here; staff and the owner open it from the S-02 user menu ("Tampilan dapur").
 
 ### Queue board
 
@@ -435,6 +435,15 @@ Tone: friendly, short, polite but not stiff. Use "kamu" for customers, "Anda" in
 | `counter.switchUser` | Ganti pengguna |
 | `counter.soundOn` | Suara aktif |
 | `counter.soundOff` | Suara mati |
+| `counter.kitchenView` | Tampilan dapur |
+| `counter.kitchenTitle` | Dapur |
+| `counter.kitchenUser` | {name} · {role} |
+| `counter.kitchenPaid` | Baru |
+| `counter.kitchenPreparing` | Disiapkan |
+| `counter.kitchenReady` | Siap diambil |
+| `counter.kitchenEmpty` | Tidak ada pesanan. |
+| `counter.backToCounter` | Kembali ke kasir |
+| `counter.signOut` | Keluar |
 | `counter.newOrderBadge` | Pesanan baru! |
 | `counter.newOrderTitle` | Pesanan baru {number} |
 | `counter.newOrderMeta` | {n} item · dibayar {time} |

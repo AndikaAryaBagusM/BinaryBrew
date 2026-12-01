@@ -143,8 +143,9 @@ test("a new staff user signs in by PIN on a device the owner registered", async 
   await page.getByRole("button", { name: /Wulan/ }).click();
   await page.keyboard.type("3691");
   await page.getByRole("button", { name: "Masuk" }).click();
-  await expect(page).toHaveURL("/counter");
-  await expect(page.getByRole("heading", { name: "Antrean" })).toBeVisible();
+  // Wulan is a barista: the kitchen display (S-10, P3-06).
+  await expect(page).toHaveURL("/counter/kitchen");
+  await expect(page.getByRole("heading", { name: "Dapur" })).toBeVisible();
 });
 
 test("settings are saved and survive a reload", async ({ page }) => {
