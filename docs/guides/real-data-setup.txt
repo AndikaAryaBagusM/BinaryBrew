@@ -153,7 +153,7 @@ one before it:
 
 `npm run db:seed` always loads the demo shop as well as the owner account:
 12 demo items, options, 16 ingredients with fake stock, staff Rina and Dimas,
-Meja 1-6, and the e2e tests rely on it. `npm run seed:orders` adds about 2,000
+Meja 1-6, and the e2e tests rely on it. `npm run seed:orders` adds about 1,650
 fake orders. Real data must not be mixed with this demo data:
 
   - Demo orders would count in reports and train the recommendations.

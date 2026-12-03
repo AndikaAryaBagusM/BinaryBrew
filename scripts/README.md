@@ -12,8 +12,11 @@ same modules as the app (`src/modules/*/service.ts`).
 
 ## Demo order history: `seed:orders`
 
-Creates about 2,000 paid orders over 60 business days, so the Apriori job
-(P1-15) has data with known answers (FR-RC-07, docs/06 §7). The generator is
+Creates about 1,650 paid orders over 60 business days, so the Apriori job
+(P1-15) has data with known answers (FR-RC-07, docs/06 §7). The volume, day
+factors, daily spread and opening hours follow the shop's own POS export for
+March 2026 (876 orders; docs/01 §12). The menu, baskets and planted rules are
+still made up: that export has no item lines. The generator is
 `src/modules/orders/seed-generator.ts`. It is pure and deterministic: the same
 seed and end date always give the same orders. Every parameter is listed below,
 so the course report can state exactly how the data was made.
@@ -37,12 +40,12 @@ Run `npm run db:seed` first: the orders use the seeded menu, the "Meja 1" to
 
 | Parameter                       | Value                    | Meaning                                                                                |
 | ------------------------------- | ------------------------ | -------------------------------------------------------------------------------------- |
-| Random seed                     | 81                       | See "Why seed 81" below                                                                |
+| Random seed                     | 241                      | See "Why seed 241" below                                                               |
 | Days                            | 60                       |                                                                                        |
-| Orders per day                  | 33.3                     | Base rate (about 2,000 in 60 days)                                                     |
-| Weekday factor / weekend factor | 0.9 / 1.25               | Saturday and Sunday are busier                                                         |
-| Daily jitter                    | ± 15 %                   | Uniform, per day                                                                       |
-| Opening hours                   | 07.00–22.00 Asia/Jakarta | Hour weights below                                                                     |
+| Orders per day                  | 28.3                     | Base rate; March 2026 averaged 28.3 orders a day                                       |
+| Weekday factor / weekend factor | 0.95 / 1.12              | Saturday and Sunday are busier (March: 26.9 vs 31.7 orders a day)                      |
+| Daily jitter                    | ± 50 %                   | Uniform, per day; March ranged from 13 to 46 orders a day                              |
+| Opening hours                   | 10.00–23.00 Asia/Jakarta | Hour weights below                                                                     |
 | Self-order share                | 70 %                     | On a random "Meja" QR code; the rest are Counter walk-ins taken by a random staff user |
 | Second item chance              | 36 %                     | An unrelated second item, by popularity                                                |
 | Third item chance               | 12 %                     | After a second item                                                                    |
@@ -50,11 +53,12 @@ Run `npm run db:seed` first: the orders use the seeded menu, the "Meja 1" to
 
 Hour weights (share of a day's orders in each hour):
 
-| Hour   | 07  | 08  | 09  | 10  | 11  | 12  | 13  | 14  | 15  | 16  | 17  | 18  | 19  | 20  | 21  |
-| ------ | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Weight | 3   | 5   | 4   | 3   | 3   | 5   | 4   | 3   | 3   | 4   | 5   | 14  | 16  | 14  | 2   |
+| Hour   | 10  | 11  | 12  | 13  | 14  | 15  | 16  | 17  | 18  | 19  | 20  | 21  | 22  |
+| ------ | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Weight | 10  | 33  | 36  | 47  | 65  | 61  | 58  | 62  | 96  | 126 | 159 | 118 | 5   |
 
-18.00–21.00 carries 44 of 88, half of the orders.
+The weights are the March 2026 order counts per hour. 18.00–22.00 carries
+499 of 876, 57 % of the orders; 20.00 is the busiest hour.
 
 Item popularity (weight of being the first item ordered, and of being picked
 as an unrelated second or third item):
@@ -85,23 +89,25 @@ below the target confidence.
 Roti Bakar is the least popular item and is flagged "promoted" by `db:seed`,
 so the demo can show the owner's boost lifting an under-sold item.
 
-### Why seed 81
+### Why seed 241
 
-Any seed gives confidences near the targets; seed 81 was picked by trying seeds
-1 to 300 and keeping the one whose sample lands closest (largest deviation
-0.006). Baskets are drawn from their own random stream, separate from dates and
-times, so the planted confidences do not move with the end date. With the end
-date 2026-10-31 the run prints:
+Any seed gives confidences near the targets; seed 241 was picked by trying
+seeds 1 to 300 and keeping the one whose sample lands closest for both test end
+dates (largest deviation 0.004). It replaced seed 81 when the volume and hours
+moved to the March 2026 shape, which put seed 81 0.020 off. Baskets are drawn
+from their own random stream, separate from dates and times, so the planted
+confidences barely move with the end date. With the end date 2026-10-31 the
+run prints:
 
 | Rule                            | Confidence | Support | Lift |
 | ------------------------------- | ---------- | ------- | ---- |
-| Kopi Susu Gula Aren → Croissant | 0.355      | 0.108   | 2.08 |
-| Americano → Brownie             | 0.252      | 0.043   | 2.95 |
-| Es Teh Lemon → Kentang Goreng   | 0.306      | 0.052   | 2.73 |
-| Latte → Roti Bakar              | 0.196      | 0.033   | 2.53 |
+| Kopi Susu Gula Aren → Croissant | 0.348      | 0.098   | 2.14 |
+| Americano → Brownie             | 0.248      | 0.046   | 2.58 |
+| Es Teh Lemon → Kentang Goreng   | 0.299      | 0.046   | 2.31 |
+| Latte → Roti Bakar              | 0.203      | 0.038   | 2.42 |
 
-That run has 1,998 orders, 1.61 distinct items per order and 49.8 % of the
-orders between 18.00 and 21.00. P1-15 accepts each rule within ± 0.07 of its
+That run has 1,639 orders (14 to 46 a day), 1.62 distinct items per order and
+56.1 % of the orders between 18.00 and 22.00. P1-15 accepts each rule within ± 0.07 of its
 target with lift above 1.05.
 
 ### What is written

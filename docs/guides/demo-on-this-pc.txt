@@ -100,15 +100,17 @@ or Git Bash). Type them one line at a time.
     queue board, laptop = owner. Payments are a mock for the demo.
 
  2. Recommendations (owner > Rekomendasi, or the reco:run output). Say that
-    the order history is SEEDED: about 2,000 generated orders over 60 days
+    the order history is SEEDED: about 1,650 generated orders over 60 days
     with planted pairings, and the job must find them again. Explain with
     Kopi Susu Gula Aren -> Croissant:
-      - support ~0.11: about 11 % of all orders contain both;
+      - support ~0.10: about 10 % of all orders contain both;
       - confidence ~0.35: of the orders with Kopi Susu, ~35 % also have a
         Croissant;
       - lift ~2.1: a Croissant is about twice as likely with Kopi Susu as in
         an average order, so the pairing is real, not chance.
-    Do the same for one more rule (e.g. Americano -> Brownie, lift ~2.95).
+    Do the same for one more rule (e.g. Americano -> Brownie, lift ~2.6).
+    The volume and the evening rush copy the shop's real March 2026 sales;
+    the items and pairings are made up.
 
  3. Phone: menu > Kopi Susu Gula Aren > pick options > Tambah > cart >
     "Bayar dengan QRIS". The sheet "Sering dipesan bersama" suggests

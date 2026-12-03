@@ -46,3 +46,6 @@ __pycache__/
 .venv/
 __pycache__/
 .pytest_cache/
+
+# the shop's real data (sales exports, menus): never committed, the repo is public
+/docs/data_asli/

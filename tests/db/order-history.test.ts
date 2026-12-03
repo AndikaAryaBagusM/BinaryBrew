@@ -58,7 +58,7 @@ function sessionOrders(tx: DbTransaction, clientSession: string) {
 }
 
 describe("seedDemoOrders (docs/06 §7)", () => {
-  it("creates about 2,000 completed, paid seed orders over 60 days", async () => {
+  it("creates about 1,650 completed, paid seed orders over 60 days", async () => {
     await inRollback(async (tx) => {
       await seedDatabase(tx, seedInput);
       const result = await seedDemoOrders({ endDate }, { now, db: tx });
@@ -69,8 +69,8 @@ describe("seedDemoOrders (docs/06 §7)", () => {
         lastDate: endDate,
       });
       if (result.status !== "created") return;
-      expect(result.created).toBeGreaterThanOrEqual(1900);
-      expect(result.created).toBeLessThanOrEqual(2100);
+      expect(result.created).toBeGreaterThanOrEqual(1550);
+      expect(result.created).toBeLessThanOrEqual(1850);
       for (const rule of result.rules) {
         expect(Math.abs(rule.confidence - rule.targetConfidence)).toBeLessThan(
           0.03,

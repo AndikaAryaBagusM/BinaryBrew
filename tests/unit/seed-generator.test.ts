@@ -14,12 +14,12 @@ const jakartaHour = (at: Date) => (at.getUTCHours() + 7) % 24;
 describe("seed order generator (FR-RC-07, docs/06 §7)", () => {
   it("is deterministic", () => {
     expect(generateSeedOrders({ endDate: END })).toEqual(orders);
-    expect(generateSeedOrders({ endDate: END, seed: 82 })).not.toEqual(orders);
+    expect(generateSeedOrders({ endDate: END, seed: 242 })).not.toEqual(orders);
   });
 
-  it("makes about 2,000 orders over 60 days ending on the end date", () => {
-    expect(orders.length).toBeGreaterThanOrEqual(1900);
-    expect(orders.length).toBeLessThanOrEqual(2100);
+  it("makes about 1,650 orders over 60 days ending on the end date", () => {
+    expect(orders.length).toBeGreaterThanOrEqual(1550);
+    expect(orders.length).toBeLessThanOrEqual(1850);
     const days = [...new Set(orders.map((o) => o.businessDate))];
     expect(days).toHaveLength(60);
     expect(days[0]).toBe("2026-09-02");
@@ -37,17 +37,18 @@ describe("seed order generator (FR-RC-07, docs/06 §7)", () => {
       expect(order.readyAt > order.preparingAt).toBe(true);
       expect(order.completedAt > order.readyAt).toBe(true);
       const hour = jakartaHour(order.paidAt);
-      expect(hour).toBeGreaterThanOrEqual(7);
-      expect(hour).toBeLessThan(22);
+      expect(hour).toBeGreaterThanOrEqual(10);
+      expect(hour).toBeLessThan(23);
     }
   });
 
-  it("puts about half of the orders in the 18.00–21.00 rush", () => {
+  // The shop's March 2026 export has 57 % of its orders in 18.00–22.00.
+  it("puts over half of the orders in the 18.00–22.00 rush", () => {
     const evening = orders.filter((o) => {
       const hour = jakartaHour(o.paidAt);
-      return hour >= 18 && hour < 21;
+      return hour >= 18 && hour < 22;
     });
-    expect(evening.length / orders.length).toBeCloseTo(0.5, 1);
+    expect(evening.length / orders.length).toBeCloseTo(0.57, 1);
   });
 
   it("has about 1.6 distinct menu items per order, all from the menu", () => {
