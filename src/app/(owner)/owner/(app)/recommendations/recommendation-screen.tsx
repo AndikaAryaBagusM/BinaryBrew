@@ -514,6 +514,8 @@ function SectionHead({
 }
 
 const num = "text-right font-mono font-medium";
+// Headers stay in the sans: mono is for the figures only (Design §4.3).
+const numHead = "text-right";
 
 // "Aturan teratas": the active rules by confidence, then lift.
 function RulesTable({ data }: { data: RecommendationData }) {
@@ -547,13 +549,13 @@ function RulesTable({ data }: { data: RecommendationData }) {
               <th scope="col" className={thClass}>
                 {t("owner.recoRuleThen")}
               </th>
-              <th scope="col" className={cn(thClass, num)}>
+              <th scope="col" className={cn(thClass, numHead)}>
                 {t("owner.recoRuleSupport")}
               </th>
-              <th scope="col" className={cn(thClass, num)}>
+              <th scope="col" className={cn(thClass, numHead)}>
                 {t("owner.recoRuleConfidence")}
               </th>
-              <th scope="col" className={cn(thClass, num)}>
+              <th scope="col" className={cn(thClass, numHead)}>
                 {t("owner.recoRuleLift")}
               </th>
             </tr>
@@ -627,16 +629,16 @@ function Performance({
               <th scope="col" className={thClass}>
                 {t("owner.recoPerfItem")}
               </th>
-              <th scope="col" className={cn(thClass, num)}>
+              <th scope="col" className={cn(thClass, numHead)}>
                 {t("owner.recoPerfShown")}
               </th>
-              <th scope="col" className={cn(thClass, num)}>
+              <th scope="col" className={cn(thClass, numHead)}>
                 {t("owner.recoPerfAccepted")}
               </th>
-              <th scope="col" className={cn(thClass, num)}>
+              <th scope="col" className={cn(thClass, numHead)}>
                 {t("owner.recoPerfRate")}
               </th>
-              <th scope="col" className={cn(thClass, num)}>
+              <th scope="col" className={cn(thClass, numHead)}>
                 {t("owner.recoPerfRevenue")}
               </th>
             </tr>

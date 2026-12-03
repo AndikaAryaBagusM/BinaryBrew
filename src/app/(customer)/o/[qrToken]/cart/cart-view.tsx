@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/button";
+import { FigureText } from "@/components/figure-text";
 import { LogoBand } from "@/components/logo-band";
 import { QuantityStepper } from "@/components/quantity-stepper";
 import { Sheet } from "@/components/sheet";
@@ -499,9 +500,11 @@ export function CartView({
           }
         >
           <p className="text-body text-ink">
-            {t("checkout.priceChangedText", {
-              total: formatRupiah(checkout.total),
-            })}
+            <FigureText
+              id="checkout.priceChangedText"
+              figure="total"
+              params={{ total: formatRupiah(checkout.total) }}
+            />
           </p>
         </Sheet>
       )}

@@ -305,6 +305,8 @@ export function tabPanelProps(idBase: string, value: string) {
 }
 
 // A small card with a label and a value (O-06 Harga jual / HPP / Margin).
+// The caller sets the figures in mono (`Figures`), so separators and "—"
+// stay in the sans.
 export function StatCard({
   label,
   value,

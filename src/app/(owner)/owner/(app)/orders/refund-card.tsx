@@ -2,8 +2,9 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { CircleAlert, CircleCheck, KeyRound, X } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Button } from "@/components/button";
+import { FigureText } from "@/components/figure-text";
 import { TextField } from "@/components/field";
 import { Modal } from "@/components/modal";
 import { PinPad } from "@/components/pin-pad";
@@ -181,7 +182,13 @@ export function RefundCard({
         <OwnerPin
           refundId={refund.id}
           gatewayRef={gatewayRef.trim()}
-          summary={t("owner.refundPinFor", { number, amount })}
+          summary={
+            <FigureText
+              id="owner.refundPinFor"
+              figure={["number", "amount"]}
+              params={{ number, amount }}
+            />
+          }
           onDone={() => void done()}
           onClose={() => setPinOpen(false)}
         />
@@ -206,7 +213,7 @@ function OwnerPin({
 }: {
   refundId: string;
   gatewayRef: string;
-  summary: string;
+  summary: ReactNode; // the PIN subtitle; FigureText sets its figures
   onDone: () => void;
   onClose: () => void;
 }) {

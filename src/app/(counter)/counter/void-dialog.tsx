@@ -1,8 +1,9 @@
 "use client";
 
 import { Info, KeyRound, TriangleAlert } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Button } from "@/components/button";
+import { FigureText } from "@/components/figure-text";
 import { SelectField, TextField } from "@/components/field";
 import { Modal } from "@/components/modal";
 import { PinPad } from "@/components/pin-pad";
@@ -51,12 +52,19 @@ export function VoidDialog({
         order={order}
         draft={draft}
         summary={
-          refund === null
-            ? t("counter.voidPinFor", { number })
-            : t("counter.voidPinForRefund", {
-                number,
-                amount: formatRupiah(refund),
-              })
+          refund === null ? (
+            <FigureText
+              id="counter.voidPinFor"
+              figure="number"
+              params={{ number }}
+            />
+          ) : (
+            <FigureText
+              id="counter.voidPinForRefund"
+              figure={["number", "amount"]}
+              params={{ number, amount: formatRupiah(refund) }}
+            />
+          )
         }
         onBack={() => setStep("reason")}
         onVoided={onVoided}
@@ -177,7 +185,7 @@ function VoidPin({
 }: {
   order: OrderDetailData;
   draft: Draft;
-  summary: string;
+  summary: ReactNode; // the S-07 subtitle; FigureText sets its figures
   onBack: () => void;
   onVoided: () => void;
   onSignedOut: () => void;
