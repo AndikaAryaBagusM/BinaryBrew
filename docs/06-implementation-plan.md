@@ -121,7 +121,7 @@ Ask instead of inventing requirements. If a doc is ambiguous, propose a change t
 | P1-11 | **Counter POS:** menu grid and cart (S-02 left), S-03 customization, S-04 charge screen, S-05 manual payment, S-07 elevation dialog, S-06 order detail (without void), S-08 sold-out panel | FR-POS-01..05, FR-PM-05, FR-PM-06; S-03..S-08 | L | P1-10 | Walk-in order paid via mock; manual confirmation requires owner PIN by default and writes an audit entry; toggling sold-out updates the customer menu |
 | P1-12 | **Queue board T-01** with SSE | FR-QF-04 | S | P1-08 | Preparing and Ready numbers appear and move on a second browser window; no personal data on screen |
 | P1-13 | **Owner basics:** O-01 login, O-03 menu CRUD with promote flag, O-13 basic (users, PIN reset, register this device), O-14 basic settings | FR-OW-01, 02, 04, 05, FR-RC-05 | L | P1-01, P1-02 | Owner can change a price and see it on the customer menu; a new staff user can log in by PIN on a registered device |
-| P1-14 | **Seed order generator and CSV importer** (deterministic, see §7) | FR-RC-07 | M | P0-06 | `npm run seed:orders` creates ~2,000 paid orders over 60 days flagged `is_seed`; importer maps a CSV from the old POS to orders |
+| P1-14 | **Seed order generator and CSV importer** (deterministic, see §7) | FR-RC-07 | M | P0-06 | `npm run seed:orders` creates ~1,650 paid orders over 60 days flagged `is_seed`; importer maps a CSV from the old POS to orders |
 | P1-15 | **Apriori job (Python):** read baskets, run Apriori, write rules and run record, atomic swap, skip under minimum orders; pytest | FR-RC-01; Tech §10; Schema §5.7 | L | P1-14 | `npm run reco:run` fills `association_rules`; test fixture reproduces known rules; planted pairs in the seed data are recovered (see §7) |
 | P1-16 | **Recommendation service, API and UI:** scoring (rules + promote), `POST /api/public/recommendations` and events, C-04 sheet, chips on the Counter, event logging, 1.5 s timeout fallback | FR-CO-05, FR-RC-02..04; C-04 | L | P1-15, P1-05 | Cart with Kopi Susu shows Croissant from the real rule; accept/dismiss events are stored; no suggestion for items in cart or unavailable |
 | P1-17 | **Hardening and demo readiness:** Playwright happy path and edge cases, accessibility pass (axe, keyboard), Lighthouse, load script (30 customers), demo script rehearsal (§6), README for running the demo | NFR (Tech §11) | M | all P1 | All Phase 1 exit criteria in §6 pass |
@@ -148,7 +148,7 @@ Ask instead of inventing requirements. If a doc is ambiguous, propose a change t
 
 ## 7. Seed order generator (specification)
 
-Deterministic (fixed random seed), 60 days, about 2,000 paid orders, evening peak 18:00–21:00 carrying roughly half of the volume, about 1.6 items per order on average.
+Deterministic (fixed random seed), 60 days, about 1,650 paid orders, about 1.6 items per order on average. Volume, weekday and weekend factors, daily spread and opening hours (10:00–23:00) follow the shop's POS export for March 2026 (docs/01 §12): about 28 orders a day, with the evening peak 18:00–22:00 carrying 57 % of the volume. Until 2026-12-03 it made about 2,000 orders with a 07:00–22:00 day and a half-volume 18:00–21:00 peak.
 
 Planted associations (so the job's output can be checked against known truth):
 

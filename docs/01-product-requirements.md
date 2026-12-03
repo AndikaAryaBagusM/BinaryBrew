@@ -39,7 +39,7 @@ Source: interview with Kak Bagas, owner (transcript on file with the team).
 | Upselling is done verbally and informally | Replace with consistent, data-based suggestions in the order flow. |
 | Wants recommendations for menu items "not yet known by many people" | Recommendations must be able to favour under-sold items (D4). |
 | Wants stock inventory and an HPP per menu | In scope: recipe-based stock and HPP (D5). |
-| Willing to share data | Real order data may be available for Apriori; to be confirmed (Open Question Q4). |
+| Willing to share data | Shared a March 2026 POS export (order totals only); the item-level export for Apriori is still to come (Open Question Q4, §12). |
 
 ## 3. Goals and non-goals
 
@@ -295,6 +295,16 @@ These fill gaps; each is a setting or easy to change. Confirm during review.
 | Q8 | Is the owner usually on premises? (affects the owner-PIN rule for manual payments) | Phase 1 |
 | Q9 | Brand assets for Binary Brew (logo, colours) after the rebrand | Phase 1 design |
 | Q10 | Who buys the tablet and TV screen, and when? | Phase 4 |
+| Q11 | Card payments: 11 % of March 2026 orders (about 3 a day) were paid by debit card (BCA) on the card machine. The app takes QRIS only; anything else goes through manual confirmation (owner PIN by default) and is recorded as a static-QR payment. Add a card method, or keep card sales outside the app? | Phase 4 |
+| Q12 | Vouchers: 8 % of March orders used QPON, and every discount that month came from it (Rp 790.931). The app has no discounts or vouchers. Add them, or keep voucher sales outside the app? | Phase 4 |
+| Q13 | Delivery: 2 % of March orders came through GrabFood (out of scope, §3). Where are those sales recorded, and how does their stock use reach the app (otherwise it shows up as stock variance)? | Phase 4 |
+
+**Answers so far (2026-12-03),** from the owner's ideku POS export for March 2026 (876 orders, store "BINTARO PLAZA"; the files are kept outside git):
+
+- **Q2, partly:** the POS categories are COFFEE SERIES, SIGNATURE, MILK BASED, TEA SERIES, ADD ONS, OAT SERIES and PASTRY; the best sellers are Americano (R), Caffe Latte (R), Zucchero Latte (R), Caffe Latte (L) and Air Mineral. Sizes are separate POS items (R/L) and add-ons a category; in the app they become a size option group and add-on options. Prices and recipes are still needed.
+- **Q4, partly:** the POS exports CSV, but the export received has one row per order (totals only) and cannot feed `import:orders` or Apriori. The item-level export (each invoice with its item names and quantities) is still needed.
+- **Q5, current practice:** every March order has 0 tax and 0 service charge, the app's defaults. The accountant's confirmation is still needed before going live.
+- **Q7:** the first order of the day comes between 10.21 and 14.03 (median 11.36), the last between 20.22 and 22.55 (median 21.31). The 04:00 business-day cutoff holds. The evening is the rush: 57 % of orders fall between 18.00 and 22.00, the peak hour is 20.00, and Sunday is the busiest day. `seed:orders` follows this shape (scripts/README.md).
 
 ## 13. Decision log
 

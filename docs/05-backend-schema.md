@@ -777,7 +777,7 @@ where ready_at is not null
 2. Categories, about 12 menu items, modifier groups (Ukuran, Gula, Es, Tambahan) and options.
 3. QR tokens: "Pintu masuk" and "Meja 1" to "Meja 6".
 4. (Phase 2) Suppliers and ingredients, each ingredient with an opening stock movement by the owner and its opening cost (P2-01); then a recipe for every menu item and the ingredient deltas of Large (+50 g Es batu), Extra shot (+9 g Biji kopi arabika) and Susu oat (+150 ml Oat milk, −150 ml Susu UHT) (P2-02). Sugar and ice levels stay stock-free (D9). A recipe or delta that already exists is never changed.
-5. About 2,000 synthetic paid orders over 60 days (`is_seed = true`) generated with planted pairings (for example kopi susu + croissant) and realistic evening peaks, so the Apriori job has something to find. The generator is deterministic (fixed random seed) and documented, so the demo can state exactly how the data was made. It is a separate command, `npm run seed:orders` (`client_session = 'seed'`); orders imported from the old POS are also `is_seed` (`client_session = 'import'`, docs/02 §10).
+5. About 1,650 synthetic paid orders over 60 days (`is_seed = true`) generated with planted pairings (for example kopi susu + croissant) and the volume, hours and evening peak of the shop's March 2026 POS export, so the Apriori job has something to find. The generator is deterministic (fixed random seed) and documented, so the demo can state exactly how the data was made. It is a separate command, `npm run seed:orders` (`client_session = 'seed'`); orders imported from the old POS are also `is_seed` (`client_session = 'import'`, docs/02 §10).
 
 ## 8. Retention and privacy
 

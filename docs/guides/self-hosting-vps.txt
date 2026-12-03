@@ -322,7 +322,7 @@ After a PR is merged into main:
 
 If requirements.txt in jobs/apriori changed, run `npm run reco:setup` again.
 The site is down for about a minute during the restart; update outside
-opening hours (07.00-22.00).
+opening hours (about 10.00-23.00).
 
 If something breaks: `git checkout <previous commit>`, `npm ci`,
 `npm run build`, restart. A migration cannot be undone, so if the problem is

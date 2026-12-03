@@ -93,7 +93,7 @@ changing one.
 | `npm run db:setup`                | `db:up`, then `db:migrate`, then `db:seed`                                                        |
 | `npm run db:reset`                | Delete everything in the local dev database and migrate it again (asks first; `-- --yes` skips)   |
 | `npm run worker`                  | Expire unpaid orders, complete uncollected ones, start the nightly Apriori run (every 30 s)       |
-| `npm run seed:orders`             | Demo order history: about 2,000 paid orders over 60 days ([scripts/README.md](scripts/README.md)) |
+| `npm run seed:orders`             | Demo order history: about 1,650 paid orders over 60 days ([scripts/README.md](scripts/README.md)) |
 | `npm run reco:setup`              | Create the Python environment for the Apriori job (`jobs/apriori/.venv`)                          |
 | `npm run reco:run`                | Run the Apriori job: mine paid orders and activate the new rules                                  |
 | `npm run import:orders`           | Import order history from the old POS as CSV (docs/02 §10)                                        |

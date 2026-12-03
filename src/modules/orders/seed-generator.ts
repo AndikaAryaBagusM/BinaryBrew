@@ -8,12 +8,14 @@ import { addDays } from "@/lib/time";
 // listed in scripts/README.md.
 
 export const SEED_PARAMETERS = {
-  seed: 81, // chosen from 1–300: closest sample to the planted targets
+  seed: 241, // chosen from 1–300: closest sample to the planted targets
   days: 60,
-  ordersPerDay: 33.3, // ≈ 2,000 over 60 days
-  weekendFactor: 1.25, // Saturday and Sunday
-  weekdayFactor: 0.9,
-  dailyJitter: 0.15, // ± share of the day's count
+  // The rate, day factors, jitter and hours follow the shop's own POS
+  // export for March 2026 (876 orders; docs/01 §12 Q4).
+  ordersPerDay: 28.3, // ≈ 1,700 over 60 days
+  weekendFactor: 1.12, // Saturday and Sunday
+  weekdayFactor: 0.95,
+  dailyJitter: 0.5, // ± share of the day's count
   selfOrderShare: 0.7, // the rest are Counter walk-ins
   secondItemChance: 0.36, // a second, unrelated item
   thirdItemChance: 0.12, // a third one, after a second
@@ -65,24 +67,22 @@ export const PLANTED_RULES = [
   },
 ] as const;
 
-// Share of orders paid in each hour (Asia/Jakarta, open 07.00–22.00); 18.00–
-// 21.00 carries half of them.
+// Orders paid in each hour (Asia/Jakarta, open 10.00–23.00): the March 2026
+// counts as weights. 18.00–22.00 carries 57 % of them, 20.00 is the peak.
 export const HOUR_WEIGHTS: readonly (readonly [number, number])[] = [
-  [7, 3],
-  [8, 5],
-  [9, 4],
-  [10, 3],
-  [11, 3],
-  [12, 5],
-  [13, 4],
-  [14, 3],
-  [15, 3],
-  [16, 4],
-  [17, 5],
-  [18, 14],
-  [19, 16],
-  [20, 14],
-  [21, 2],
+  [10, 10],
+  [11, 33],
+  [12, 36],
+  [13, 47],
+  [14, 65],
+  [15, 61],
+  [16, 58],
+  [17, 62],
+  [18, 96],
+  [19, 126],
+  [20, 159],
+  [21, 118],
+  [22, 5],
 ];
 
 const QUANTITY_WEIGHTS: readonly (readonly [number, number])[] = [
@@ -180,7 +180,7 @@ export function generateSeedOrders({
         ),
       );
       // The evening rush makes drinks a little slower.
-      const rush = hour >= 18 && hour < 21;
+      const rush = hour >= 18 && hour < 22;
       const preparingAt = new Date(
         paidAt.getTime() + random.int(20, 120) * 1000,
       );
